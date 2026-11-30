@@ -1416,7 +1416,7 @@ const LIA_GLB = 'Z2xURgIAAADctBAAdEAAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAiLCJ
 const DEMO = false;
 const SB_CFG = {"url": "https://lxmynsgqtgumxhrqrkbc.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bXluc2dxdGd1bXhocnFya2JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODc5OTgsImV4cCI6MjExMTU2Mzk5OH0.RlK7doiZ1Vqkg2MuBRnhuqGJnIP8VSagLviQCIfYOLk"};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "30.11.2026 16:57";
+const BUILD_TIME = "30.11.2026 16:58";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -5054,7 +5054,7 @@ async function apiInit() {
   API.sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT' && API.uid) apiSetUser(null).then(rerender); });
   await apiLoadJobs();
   API.ready = true; rerender();
-  if (!JOBS.some(j => !j.hidden && live(j) && hav(ME, j) <= Math.max(S.radius, 25))) toast('Hier gibt es gerade noch keine Aufträge. Stell den ersten ein oder schau später wieder rein.', 'Erstellen', () => go('erstellen'));
+  if (!$('.wel') && !JOBS.some(j => !j.hidden && live(j) && hav(ME, j) <= Math.max(S.radius, 25))) toast('Hier gibt es gerade noch keine Aufträge. Stell den ersten ein oder schau später wieder rein.', 'Erstellen', () => go('erstellen'));
   apiRealtime();
   if (API.priv && API.priv.terms_version !== LEGAL_VERSION) reconsentSheet();
 }
