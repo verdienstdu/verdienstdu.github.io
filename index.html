@@ -768,6 +768,26 @@ body.live .demo{display:none!important}
 .ww-sum{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:14px;line-height:1.45;background:color-mix(in srgb,var(--money) 9%,var(--card));border:1px solid color-mix(in srgb,var(--money) 40%,var(--line))}
 .ww-sum>.ic{width:18px;height:18px;flex:none;margin-top:2px;color:var(--moneyInk)}
 .ww-sum[hidden]{display:none}
+/* Anmeldedaten (hhs.js): nur auf dem Gerät, Anmelde-Karte für Auftraggeber, drei Zahlungen */
+.tax-only{color:var(--ink2);margin-top:4px}
+.tax-only .ic{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+.tax-book{margin:12px 0 0}
+.hh-card{margin-top:12px;padding:14px;border:1.5px solid var(--money);border-radius:var(--r-m);background:var(--card2)}
+.hh-steps{margin:8px 0 0;padding-left:20px;line-height:1.6}
+.hh-data{margin-top:8px}
+.hh-kv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hh-kv:last-child{border-bottom:0}
+.hh-kv .num{white-space:nowrap;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.hh-copy{display:inline-flex;gap:4px;align-items:center;font:600 12px var(--f-body);color:var(--blue);background:var(--blueBg);border:0;border-radius:8px;padding:5px 8px;min-height:32px;cursor:pointer}
+.hh-copy .ic{width:13px;height:13px}
+.hh-brk>span:nth-child(odd){text-align:left;white-space:normal}
+.hh-brk i{display:block;font-style:normal;color:var(--mut);font-size:13px}
+.hh-brk .ic{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+.hh-bonus{margin-top:10px}
+.tax-rows{margin-top:10px;font-size:14px}
+.tax-rows>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.tax-rows>div:last-child{border-bottom:0}
+.tax-rows b{font-weight:600}
 
 /* Auftrag erstellen: Fehler direkt am Feld (draftMarks in views2.js) */
 .ferr{display:flex;gap:8px;align-items:flex-start;margin:6px 0 2px;color:var(--err);font-size:14px;font-weight:600;line-height:1.35}
@@ -1346,13 +1366,26 @@ body.lp-on .tabbar{display:none!important}
 
 /* Gespräch */
 .page.cv{padding:0;max-width:820px;min-height:100%;display:flex;flex-direction:column;background:var(--bg2)}
-.cv-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:10px max(12px,env(safe-area-inset-left));padding-top:calc(10px + var(--sat,0px));background:var(--bg);border-bottom:1px solid var(--line)}
+.cv-top{position:sticky;top:0;z-index:3;background:var(--bg)}
+.cv-head{display:flex;align-items:center;gap:10px;padding:10px max(12px,env(safe-area-inset-left));padding-top:calc(10px + var(--sat,0px));background:var(--bg);border-bottom:1px solid var(--line)}
 .cv-head .backbtn{flex:none}
 .cv-head .av{width:40px;height:40px}
 .cv-who{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
 .cv-name{font-size:16.5px;font-weight:700;color:var(--ink);text-decoration:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv-job{display:inline-flex;align-items:center;gap:2px;max-width:100%;padding:0;border:0;background:none;font:inherit;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .cv-job .ic{width:13px;height:13px;flex:none}
+/* Material vor Ort: angeheftete Leiste, Liste in der Nachricht, Auswahl im Fenster */
+.cv-mat{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px max(16px,env(safe-area-inset-left));border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;text-align:left}
+button.cv-mat{cursor:pointer}
+.cv-mat .ic{width:18px;height:18px;flex:none;color:var(--ink2)}
+.cv-mat>span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cv-mat.add>span{color:var(--ink2)}.cv-mat.add b{color:var(--ink)}
+.cv-mat em{flex:none;font-style:normal;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.cv-mh,.cv-mi{display:flex;align-items:center;gap:8px}
+.cv-mh{font-weight:700;margin-bottom:3px}
+.cv-mh .ic,.cv-mi .ic{width:16px;height:16px;flex:none}
+.mat-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.mat-chips .chip{white-space:normal;max-width:100%;text-align:left}
 .cv-msgs{flex:1;display:flex;flex-direction:column;gap:3px;padding:14px max(12px,env(safe-area-inset-left)) 12px}
 .cv-day{display:flex;justify-content:center;margin:12px 0 8px}
 .cv-day span,.cv-sys span{font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
@@ -1449,7 +1482,7 @@ const LIA_GLB = 'Z2xURgIAAADctBAAdEAAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAiLCJ
 const DEMO = false;
 const SB_CFG = {"url": "https://lxmynsgqtgumxhrqrkbc.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bXluc2dxdGd1bXhocnFya2JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODc5OTgsImV4cCI6MjExMTU2Mzk5OH0.RlK7doiZ1Vqkg2MuBRnhuqGJnIP8VSagLviQCIfYOLk"};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "02.12.2026 14:57";
+const BUILD_TIME = "02.12.2026 16:20";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2055,7 +2088,7 @@ function ownJobCard(j) {
   const n = appsFor(j).filter(a => a.st === 'neu').length;
   return `<div class="card" data-own="${j.id}"><div class="shead" style="margin-bottom:4px"><span class="tags">${kindTag(j)}<span class="tag ${j.filled ? 'g' : 'w'}">${j.filled ? `${ic('check')}${j.filled} von ${j.slots} bestätigt` : `${ic('clock')}Warte auf Zusagen`}</span></span><span class="demo">Demo</span></div>
   <h3 style="margin-top:6px">${esc(j.title)}</h3><p class="small mut">${when(j.t0)} · ${durTxt(j)} · ${esc(j.city)}${j.area ? '-' + esc(j.area) : ''} · ${eur(j.pay)} pro Person</p>
-  ${ownerControls(j)}
+  ${ownerControls(j)}${hhsOwnerCard(j)}
   ${j.completedAt ? '' : `<div class="acts" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn go sm" data-act="zusagen" data-id="${j.id}">Zusagen (${n})</button></div>
   <div class="own-links">${canChangeJob(j) ? `<button class="lnk" data-act="ownedit" data-id="${j.id}">Bearbeiten</button>` : ''}<button class="lnk" data-act="owndup" data-id="${j.id}">Nochmal anlegen</button>${canChangeJob(j) ? `<button class="lnk" data-act="ownwithdraw" data-id="${j.id}">Zurückziehen</button>` : ''}</div>`}</div>`;
 }
@@ -2795,6 +2828,7 @@ function openJob(id) {
     <details class="faq"><summary>Fahrtkosten-Rechner</summary><div id="calc"></div></details>
     <button class="btn ghost sm" data-act="report" data-id="${j.id}">${ic('flag')}Auftrag melden</button>
   </details>
+  ${booked ? '' : taxBookRow(j)}
   <div class="sfoot">${booked ? `<button class="btn" data-act="go" data-to="auftraege">Zu meinen Aufträgen</button>` : `${!LIVE && j.group && free(j) >= 2 && !companyDemoShift(j) ? `<button class="btn ghost" data-act="groupapply" data-id="${j.id}">${ic('users')}Gruppe</button>` : ''}<button class="btn go" data-act="accept" data-id="${j.id}">${actLabel}</button>`}</div>`);
   renderCalc();
   if ($('#rail')) { drawPins(); renderRail(); }
@@ -3255,7 +3289,7 @@ function updateDraftUI() {
   const hints = ch.list.filter(x => x.lvl === 'info' || x.lvl === 'proof');
   $('#dchecks').innerHTML = hints.length ? `<details class="faq dhints"><summary><span>Hinweise zu diesem Auftrag</span><span class="tag">${hints.length}</span></summary><ul class="dh-list">${hints.map(x => `<li>${chkIcon(x.lvl)}<span>${esc(x.msg)}${x.act ? ` <button class="lnk" data-act="${x.act[0]}" data-v="${x.act[1]}">${x.act[2]}</button>` : ''}</span></li>`).join('')}</ul></details>` : '';
   const dl = $('#dlegal'); if (dl) dl.innerHTML = `<div class="brk" style="grid-template-columns:auto minmax(0,1fr);font-size:14px;margin:0"><span class="mut">Arbeitgeber</span><span style="text-align:left;white-space:normal">${L.emp}</span><span class="mut">Anmeldung</span><span style="text-align:left;white-space:normal">${L.reg}</span><span class="mut">Plattform</span><span style="text-align:left;white-space:normal">${L.plat}</span></div>`;
-  const bk = $('#dbrk'); if (bk) bk.innerHTML = c.per != null ? `<div class="brk"><span>${c.n} Helfer${c.days > 1 ? ` × ${c.days} Tage` : ''} × ${eur2(c.per)}</span><span>${eur2(c.base)}</span>${c.bonus ? `<span>Express-Bonus</span><span>${eur2(c.bonus)}</span>` : ''}${c.feeR ? `<span>Vermittlungsgebühr ${Math.round(c.feeR * 100)} %</span><span>${eur2(c.fee)}</span>` : ''}${c.abg ? `<span>Abgaben Haushaltsscheck, ca.</span><span>${eur2(c.abg)}</span>` : ''}<span class="tot">Gesamtkosten</span><span class="tot">${eur2(c.total)}</span></div><p class="tiny mut" style="margin-top:8px">${LIVE ? `VerdienstDu ist kostenlos. Den Lohn zahlst du direkt an die Helfer.${d.legal === 'haushalt' ? ' Die Abgaben zieht die Minijob-Zentrale ein.' : ''}` : `Die Vermittlungsgebühr wird mit jeder Buchung fällig, nicht erst nach dem Einsatz. Gebühren sind Annahmen für den Test. ${d.legal === 'haushalt' ? 'Die Abgaben zieht die Minijob-Zentrale ein, nicht VerdienstDu.' : d.legal === 'selbst' ? 'Der Betrag wird vor Beginn über einen Zahlungspartner abgesichert.' : 'Den Lohn zahlst du über deine Lohnabrechnung, VerdienstDu berechnet nur die Gebühr.'}`}</p>${LIVE ? '' : `<details class="faq" style="margin-top:8px"><summary><span>Wenn du absagst</span><span class="tag">Schutzregeln</span></summary><p class="small mut" style="padding:0 0 12px">Absage mehr als 48 Std. vorher: gratis. 48 bis 24 Std.: halbe Gebühr und kleine Entschädigung an den Helfer. Unter 24 Std.: volle Gebühr und Entschädigung. Sofortaufträge: 10 Min. Schonfrist. Bist du nicht vor Ort, steht dem Helfer die volle Vergütung zu. Beispielwerte, rechtlich noch ungeprüft.</p></details>`}${d.legal === 'haushalt' && !store.get('privDone') ? `<div class="card flat" style="margin-top:12px"><h3>So läuft es mit dem Haushaltsscheck</h3><ol class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>Helfer sagt zu, du bestätigst.</li><li>Du meldest die Person bei der Minijob-Zentrale an (Haushaltsscheck, online). VerdienstDu füllt die Angaben vor (Demo).</li><li>Nach dem Einsatz bestätigst du die Zeit und zahlst den Lohn direkt. Die Abgaben (ca. 15 %) zieht die Minijob-Zentrale ein.</li></ol></div>` : ''}` : `<p class="small mut">Die Kostenübersicht erscheint, sobald Vergütung, Dauer und Personen feststehen.</p>`;
+  const bk = $('#dbrk'); if (bk) bk.innerHTML = c.per != null ? `${d.legal === 'haushalt' ? hhsCostHtml(c) : `<div class="brk"><span>${c.n} Helfer${c.days > 1 ? ` × ${c.days} Tage` : ''} × ${eur2(c.per)}</span><span>${eur2(c.base)}</span>${c.bonus ? `<span>Express-Bonus</span><span>${eur2(c.bonus)}</span>` : ''}${c.feeR ? `<span>Vermittlungsgebühr ${Math.round(c.feeR * 100)} %</span><span>${eur2(c.fee)}</span>` : ''}${c.abg ? `<span>Abgaben Haushaltsscheck, ca.</span><span>${eur2(c.abg)}</span>` : ''}<span class="tot">Gesamtkosten</span><span class="tot">${eur2(c.total)}</span></div>`}<p class="tiny mut" style="margin-top:8px">${LIVE ? `VerdienstDu ist kostenlos. Den Lohn zahlst du direkt an die Helfer.${d.legal === 'haushalt' ? ' Die Abgaben zieht die Minijob-Zentrale ein.' : ''}` : `Die Vermittlungsgebühr wird mit jeder Buchung fällig, nicht erst nach dem Einsatz. Gebühren sind Annahmen für den Test. ${d.legal === 'haushalt' ? 'Die Abgaben zieht die Minijob-Zentrale ein, nicht VerdienstDu.' : d.legal === 'selbst' ? 'Der Betrag wird vor Beginn über einen Zahlungspartner abgesichert.' : 'Den Lohn zahlst du über deine Lohnabrechnung, VerdienstDu berechnet nur die Gebühr.'}`}</p>${LIVE ? '' : `<details class="faq" style="margin-top:8px"><summary><span>Wenn du absagst</span><span class="tag">Schutzregeln</span></summary><p class="small mut" style="padding:0 0 12px">Absage mehr als 48 Std. vorher: gratis. 48 bis 24 Std.: halbe Gebühr und kleine Entschädigung an den Helfer. Unter 24 Std.: volle Gebühr und Entschädigung. Sofortaufträge: 10 Min. Schonfrist. Bist du nicht vor Ort, steht dem Helfer die volle Vergütung zu. Beispielwerte, rechtlich noch ungeprüft.</p></details>`}${d.legal === 'haushalt' && !store.get('privDone') ? `<div class="card flat" style="margin-top:12px"><h3>So läuft es mit dem Haushaltsscheck</h3><ol class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>Helfer sagt zu, du bestätigst.</li><li>Du meldest die Person bei der Minijob-Zentrale an (Haushaltsscheck, online). VerdienstDu füllt die Angaben vor (Demo).</li><li>Nach dem Einsatz bestätigst du die Zeit und zahlst den Lohn direkt. Die Abgaben (ca. 15 %) zieht die Minijob-Zentrale ein.</li></ol></div>` : ''}` : `<p class="small mut">Die Kostenübersicht erscheint, sobald Vergütung, Dauer und Personen feststehen.</p>`;
   if (S.reviewedDraft !== JSON.stringify(d)) S.reviewedDraft = null;
   $('#dcost').innerHTML = `<div class="grow" style="display:flex;align-items:center;gap:10px">${sw('pubok', !!S.reviewedDraft)}<label for="pubok" class="small">${S.draftErr === d && !S.reviewedDraft ? '<i class="ferr-dot" aria-hidden="true">!</i>' : ''}Angaben geprüft</label></div><button class="btn go" id="pubbtn" data-act="publish">${d.editId ? 'Änderungen speichern' : 'Auftrag veröffentlichen'}</button>`;
   for (const k of ['title', 'cat', 'city', 'date', 'time', 'dur', 'people', 'pay']) { const el = $('#d_' + k); if (el) el.classList.toggle('miss', S.draftErr === d && (d[k] == null || d[k] === '')); }
@@ -3602,15 +3636,15 @@ function V_nachfrage() {
 
 // Funktionsstatus: ehrlich zwischen echt, simuliert, geplant unterscheiden
 const STATUS = {
-  real: ['Eigene Einsätze: Check-in-Code, Arbeitsende und Zeitbestätigung je Helfer, gegenseitige Sternebewertung und Abschluss (lokaler Demo-Ablauf)', 'Auftragsdetail mit Vergütung, Zeit, Ort, Anfahrt und Voraussetzungen auf einen Blick. Beschreibung, Zahlungsweg, Fahrtkosten und Absageregel sind aufklappbar.', 'Handy: Aufträge seitlich durchwischen, Auftragsleiste am Griff ein- und ausklappen und Dialoge am Griff nach unten schließen', 'Auftraggeber-Art farbig unterscheidbar: Privat Rosé, Firma Blau, Organisation Violett (Streifen und Abzeichen mit Text, Hell und Dunkel)', 'Grenzen Deutschlands auf der Karte deutlich sichtbar, auch im Dunkelmodus', 'App-Logo, Favicon und Homescreen-Icon von VerdienstDu', 'Landingpage: Warteliste für Helfer und Kontaktformular für Firmen mit Prüfung und Einwilligung (nur lokal gespeichert, Betreiber-Ansicht zeigt die Einträge)', 'Eigene Aufträge verwalten: Status, Zusagen bestätigen, Bearbeiten, Nochmal anlegen, Zurückziehen (Privat unter Meine Aufträge, Firma im Portal)', 'Auftrag per Text oder Formular erstellen: fehlende Angaben ergänzen, Gesamtkosten prüfen und veröffentlichen', 'Eine Absageregel je Auftrag, überall gleich', 'Sofortjobs zeigen nur Aufträge, die nach Anfahrt erreichbar sind, und nur verifizierte Auftraggeber', 'Eine Navigation: Leiste links und Menü mit 7 Bereichen, interne Seiten unter Einstellungen → Über VerdienstDu', 'Zurückwischen vom linken Rand am Handy (wie iOS, auch in der Homescreen-App und mit der Maus im Simulator)', 'Kompakter Kartenbildschirm: Auftragskarte in zwei Zeilen, Bündel-Pins zoomen beim Antippen; am Handy entschlackt (Leiste: Menü, Filter, Sofortjobs; rechts unten: Glocke, Standort, Lia; keine Chip-Zeile oben (Sofortjobs über den Blitz links); Griffstrich statt Knopf; „Plan morgen“ unter Verdienst; Hell/Dunkel folgt dem System)', 'Bestätigung nach der Buchung mit Ablauf, Ort, Zahlungsweg, Absageregel, Kalender und Route', 'Stornoregel aus der Startzeit abgeleitet', '„Wann kommt mein Geld?“ je Auftrag (Zahlungsweg und übliche Dauer nach Rechtsmodell)', 'Verkehrsmittel einmal wählen, gilt überall', 'Filter „Diese Woche“ und Tageszeiten', 'Zusagen verwalten für Firmen: Liste, Bestätigen, Absagen, Warteliste (Zusagen simuliert)', 'Suchalternativen mit berechneten Trefferzahlen', 'Kalenderexport nach Zusage und CSV erfasster bestaetigter Arbeitszeiten', 'Planer mit Zeitpruefung und berechneten Alternativtagen', 'Start direkt in der Karte, Leiste links (Desktop/Tablet: Menü, Filter, Hell/Dunkel, Sofortjobs, Meine Aufträge; Handy: Menü, Filter, Sofortjobs), Menü mit Verfügbarkeit, Tagesziel und Verkehrsmittel', 'Helfer starten ohne Anmeldung, Onboarding nur beim Einstieg als Unternehmen, Verifizierung erst vor der ersten Buchung', 'Echte Deutschlandkarte bis auf Straßenebene: OpenStreetMap-Vektorkarte (MapLibre, Kacheln von OpenFreeMap), hell und dunkel; ohne Netz eigene Übersichtskarte als Rückfall', 'Karte, Filter, Preis-Pins (Privat, Firma, Organisation, Express, Gruppe), Bündelung', 'Filter nach 7 Kategorien, frei wählbar und gespeichert (Karte, Liste, Sofortjobs, Planer)', 'Weitere Filter: Vorkenntnisse, Arbeitsort (vor Ort/hybrid), Dauer (stundenweise/ganztägig/mehrtägig); Auftraggeber Privat, Firma oder Organisation', 'Effektiv-Rechner mit Fahrtkosten', 'Verdienstplaner für Tag, Wochenende und Woche, Ziel per Text', 'Auftrag aus Freitext (regelbasiert, ohne Sprachmodell): Auftraggeber-Art mit Rückfrage bei Widerspruch, Zeitspanne, mehrtägig, Personen', 'Planer-Ziel per Text mit Zeitfenster und entfernbaren Chips', 'Prüfregeln: Mindestlohn, Pflichtangaben, Schwarzarbeit-Muster, Risiken, Rechtsmodell passend zur Auftraggeber-Art, Ampel gegen Scheinselbstständigkeit', 'Neues Profil startet leer, Beispielwerte nur im Demo-Profil', 'Mehrtägige Aufträge anlegen (Von–Bis, Kosten pro Tag und gesamt)', 'Buchung mit Doppelbuchungsschutz und 12 Stufen', 'Auftrags-PIN beim Check-in, Storno mit Folgen für die Zuverlässigkeit', 'Verdienst-Alarm, Nachfrage-Heatmap, Vergütungsempfehlung', 'Grenzwächter für Minijob und kurzfristige Beschäftigung', 'Offline-Hinweis, Leer- und Fehlerzustände', 'Spracheingabe (nur in Browsern mit Spracherkennung)', 'Landingpage mit Rechner „Was bleibt übrig?“ (gleiche Fahrtkostenlogik wie die App)', 'Fragen vor der Buchung mit Auftragsbezug im Nachrichtenbereich, gleicher Chat nach Buchung'],
-  sim: ['Ideen & Wünsche: Vorschläge senden, 👍/👎 (eine Stimme je Vorschlag), Sortierung, Melden, Spam-Filter; nur in diesem Browser gespeichert, Startbeispiele markiert', 'Verifizierung einmal: Daten für künftige Aufträge sichern, danach Buchung ohne erneute Prüfung; Meine Daten ansehen, ändern, löschen (lokal gespeichert, keine Fotos)', 'Job-Alarm mit Umkreis (1–25 km) als Glocke auf der Karte: Mitteilung in der App bei neuem passenden Auftrag, Demo-Auftrag simuliert; optional Browser-Mitteilung nach Zustimmung', 'Lia in 3D: eigenes Modell, leicht animiert (wippt, dreht den Kopf, winkt bei Antworten); three.js wird erst beim Öffnen nachgeladen, ohne Netz bleibt das Foto', 'Hilfe-Assistentin Lia: regelbasiert ohne Sprachmodell, über 30 Themen zur App, versteht Umgangssprache und Tippfehler, prüft bei „Buchen geht nicht“ den echten Zustand, bietet Knöpfe und Folgefragen, sagt ehrlich, wenn sie etwas nicht weiß, und lehnt fremde Themen ab', 'Genaue Adresse nach Bestätigung als Demo-Adresse (Route zum Kartenpunkt), außer bei eingetragenem Treffpunkt', 'Gegenseitiges Schutzsystem: Gebühr fällig mit der Buchung, Absage-Folgen für Auftraggeber (Gebühr + Entschädigung an Helfer), Faktenstatistik statt Strafe für Helfer; Beispielwerte, rechtlich ungeprüft', 'Sofortaufträge: 10 Min. Schonfrist, Verspätung (15 Min.) und Nichterscheinen (20 Min.) melden, Meldung „Auftraggeber nicht vor Ort“', 'Mitteilungen bei passenden Express-Aufträgen, wenn du verfügbar bist', 'Support-Chat mit Menschen (Antwort simuliert)', 'Alle Aufträge, Personen, Firmen und Bewertungen', 'Eigene Firmenschicht mit Rollenwechsel, Zusage und Bestätigung erfasster Arbeitszeit im selben Browserfenster', 'Zahlungen, Belege, Transaktionsprotokoll, Rückerstattungen', 'Push-Mitteilungen und Chat-Antworten', 'Ersatzanfragen bei Ausfällen (Anfrage an Stammteam und passende Helfer, Auftraggeber bestätigt)', 'Ausweisprüfung, Verifizierung, Standort-Check-in, Unternehmensprüfung', 'Moderation, Betrugserkennung, Betreiberzahlen', 'Digitale Unterschrift und Anmeldung beim Haushaltsscheck'],
-  plan: ['Ideenbox mit gemeinsamem Voting aller Nutzer über einen Server, Moderation gemeldeter Vorschläge', 'Sichere Speicherung der Personalien und Prüfung über einen Verifizierungs-Dienstleister (Ausweis, Selfie, Ablaufdatum)', 'Echte Push-Mitteilungen für den Job-Alarm (Server, auch bei geschlossener App)', 'Assistentin mit Sprachmodell (freie Fragen, Backend, Datenschutz, Übergabe an Menschen mit Gesprächsverlauf)', 'Warteliste und Firmenanfragen wirklich versenden (Backend, Bestätigungs-E-Mail, Datenschutzhinweis, Löschfristen)', 'Schutzsystem: Zahlungsweg der Entschädigung über Zahlungsdienstleister, Gebühren und Fristen kalibrieren, AGB-Prüfung, Sperrung bei Missbrauch nur nach Prüfung', 'Telefon-Support Mo–Sa 8–20 Uhr und echte Ziel-Antwortzeiten', 'Backend mit Datenbank, echte Konten und Rollen (Anmeldung mit E-Mail oder Telefon)', 'Zahlungsdienstleister (z. B. Stripe Connect), Treuhand, Rückbuchungsschutz', 'Anbindung Haushaltsscheck, Lohn- und Zeiterfassung, DATEV', 'Identitätsprüfung (KYC), qualifizierte digitale Signatur', 'Echte Routen und ÖPNV-Fahrpläne', 'Kartenkacheln selbst hosten (z. B. Protomaps-Datei auf EU-Server) statt Drittanbieter, Datenschutzhinweis zur Karte', 'Mustererkennung gegen Plattformumgehung', 'Versicherungspartner, Support-Team, Mehrsprachigkeit', 'Unveränderbare Protokolle, serverseitige Idempotenz', 'Arbeitnehmerüberlassung nur über zugelassene Partner', 'Mehrtägige Aufträge als echte Terminserie (im Prototyp: Vergütung pro Tag, Überschneidungen aller Einsatztage geprüft)', 'Hybride Aufträge: Fahrtkosten nur für Termine vor Ort (im Prototyp konservativ wie vor Ort gerechnet)', 'Erweitertes Führungszeugnis als Nachweis im Arbeitspass (heute nur Hinweis bei Aufträgen mit Kindern und Jugendlichen, keine Prüfung)']
+  real: ['Material vor Ort: Auftraggeber geben im Gespräch freiwillig an, was schon da ist (oben angeheftet, änderbar)', 'Eigene Einsätze: Check-in-Code, Arbeitsende und Zeitbestätigung je Helfer, gegenseitige Sternebewertung und Abschluss (lokaler Demo-Ablauf)', 'Auftragsdetail mit Vergütung, Zeit, Ort, Anfahrt und Voraussetzungen auf einen Blick. Beschreibung, Zahlungsweg, Fahrtkosten und Absageregel sind aufklappbar.', 'Handy: Aufträge seitlich durchwischen, Auftragsleiste am Griff ein- und ausklappen und Dialoge am Griff nach unten schließen', 'Auftraggeber-Art farbig unterscheidbar: Privat Rosé, Firma Blau, Organisation Violett (Streifen und Abzeichen mit Text, Hell und Dunkel)', 'Grenzen Deutschlands auf der Karte deutlich sichtbar, auch im Dunkelmodus', 'App-Logo, Favicon und Homescreen-Icon von VerdienstDu', 'Landingpage: Warteliste für Helfer und Kontaktformular für Firmen mit Prüfung und Einwilligung (nur lokal gespeichert, Betreiber-Ansicht zeigt die Einträge)', 'Eigene Aufträge verwalten: Status, Zusagen bestätigen, Bearbeiten, Nochmal anlegen, Zurückziehen (Privat unter Meine Aufträge, Firma im Portal)', 'Auftrag per Text oder Formular erstellen: fehlende Angaben ergänzen, Gesamtkosten prüfen und veröffentlichen', 'Eine Absageregel je Auftrag, überall gleich', 'Sofortjobs zeigen nur Aufträge, die nach Anfahrt erreichbar sind, und nur verifizierte Auftraggeber', 'Eine Navigation: Leiste links und Menü mit 7 Bereichen, interne Seiten unter Einstellungen → Über VerdienstDu', 'Zurückwischen vom linken Rand am Handy (wie iOS, auch in der Homescreen-App und mit der Maus im Simulator)', 'Kompakter Kartenbildschirm: Auftragskarte in zwei Zeilen, Bündel-Pins zoomen beim Antippen; am Handy entschlackt (Leiste: Menü, Filter, Sofortjobs; rechts unten: Glocke, Standort, Lia; keine Chip-Zeile oben (Sofortjobs über den Blitz links); Griffstrich statt Knopf; „Plan morgen“ unter Verdienst; Hell/Dunkel folgt dem System)', 'Bestätigung nach der Buchung mit Ablauf, Ort, Zahlungsweg, Absageregel, Kalender und Route', 'Stornoregel aus der Startzeit abgeleitet', '„Wann kommt mein Geld?“ je Auftrag (Zahlungsweg und übliche Dauer nach Rechtsmodell)', 'Verkehrsmittel einmal wählen, gilt überall', 'Filter „Diese Woche“ und Tageszeiten', 'Zusagen verwalten für Firmen: Liste, Bestätigen, Absagen, Warteliste (Zusagen simuliert)', 'Suchalternativen mit berechneten Trefferzahlen', 'Kalenderexport nach Zusage und CSV erfasster bestaetigter Arbeitszeiten', 'Planer mit Zeitpruefung und berechneten Alternativtagen', 'Start direkt in der Karte, Leiste links (Desktop/Tablet: Menü, Filter, Hell/Dunkel, Sofortjobs, Meine Aufträge; Handy: Menü, Filter, Sofortjobs), Menü mit Verfügbarkeit, Tagesziel und Verkehrsmittel', 'Helfer starten ohne Anmeldung, Onboarding nur beim Einstieg als Unternehmen, Verifizierung erst vor der ersten Buchung', 'Echte Deutschlandkarte bis auf Straßenebene: OpenStreetMap-Vektorkarte (MapLibre, Kacheln von OpenFreeMap), hell und dunkel; ohne Netz eigene Übersichtskarte als Rückfall', 'Karte, Filter, Preis-Pins (Privat, Firma, Organisation, Express, Gruppe), Bündelung', 'Filter nach 7 Kategorien, frei wählbar und gespeichert (Karte, Liste, Sofortjobs, Planer)', 'Weitere Filter: Vorkenntnisse, Arbeitsort (vor Ort/hybrid), Dauer (stundenweise/ganztägig/mehrtägig); Auftraggeber Privat, Firma oder Organisation', 'Effektiv-Rechner mit Fahrtkosten', 'Verdienstplaner für Tag, Wochenende und Woche, Ziel per Text', 'Auftrag aus Freitext (regelbasiert, ohne Sprachmodell): Auftraggeber-Art mit Rückfrage bei Widerspruch, Zeitspanne, mehrtägig, Personen', 'Planer-Ziel per Text mit Zeitfenster und entfernbaren Chips', 'Prüfregeln: Mindestlohn, Pflichtangaben, Schwarzarbeit-Muster, Risiken, Rechtsmodell passend zur Auftraggeber-Art, Ampel gegen Scheinselbstständigkeit', 'Neues Profil startet leer, Beispielwerte nur im Demo-Profil', 'Mehrtägige Aufträge anlegen (Von–Bis, Kosten pro Tag und gesamt)', 'Buchung mit Doppelbuchungsschutz und 12 Stufen', 'Auftrags-PIN beim Check-in, Storno mit Folgen für die Zuverlässigkeit', 'Verdienst-Alarm, Nachfrage-Heatmap, Vergütungsempfehlung', 'Grenzwächter für Minijob und kurzfristige Beschäftigung', 'Offline-Hinweis, Leer- und Fehlerzustände', 'Spracheingabe (nur in Browsern mit Spracherkennung)', 'Landingpage mit Rechner „Was bleibt übrig?“ (gleiche Fahrtkostenlogik wie die App)', 'Fragen vor der Buchung mit Auftragsbezug im Nachrichtenbereich, gleicher Chat nach Buchung'],
+  sim: ['Anmeldedaten (Steuer-ID, Sozialversicherungsnr.) nur auf dem Gerät des Helfers, bei Anstellungen schon ausgefüllt; Weitergabe an den Auftraggeber lokal simuliert. Auftraggeber: Karte „einmal kurz anmelden“ mit Daten zum Kopieren und Link zur Minijob-Zentrale', 'Ideen & Wünsche: Vorschläge senden, 👍/👎 (eine Stimme je Vorschlag), Sortierung, Melden, Spam-Filter; nur in diesem Browser gespeichert, Startbeispiele markiert', 'Verifizierung einmal: Daten für künftige Aufträge sichern, danach Buchung ohne erneute Prüfung; Meine Daten ansehen, ändern, löschen (lokal gespeichert, keine Fotos)', 'Job-Alarm mit Umkreis (1–25 km) als Glocke auf der Karte: Mitteilung in der App bei neuem passenden Auftrag, Demo-Auftrag simuliert; optional Browser-Mitteilung nach Zustimmung', 'Lia in 3D: eigenes Modell, leicht animiert (wippt, dreht den Kopf, winkt bei Antworten); three.js wird erst beim Öffnen nachgeladen, ohne Netz bleibt das Foto', 'Hilfe-Assistentin Lia: regelbasiert ohne Sprachmodell, über 30 Themen zur App, versteht Umgangssprache und Tippfehler, prüft bei „Buchen geht nicht“ den echten Zustand, bietet Knöpfe und Folgefragen, sagt ehrlich, wenn sie etwas nicht weiß, und lehnt fremde Themen ab', 'Genaue Adresse nach Bestätigung als Demo-Adresse (Route zum Kartenpunkt), außer bei eingetragenem Treffpunkt', 'Gegenseitiges Schutzsystem: Gebühr fällig mit der Buchung, Absage-Folgen für Auftraggeber (Gebühr + Entschädigung an Helfer), Faktenstatistik statt Strafe für Helfer; Beispielwerte, rechtlich ungeprüft', 'Sofortaufträge: 10 Min. Schonfrist, Verspätung (15 Min.) und Nichterscheinen (20 Min.) melden, Meldung „Auftraggeber nicht vor Ort“', 'Mitteilungen bei passenden Express-Aufträgen, wenn du verfügbar bist', 'Support-Chat mit Menschen (Antwort simuliert)', 'Alle Aufträge, Personen, Firmen und Bewertungen', 'Eigene Firmenschicht mit Rollenwechsel, Zusage und Bestätigung erfasster Arbeitszeit im selben Browserfenster', 'Zahlungen, Belege, Transaktionsprotokoll, Rückerstattungen', 'Push-Mitteilungen und Chat-Antworten', 'Ersatzanfragen bei Ausfällen (Anfrage an Stammteam und passende Helfer, Auftraggeber bestätigt)', 'Ausweisprüfung, Verifizierung, Standort-Check-in, Unternehmensprüfung', 'Moderation, Betrugserkennung, Betreiberzahlen', 'Digitale Unterschrift und Anmeldung beim Haushaltsscheck'],
+  plan: ['Geschützte Weitergabe der Anmeldedaten an den Auftraggeber (Ende-zu-Ende verschlüsselt, VerdienstDu kann sie nicht lesen)', 'Vermittlungsgebühr per Karte, SEPA oder Apple Pay über einen Zahlungsanbieter (z. B. Stripe)', 'Ideenbox mit gemeinsamem Voting aller Nutzer über einen Server, Moderation gemeldeter Vorschläge', 'Sichere Speicherung der Personalien und Prüfung über einen Verifizierungs-Dienstleister (Ausweis, Selfie, Ablaufdatum)', 'Echte Push-Mitteilungen für den Job-Alarm (Server, auch bei geschlossener App)', 'Assistentin mit Sprachmodell (freie Fragen, Backend, Datenschutz, Übergabe an Menschen mit Gesprächsverlauf)', 'Warteliste und Firmenanfragen wirklich versenden (Backend, Bestätigungs-E-Mail, Datenschutzhinweis, Löschfristen)', 'Schutzsystem: Zahlungsweg der Entschädigung über Zahlungsdienstleister, Gebühren und Fristen kalibrieren, AGB-Prüfung, Sperrung bei Missbrauch nur nach Prüfung', 'Telefon-Support Mo–Sa 8–20 Uhr und echte Ziel-Antwortzeiten', 'Backend mit Datenbank, echte Konten und Rollen (Anmeldung mit E-Mail oder Telefon)', 'Zahlungsdienstleister (z. B. Stripe Connect), Treuhand, Rückbuchungsschutz', 'Anbindung Haushaltsscheck, Lohn- und Zeiterfassung, DATEV', 'Identitätsprüfung (KYC), qualifizierte digitale Signatur', 'Echte Routen und ÖPNV-Fahrpläne', 'Kartenkacheln selbst hosten (z. B. Protomaps-Datei auf EU-Server) statt Drittanbieter, Datenschutzhinweis zur Karte', 'Mustererkennung gegen Plattformumgehung', 'Versicherungspartner, Support-Team, Mehrsprachigkeit', 'Unveränderbare Protokolle, serverseitige Idempotenz', 'Arbeitnehmerüberlassung nur über zugelassene Partner', 'Mehrtägige Aufträge als echte Terminserie (im Prototyp: Vergütung pro Tag, Überschneidungen aller Einsatztage geprüft)', 'Hybride Aufträge: Fahrtkosten nur für Termine vor Ort (im Prototyp konservativ wie vor Ort gerechnet)', 'Erweitertes Führungszeugnis als Nachweis im Arbeitspass (heute nur Hinweis bei Aufträgen mit Kindern und Jugendlichen, keine Prüfung)']
 };
 // Store-Version: ehrlicher Stand der echten App (Leitplanke 3)
 if (LIVE) Object.assign(STATUS, {
-  real: ['Konto ohne Passwort (Code per E-Mail), Zustimmung zu Nutzungsbedingungen und Datenschutz mit einem Klick, Konto löschen in der App', 'Aufträge einstellen und finden (Karte, Liste, Filter); Mindestlohn prüft auch der Server', 'Buchen bzw. Anfragen, Bestätigen oder Absagen durch den Auftraggeber, freie Plätze zählt der Server', 'Genaue Adresse nur für bestätigte Helfer', 'Check-in mit Code des Auftraggebers, Arbeitsende, Zeitbestätigung', 'Nachrichten in Echtzeit je Auftrag', 'Gegenseitige Bewertungen nach dem Einsatz', 'Melden und Blockieren, Prüfung durch einen Menschen', 'Fahrtkosten- und Verdienstrechner, Verdienstplaner (auf deinem Gerät)', 'Adresssuche für ganz Deutschland, öffentlich nur der ungefähre Ort', 'Push-Mitteilungen bei Zusagen, Nachrichten und Job-Alarm (Web; iPhone-App nach Freischaltung bei Apple)'],
-  sim: ['Lia beantwortet Fragen nach festen Regeln, ohne Sprachmodell', 'Ideen & Wünsche: nur auf deinem Gerät gespeichert', ],
-  plan: ['Identitätsprüfung über einen Dienstleister (Ausweis, Selfie)', 'Gruppenbuchungen und Stammteams', 'Firmenportal mit Team, Standorten und Rechnungen']
+  real: ['Konto ohne Passwort (Code per E-Mail), Zustimmung zu Nutzungsbedingungen und Datenschutz mit einem Klick, Konto löschen in der App', 'Aufträge einstellen und finden (Karte, Liste, Filter); Mindestlohn prüft auch der Server', 'Buchen bzw. Anfragen, Bestätigen oder Absagen durch den Auftraggeber, freie Plätze zählt der Server', 'Genaue Adresse nur für bestätigte Helfer', 'Check-in mit Code des Auftraggebers, Arbeitsende, Zeitbestätigung', 'Nachrichten in Echtzeit je Auftrag', 'Material vor Ort: Auftraggeber geben im Gespräch freiwillig an, was schon da ist', 'Gegenseitige Bewertungen nach dem Einsatz', 'Melden und Blockieren, Prüfung durch einen Menschen', 'Fahrtkosten- und Verdienstrechner, Verdienstplaner (auf deinem Gerät)', 'Adresssuche für ganz Deutschland, öffentlich nur der ungefähre Ort', 'Push-Mitteilungen bei Zusagen, Nachrichten und Job-Alarm (Web; iPhone-App nach Freischaltung bei Apple)'],
+  sim: ['Lia beantwortet Fragen nach festen Regeln, ohne Sprachmodell', 'Ideen & Wünsche: nur auf deinem Gerät gespeichert', 'Anmeldedaten (Steuer-ID, Sozialversicherungsnr.) nur auf deinem Gerät; Auftraggeber sehen eine Anleitung zum Haushaltsscheck'],
+  plan: ['Geschützte Weitergabe der Anmeldedaten an den Auftraggeber (Ende-zu-Ende verschlüsselt)', 'Identitätsprüfung über einen Dienstleister (Ausweis, Selfie)', 'Gruppenbuchungen und Stammteams', 'Firmenportal mit Team, Standorten und Rechnungen']
 });
 function V_status() {
   const col = (t, c, L, ic_) => `<div class="card"><div class="shead" style="margin-bottom:6px"><h3>${t}</h3><span class="tag ${c}">${L.length}</span></div><ul class="small" style="margin:0;padding-left:18px;line-height:1.7">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
@@ -4435,6 +4469,110 @@ const IDENTITY_ACT = {
   iddelok: () => { store.set('iddata', null); store.set('verified', false); store.set('idNo', 0); ME.verified = false; closeSheet(true); toast('Daten gelöscht. Bei der nächsten Buchung prüfen wir einmal neu.'); render(); }
 };
 
+// ================= Anmeldedaten für Anstellungen (Haushaltsscheck, Minijob, kurzfristig) =================
+// Steuer-ID und Sozialversicherungsnummer sind besonders geschützt (§ 139b AO, § 18f SGB IV).
+// Deshalb liegen sie NUR auf dem Gerät des Helfers (localStorage `fastjob:taxdata`), nie auf dem Server von VerdienstDu.
+// Weitergabe nur an den Auftraggeber einer bestätigten Buchung, die der Helfer selbst annimmt (Demo: lokal simuliert).
+// Der Auftraggeber meldet einmal pro Helfer an (Haushaltsscheck); erledigte Anmeldungen merkt sich `fastjob:hhreg`.
+const TAX_MAIN = [['studium', 'Studium oder Schule'], ['hauptjob', 'Hauptjob (angestellt)'], ['selbst', 'Selbstständig'], ['rente', 'Rente'], ['suchend', 'Arbeitsuchend oder Grundsicherung'], ['sonst', 'Sonstiges']];
+const MJZ_URL = 'https://www.minijob-zentrale.de/DE/die-minijobs/haushaltshilfe';
+const taxData = () => store.get('taxdata', null) || {};
+const taxClean = v => String(v || '').replace(/\s+/g, '').toUpperCase();
+const taxIdOk = v => /^\d{11}$/.test(taxClean(v));
+const svnrOk = v => /^\d{8}[A-Z]\d{3}$/.test(taxClean(v));
+const taxDone = () => { const d = taxData(); return taxIdOk(d.tid) && svnrOk(d.svnr) && !!d.main; };
+const taxMask = v => { const c = taxClean(v); return c ? '•'.repeat(Math.max(0, c.length - 2)).replace(/(.{3})/g, '$1 ').trim() + ' ' + c.slice(-2) : '–'; };
+const taxMainLabel = k => (TAX_MAIN.find(m => m[0] === k) || [, '–'])[1];
+const needsTax = j => !!j && !!LEGAL[j.legal]?.wage && j.legal !== 'aue'; // Anstellung beim Auftraggeber
+// Profil: Karte „Daten für die Anmeldung“ – nur du siehst das
+function taxCard() {
+  const d = taxData(), ok = taxDone(), show = !!S.taxShow;
+  const val = (v, m) => v ? (show ? esc(m ? v : taxClean(v)) : taxMask(v)) : '<span class="mut">fehlt</span>';
+  return `<div class="card tax-card" style="margin-top:14px"><div class="shead" style="margin-bottom:6px"><h3>Daten für die Anmeldung</h3><span class="tag ${ok ? 'g' : 'w'}">${ok ? ic('check') + 'Vollständig' : 'Einmalig · 1 Minute'}</span></div>
+  <p class="small tax-only">${ic('lock')} <b>Nur du siehst das.</b> Gespeichert nur auf diesem Gerät, nicht bei VerdienstDu.</p>
+  <div class="tax-rows"><div><span class="mut">Steuer-ID</span><b class="num">${val(d.tid)}</b></div><div><span class="mut">Sozialversicherungsnr.</span><b class="num">${val(d.svnr)}</b></div><div><span class="mut">Hauptsächlich</span><b>${d.main ? esc(taxMainLabel(d.main)) : '<span class="mut">fehlt</span>'}</b></div></div>
+  <p class="small mut" style="margin-top:8px">Brauchst du nur für Anstellungen (z. B. Haushaltsscheck). Bei einer Buchung steht alles schon drin, du bestätigst nur.</p>
+  <div class="acts" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ${ok ? 'ghost' : 'go'} sm" data-act="taxedit">${ok ? 'Ändern' : 'Jetzt eintragen'}</button>${d.tid || d.svnr ? `<button class="btn ghost sm" data-act="taxshow">${show ? 'Verbergen' : 'Anzeigen'}</button><button class="btn ghost sm" data-act="taxdel">Löschen</button>` : ''}</div></div>`;
+}
+// Formular (Profil oder mitten in der Buchung). Enter speichert und geht weiter.
+function taxSheet(jobId) {
+  const d = taxData(), j = jobId && jobById(jobId);
+  openSheet(`<form data-form="taxd" data-id="${jobId || ''}" novalidate><div class="sh"><h2>Daten für die Anmeldung</h2><button type="button" class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
+  ${j ? `<p class="small">Für <b>${esc(j.title)}</b> meldet dich ${esc(j.org)} ${j.legal === 'haushalt' ? 'über den Haushaltsscheck' : 'als Aushilfe'} an. Einmal eintragen, danach steht es bei jeder Buchung schon drin.</p>` : '<p class="small">Einmal eintragen, danach steht es bei jeder Buchung schon drin.</p>'}
+  <p class="small tax-only">${ic('lock')} <b>Nur du siehst das.</b> Gespeichert nur auf diesem Gerät.</p>
+  <label class="f" for="tx_tid">Steuer-Identifikationsnummer</label><input class="inp num" id="tx_tid" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="11 Ziffern" value="${esc(d.tid || '')}">
+  <p class="tiny mut">Steht auf deinem Steuerbescheid oder dem Brief vom Bundeszentralamt für Steuern.</p>
+  <label class="f" for="tx_sv">Sozialversicherungsnummer</label><input class="inp num" id="tx_sv" autocomplete="off" maxlength="16" placeholder="z. B. 12 150385 M 123" value="${esc(d.svnr || '')}">
+  <p class="tiny mut">Steht auf dem Brief der Rentenversicherung oder bei deiner Krankenkasse.</p>
+  <label class="f" for="tx_main">Was machst du hauptsächlich?</label><select class="inp" id="tx_main">${['<option value="">Bitte wählen</option>', ...TAX_MAIN.map(([k, l]) => `<option value="${k}" ${k === d.main ? 'selected' : ''}>${l}</option>`)].join('')}</select>
+  <p class="tiny mut">Bestimmt die passende Anmeldeart. Wird nicht öffentlich gezeigt.</p>
+  <p class="small" id="tx_err" role="alert" style="color:var(--err);min-height:18px"></p>
+  <div class="sfoot"><button type="submit" class="btn go" id="tx_go">${j ? 'Speichern und weiter' : 'Speichern'}</button></div></form>`);
+  setTimeout(() => { const f = $(!taxIdOk(d.tid) ? '#tx_tid' : !svnrOk(d.svnr) ? '#tx_sv' : '#tx_main'); if (f) f.focus(); }, 60);
+}
+function taxSubmit(f) {
+  const v = id => ($('#' + id)?.value || '').trim(), err = m => { const e = $('#tx_err'); if (e) e.textContent = m; };
+  const tid = taxClean(v('tx_tid')), svnr = taxClean(v('tx_sv')), main = v('tx_main');
+  if (!taxIdOk(tid)) return err('Die Steuer-ID hat genau 11 Ziffern.');
+  if (!svnrOk(svnr)) return err('Die Sozialversicherungsnummer hat 12 Zeichen: 8 Ziffern, 1 Buchstabe, 3 Ziffern.');
+  if (!main) return err('Bitte wähle aus, was du hauptsächlich machst.');
+  store.set('taxdata', { tid, svnr, main, at: Date.now() });
+  const id = f?.dataset.id; closeSheet(true);
+  if (id) { S.taxOk[id] = true; return acceptJob(id); }
+  toast('Gespeichert. Nur auf diesem Gerät.'); render();
+}
+S.taxOk = {};
+// Hinweis direkt über „Auftrag annehmen“: Daten stehen schon drin, Annehmen (oder Enter) bestätigt die Weitergabe
+function taxBookRow(j) {
+  if (LIVE || !needsTax(j)) return '';
+  if (!taxDone()) return `<div class="note w tax-book">${ic('lock')}<span><b>Anstellung:</b> ${esc(j.org)} braucht für die Anmeldung deine Steuer-ID und Sozialversicherungsnummer. Du trägst sie einmal ein, danach steht es immer schon drin.</span></div>`;
+  const d = taxData();
+  return `<div class="note g tax-book">${ic('check')}<span><b>Anmeldedaten aus deinem Profil</b> gehen nach der Bestätigung nur an ${esc(j.org)}: Steuer-ID ${taxMask(d.tid)}, SV-Nr. ${taxMask(d.svnr)}. <button type="button" class="linkbtn" data-act="taxedit" data-id="${j.id}">Ändern</button></span></div>`;
+}
+// Vor der Buchung: fehlen Daten, kommt einmal das Formular; sonst gilt „Annehmen“ als Bestätigung
+function taxGate(j) {
+  if (LIVE || !needsTax(j) || S.taxOk[j.id]) return false;
+  if (taxDone()) { S.taxOk[j.id] = true; return false; }
+  closeSheet(true); taxSheet(j.id); return true;
+}
+// ---------- Auftraggeber: einmal pro Helfer anmelden ----------
+const hhReg = () => store.get('hhreg', []);
+const demoDigits = (s, n) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 1e9; return String(h).padStart(n, '0').slice(-n); };
+function hhsOwnerCard(j) {
+  if (j.legal !== 'haushalt' || !canManageJob(j) || j.completedAt) return '';
+  const todo = appsFor(j).filter(a => a.st === 'ok' && !hhReg().includes(a.n));
+  const done = appsFor(j).filter(a => a.st === 'ok' && hhReg().includes(a.n));
+  const start = new Date(j.t0).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const kv = (k, v, c) => `<div class="hh-kv"><span class="mut">${k}</span><span class="num">${v}</span>${c != null ? `<button type="button" class="hh-copy" data-act="hhcopy" data-v="${esc(c)}">${ic('copy')}Kopieren</button>` : '<span></span>'}</div>`;
+  return todo.map(a => { const first = esc(a.n.split(' ')[0]), sv = demoDigits(a.n + 'sv', 8) + 'M' + demoDigits(a.n, 3), tid = demoDigits(a.n + 'tid', 11);
+    return `<div class="hh-card" data-hh="${esc(a.n)}"><span class="tag w">Einmalig · ca. 2 Minuten</span>
+    <h3 style="margin-top:8px">${first} einmal kurz anmelden</h3>
+    <p class="small" style="margin-top:4px">Dann ist ${first} bei dir unfallversichert und alles ist legal. Bei weiteren Aufträgen mit ${first} musst du nichts mehr tun.</p>
+    <ol class="small hh-steps"><li>„Jetzt anmelden“ tippen, das Formular der Minijob-Zentrale öffnet sich.</li><li>Die Angaben unten abtippen oder kopieren.</li><li>„Lohn schwankt“ ankreuzen.</li></ol>
+    <div class="hh-data">${kv('Name', esc(a.n), a.n)}${LIVE ? '' : kv('SV-Nummer', taxMask(sv), sv) + kv('Steuer-ID', taxMask(tid), tid)}${kv('Beginn', start, start)}${kv('Lohn', 'schwankt ✓')}</div>
+    ${LIVE ? `<p class="tiny mut">Steuer-ID und Sozialversicherungsnummer gibt dir ${first} selbst. Die geschützte Weitergabe in der App ist geplant.</p>` : `<p class="tiny mut">Beispielwerte (Demo). Freigegeben von ${first} bei der Zusage, nur für diese Anmeldung.</p>`}
+    <a class="btn go" href="${MJZ_URL}" target="_blank" rel="noopener" style="margin-top:10px;width:100%">Jetzt anmelden ↗</a>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" style="flex:1" data-act="hhlater">Später erinnern</button><button class="btn" style="flex:1" data-act="hhdone" data-v="${esc(a.n)}">Erledigt</button></div>
+    <p class="tiny mut" style="margin-top:8px">Warum? Wer Helfer im Haushalt bezahlt, muss sie bei der Minijob-Zentrale melden. Ohne Anmeldung kein Unfallschutz und Bußgeld bis 5.000 €.</p></div>`; }).join('')
+    + done.map(a => `<div class="note g" style="margin-top:10px">${ic('check')}<span><b>${esc(a.n.split(' ')[0])} ist angemeldet.</b> Bei weiteren Aufträgen nichts zu tun. Im Juli und Januar zeigt dir VerdienstDu die Summen für den Halbjahresscheck.</span></div>`).join('');
+}
+// Kostenaufstellung beim Erstellen: drei getrennte Zahlungen plus Steuer-Bonus (nur Haushalt)
+function hhsCostHtml(c) {
+  const lohn = c.base + c.bonus, bonus = Math.min(510, Math.round((lohn + c.abg) * .2 * 100) / 100);
+  return `<p class="small mut" style="margin:0 0 6px">Wer bekommt was – ${c.feeR ? 'drei' : 'zwei'} getrennte Zahlungen</p>
+  <div class="brk hh-brk"><span>${ic('wallet')} An ${c.n} Helfer${c.days > 1 ? ` × ${c.days} Tage` : ''} <i>(direkt, nach dem Einsatz)</i></span><span>${eur2(lohn)}</span>${c.feeR ? `<span>${ic('check')} An VerdienstDu <i>(Vermittlungsgebühr ${Math.round(c.feeR * 100)} %)</i></span><span>${eur2(c.fee)}</span>` : ''}<span>${ic('doc')} An die Minijob-Zentrale <i>(Abgaben, bucht sie selbst ab, im Juli/Januar)</i></span><span>ca. ${eur2(c.abg)}</span><span class="tot">Gesamtkosten, du zahlst insgesamt</span><span class="tot">ca. ${eur2(c.total)}</span></div>
+  <div class="note g hh-bonus">${ic('star')}<span><b>Bonus: ca. ${eur2(bonus)} Steuer zurück.</b> Kommt nicht von uns, sondern vom Finanzamt, mit deiner nächsten Steuererklärung. 20 % der Kosten für Hilfe im Haushalt (§ 35a EStG), höchstens 510 € im Jahr, nur wenn du Einkommensteuer zahlst. Richtwert, keine Steuerberatung.</span></div>`;
+}
+const HHS_ACT = {
+  taxedit: a => { closeSheet(true); taxSheet(a.dataset.id || ''); },
+  taxshow: () => { S.taxShow = !S.taxShow; render(); },
+  taxdel: () => openSheet(`<div class="sh"><h2>Anmeldedaten löschen?</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><p class="small">Steuer-ID, Sozialversicherungsnummer und Angabe zur Hauptbeschäftigung werden von diesem Gerät gelöscht. Bei der nächsten Anstellung fragt die App einmal neu.</p><div class="sfoot"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn go" data-act="taxdelok">Löschen</button></div>`),
+  taxdelok: () => { store.set('taxdata', null); S.taxShow = false; closeSheet(true); toast('Anmeldedaten gelöscht.'); render(); },
+  hhcopy: async a => { try { await navigator.clipboard.writeText(a.dataset.v); toast('Kopiert.'); } catch (e) { toast('Kopieren nicht möglich. Bitte abtippen.'); } },
+  hhdone: a => { const L = hhReg(); if (!L.includes(a.dataset.v)) L.push(a.dataset.v); store.set('hhreg', L); toast(`<b>${esc(a.dataset.v.split(' ')[0])} ist angemeldet.</b> Bei weiteren Aufträgen nichts zu tun.`); render(); },
+  hhlater: () => toast('Wir erinnern dich morgen noch einmal (Demo).')
+};
+
 // ================= Ideen & Wünsche (Ideenbox) =================
 // Vorschläge einreichen, mit 👍/👎 bewerten (eine Stimme pro Person und Vorschlag), sortieren, melden.
 // Im Prototyp nur in diesem Browser gespeichert (Demo); geteiltes Voting über einen Server ist geplant.
@@ -4635,6 +4773,9 @@ const AS_KB = [
   { id: 'erstellen', t: 'Auftrag erstellen', k: ['erstell', 'organisation', 'verein', 'privat', 'haushaltsscheck', 'inserier', 'hilfe gesucht', 'helfer finden', 'veroeffentlich', 'anzeige', 'suche jemand', 'brauche hilfe'],
     a: () => `Unter <b>Auftrag erstellen</b> beschreibst du kurz, was zu tun ist. Die App füllt nur aus, was in deinem Text steht, und prüft Pflichtangaben, Mindestlohn und Risiken. Unter dem Mindestlohn von ${eur2(MIN_WAGE)}/h lässt sich ein Auftrag mit Anstellung nicht veröffentlichen.`,
     b: [['go:erstellen', 'plus', 'Auftrag erstellen']] , f: ['gebuehr', 'recht'] },
+  { id: 'anmeldedaten', t: 'Steuer-ID & Anmeldung', k: ['steuer-id', 'steuerid', 'steuernummer', 'sozialversicherungsnummer', 'sv-nummer', 'svnr', 'rentenversicherungsnummer', 'haushaltsscheck', 'anmelden helfer', 'minijob-zentrale', 'anmeldedaten'],
+    a: () => `Bei Anstellungen (z. B. Haushaltsscheck) braucht der Auftraggeber deine <b>Steuer-ID</b> und <b>Sozialversicherungsnummer</b>. Du trägst sie einmal unter <b>Konto › Profil › Daten für die Anmeldung</b> ein. Sie liegen <b>nur auf deinem Gerät</b>, VerdienstDu sieht sie nicht. Bei einer Buchung stehen sie schon drin, du bestätigst nur. Als Auftraggeber meldest du jeden Helfer <b>einmal</b> bei der Minijob-Zentrale an, die App zeigt dir alle Angaben zum Kopieren. Allgemeine Infos, keine Steuerberatung.`,
+    b: [['go:profil', 'lock', 'Daten für die Anmeldung']], f: ['recht'] },
   { id: 'recht', t: 'Minijob, Steuern & Recht', k: ['steuer', 'minijob', 'kurzfristig', 'selbststaend', 'gewerbe', 'anstell', 'versicher', 'recht', 'legal', 'mindestlohn', 'grenze', 'schwarz'],
     a: () => `Jeder Auftrag läuft über ein passendes Modell: Minijob (bis ${eur(MINIJOB)} im Monat), kurzfristige Beschäftigung (bis ${SHORT_DAYS} Arbeitstage im Jahr) oder selbstständig. Mindestlohn: ${eur2(MIN_WAGE)}/h. VerdienstDu vermittelt nur: Anmeldung, Versicherung und Steuern regeln Auftraggeber und Helfer selbst. Für deine persönliche Steuerfrage frag bitte eine Steuerberatung, das kann ich nicht verbindlich beantworten.`,
     b: [['go:recht', 'scale', 'Recht & Compliance'], ['go:verdienst', 'wallet', 'Grenzen im Verdienst']] , f: ['geld', 'gebuehr'] },
@@ -4652,6 +4793,9 @@ const AS_KB = [
   { id: 'chat', t: 'Nachrichten an Auftraggeber', k: ['nachricht', 'chat', 'schreib', 'frage an', 'kontakt', 'antwort'],
     a: () => `Fragen vor der Buchung stellst du im Auftrag, sie landen unter Nachrichten. Nach der Buchung geht es im gleichen Chat weiter. ${LIVE ? 'Bleib für Absprachen am besten im Chat der App, dann bleibt alles nachvollziehbar, falls es später Fragen gibt.' : 'Telefonnummern und Zahlungen außerhalb der App bitte nicht austauschen, sonst entfällt die Absicherung.'}`,
     b: [['go:nachrichten', 'chat', 'Nachrichten']] , f: ['adresse', 'mensch'] },
+  { id: 'material', t: 'Material vor Ort', k: ['material', 'werkzeug', 'ausruest', 'arbeitsmittel', 'schon da'],
+    a: () => `Auftraggeber können oben im Gespräch auf <b>Material angeben</b> tippen und auswählen, was schon da ist. Das ist freiwillig. Die Liste steht dann im Chat und oben angeheftet, ändern geht jederzeit. Steht dort nichts, frag am besten kurz nach.`,
+    b: [['go:nachrichten', 'chat', 'Nachrichten']], f: ['chat', 'mensch'] },
   { id: 'bewert', t: 'Bewertungen & Zuverlässigkeit', k: ['bewert', 'sterne', 'zuverlaess', 'statistik', 'ruf', 'fakten'],
     a: () => LIVE ? `Nach jedem abgeschlossenen Einsatz können sich beide Seiten bewerten. Bewerten kann nur, wer den Einsatz wirklich gemacht hat. Dein Profil zeigt Sterne und erledigte Einsätze. Ablehnen eines Auftrags hat keine Folgen.` : `Nach jedem Einsatz bewerten sich beide Seiten. Statt Strafen zeigt dein Profil Fakten: erledigte Einsätze, Pünktlichkeit, Absagen. Ablehnen eines Auftrags hat keine Folgen.`,
     b: [['go:profil', 'user', 'Profil']] , f: ['schutz', 'meine'] },
@@ -5665,7 +5809,7 @@ function V_profil() {
   if (LIVE && !API.priv) return `<div class="page">${pageHead('Profil', { back: 'einstellungen' })}<div class="card"><h3>Noch kein Konto</h3><p class="small mut" style="margin:4px 0 10px">Mit Konto siehst du hier deine Bewertungen und was andere über dich sehen.</p><button class="btn go" data-act="login">Anmelden oder registrieren</button></div></div>`;
   if (LIVE && !PROF.has(API.uid)) profLoad(API.uid).then(() => { if (S.tab === 'profil') render(); });
   const d = profData(LIVE ? API.uid : null);
-  return `<div class="page">${pageHead('Profil', { back: 'einstellungen' })}${profBody(d, S.profAll)}
+  return `<div class="page">${pageHead('Profil', { back: 'einstellungen' })}${profBody(d, S.profAll)}${taxCard()}
   <p class="tiny mut" style="margin-top:16px">${ic('lock')} Andere sehen: ${LIVE ? `„${esc(d.pub)}“` : 'Vorname und ersten Buchstaben des Nachnamens'}, Stadt, Über mich und Bewertungen. Nie öffentlich: E-Mail, Geburtsdatum, Anschrift.</p></div>`;
 }
 // Öffentliches Profil einer anderen Person (aus Auftrag, Zusagen oder Chat)
@@ -5765,6 +5909,75 @@ function chatList() {
   }).join('');
   return `<div class="page">${pageHead('Nachrichten')}${news}${news ? '<h2 class="cl-h">Gespräche</h2>' : ''}<div class="cl">${rows}</div></div>`;
 }
+// ----- Material vor Ort (freiwillig): Der Auftraggeber sagt im Gespräch, was schon da ist -----
+// Wird als normale Nachricht „Das ist schon da: …“ gesendet (keine eigene Tabelle, Push und ältere App-Stände zeigen lesbaren Text)
+// und zusätzlich oben im Gespräch angeheftet. Es gilt die jeweils letzte Liste des Auftraggebers.
+const MAT_PRE = 'Das ist schon da: ', MAT_OFF = 'Materialliste zurückgenommen.';
+const MAT_TIPS = {
+  handwerk: ['Werkzeug', 'Handschuhe', 'Leiter', 'Akkuschrauber', 'Putzmittel', 'Müllsäcke', 'Gartengeräte', 'Getränke'],
+  logistik: ['Handschuhe', 'Sackkarre', 'Hubwagen', 'Warnweste', 'Kartons', 'Getränke'],
+  mobil: ['Fahrzeug', 'Sackkarre', 'Spanngurte', 'Decken', 'Handschuhe', 'Getränke'],
+  service: ['Arbeitskleidung', 'Schürze', 'Namensschild', 'Werkzeug', 'Getränke', 'Essen'],
+  digital: ['Laptop', 'WLAN', 'Bildschirm', 'Kabel', 'Getränke'],
+  bildung: ['Bücher', 'Hefte & Stifte', 'Laptop', 'WLAN', 'Ruhiger Raum', 'Getränke'],
+  sozial: ['Einkaufsliste', 'Spielsachen', 'Wickelsachen', 'Leine & Futter', 'Getränke', 'Essen'],
+  '': ['Werkzeug', 'Handschuhe', 'Leiter', 'Putzmittel', 'Getränke']
+};
+const matOwner = c => !c.group && (LIVE ? !!c.live && c.worker !== API.uid : S.role === 'company' && !/Support/.test(c.with));
+const matParse = t => t === MAT_OFF ? [] : t.startsWith(MAT_PRE) ? t.slice(MAT_PRE.length).split(', ').map(x => x.trim()).filter(Boolean) : null;
+function matList(c) {
+  if (!c || c.group) return [];
+  const who = matOwner(c) ? 'me' : 'them';
+  for (let i = c.msgs.length - 1; i >= 0; i--) if (c.msgs[i][0] === who) { const L = matParse(c.msgs[i][1]); if (L) return L; }
+  return [];
+}
+function matBar(c) {
+  const L = matList(c), own = matOwner(c);
+  if (!L.length) return own ? `<button class="cv-mat add" data-act="matopen">${ic('tool')}<span><b>Material angeben</b> · freiwillig</span>${ic('plus')}</button>` : '';
+  const txt = `${ic('tool')}<span><b>Schon da:</b> ${esc(L.join(', '))}</span>`;
+  return own ? `<button class="cv-mat" data-act="matopen">${txt}<em>Ändern</em></button>` : `<div class="cv-mat">${txt}</div>`;
+}
+function matSheet() {
+  const c = CHATS.find(x => x.id === S.chat); if (!c || !matOwner(c)) return;
+  const j = c.jobId && jobById(c.jobId);
+  // Mehrere Helfer, ein Auftrag: Liste aus einem anderen Gespräch zum selben Auftrag vorschlagen
+  let cur = matList(c); if (!cur.length && c.jobId && !c.msgs.some(m => m[0] === 'me' && m[1] === MAT_OFF)) cur = CHATS.filter(x => x !== c && x.jobId === c.jobId).map(matList).find(L => L.length) || [];
+  const tips = MAT_TIPS[(j && j.sec) || ''] || MAT_TIPS[''];
+  const chips = [...cur, ...tips.filter(t => !cur.includes(t))];
+  openSheet(`<div class="sh"><h2>Was ist schon da?</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
+    <p class="small mut">Freiwillig. Tippe an, was du stellst. ${esc(c.with)} sieht es im Chat.</p>
+    <div class="mat-chips" id="matChips">${chips.map(t => `<button class="chip" type="button" data-act="mattoggle" aria-pressed="${cur.includes(t)}">${esc(t)}</button>`).join('')}</div>
+    <label class="f" for="matMore">Noch etwas? Mit Komma trennen</label><input class="inp" id="matMore" maxlength="200" placeholder="z. B. Farbe, Pinsel" autocomplete="off">
+    <div class="sfoot"><button class="btn go" id="matSend" data-act="matsend">Im Chat anzeigen</button></div>`);
+  matSync();
+}
+function matPicked() {
+  const on = [...document.querySelectorAll('#matChips [aria-pressed=true]')].map(b => b.textContent);
+  const more = ($('#matMore')?.value || '').split(/,(?!\d)|;/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return [...new Set([...on, ...more])];
+}
+function matSync() {
+  const b = $('#matSend'), c = CHATS.find(x => x.id === S.chat); if (!b || !c) return;
+  const n = matPicked().length, had = matList(c).length;
+  b.disabled = !n && !had; b.textContent = !n && had ? 'Liste zurücknehmen' : 'Im Chat anzeigen';
+}
+async function matSend() {
+  const c = CHATS.find(x => x.id === S.chat); if (!c || !matOwner(c)) return;
+  const L = matPicked(), old = matList(c); if (!L.length && !old.length) return;
+  if (L.join(', ') === old.join(', ')) return closeSheet(true); // nichts geändert: keine doppelte Nachricht
+  if (LIVE && !API.priv) return authFlow(null);
+  const text = L.length ? MAT_PRE + L.join(', ') : MAT_OFF, draft = $('#chatIn')?.value || '';
+  closeSheet(true);
+  if (LIVE) await liveSend(c, text); else { c.msgs.push(['me', text, hhmm(Date.now()), Date.now()]); render(); }
+  const i = $('#chatIn'); if (i && draft && S.chat === c.id) { i.value = draft; i.dispatchEvent(new Event('input', { bubbles: true })); } // angefangenen Text behalten
+}
+const MAT_ACT = {
+  matopen: () => matSheet(),
+  mattoggle: a => { a.setAttribute('aria-pressed', a.getAttribute('aria-pressed') !== 'true'); matSync(); },
+  matsend: () => matSend()
+};
+document.addEventListener('input', e => { if (e.target.id === 'matMore') matSync(); });
+document.addEventListener('keydown', e => { if (e.target.id === 'matMore' && e.key === 'Enter') { e.preventDefault(); if (!$('#matSend').disabled) matSend(); } });
 function chatView(c) {
   chatMarkSeen(c);
   let html = '', day = '', prev = null;
@@ -5772,17 +5985,17 @@ function chatView(c) {
     const [w, t, tm, ts] = m;
     if (ts) { const d = chatDay(ts); if (d !== day) { html += `<div class="cv-day"><span>${d}</span></div>`; day = d; prev = null; } }
     if (w === 'sys') { html += `<div class="cv-sys"><span>${esc(t)}</span></div>`; prev = null; continue; }
-    const cont = prev === w;
-    html += `<div class="cv-b ${w === 'me' ? 'cv-me' : 'cv-them'}${cont ? ' cont' : ''}"><span class="cv-t">${esc(t)}</span><span class="cv-tm">${tm || ''}</span></div>`;
+    const cont = prev === w, mat = !c.group && w === (matOwner(c) ? 'me' : 'them') ? matParse(t) : null;
+    html += `<div class="cv-b ${w === 'me' ? 'cv-me' : 'cv-them'}${cont ? ' cont' : ''}"><span class="cv-t">${mat && mat.length ? `<b class="cv-mh">${ic('tool')}Das ist schon da</b>${mat.map(x => `<span class="cv-mi">${ic('check')}${esc(x)}</span>`).join('')}` : esc(t)}</span><span class="cv-tm">${tm || ''}</span></div>`;
     prev = w;
   }
   if (!c.msgs.some(m => m[0] !== 'sys')) html += `<div class="cv-hint">Schreib die erste Nachricht. Kläre hier Treffpunkt, Ausrüstung und Ablauf.</div>`;
   const j = c.jobId && jobById(c.jobId);
   return `<div class="page cv">
-    <div class="cv-head">${navBtn('nachrichten')}<span class="av">${c.group ? ic('users') : initials(c.with)}</span>
+    <div class="cv-top"><div class="cv-head">${navBtn('nachrichten')}<span class="av">${c.group ? ic('users') : initials(c.with)}</span>
       <span class="cv-who">${LIVE && c.other ? `<button class="cv-name linkbtn" data-act="profile" data-u="${esc(c.other)}">${esc(c.with)}</button>` : `<b class="cv-name">${esc(c.with)}</b>`}
       ${j ? `<button class="cv-job" data-act="job" data-id="${esc(c.jobId)}">${esc(j.title)} · ${when(j.t0)} ${ic('chev')}</button>` : `<span class="cv-job">${esc(c.sub || '')}</span>`}</span>
-      <button class="iconbtn" data-act="report" aria-label="Melden oder blockieren">${ic('flag')}</button></div>
+      <button class="iconbtn" data-act="report" aria-label="Melden oder blockieren">${ic('flag')}</button></div>${matBar(c)}</div>
     <div class="cv-msgs" id="msgs">${LIVE ? '' : '<div class="cv-sys"><span>Demo-Chat · Antworten sind simuliert</span></div>'}${html}</div>
     <form class="cv-compose" data-form="chat"><textarea class="cv-in" id="chatIn" rows="1" maxlength="2000" placeholder="Nachricht schreiben" aria-label="Nachricht" enterkeyhint="send"></textarea><button class="cv-send" aria-label="Senden" disabled>${ic('send')}</button></form></div>`;
 }
@@ -6281,6 +6494,7 @@ function acceptJob(id) {
   if (LIVE ? !API.priv : !ME.verified) { closeSheet(true); return LIVE ? authFlow(() => acceptJob(id)) : verifyFlow(id); } // ein Fenster statt zwei
   const c = overlap(j); if (c) { toast(`Überschneidung mit „${esc(jobById(c.id).title)}“. Doppelbuchungen sind nicht möglich.`); return; }
   if (free(j) <= 0) { closeSheet(true); return stateSheet('taken'); }
+  if (taxGate(j)) return; // Anstellung: Anmeldedaten einmal eintragen, danach stehen sie schon drin
   if (LIVE) return liveAccept(j);
   j.filled++; const step = j.mode === 'direkt' ? 3 : 2;
   S.bookings.unshift({ id, step, chat: newChat(j, step), at: Date.now(), sofort: j.t0 - Date.now() < PROT.sofortH * H }); S.hook = null; S.hold[id] = step === 3 ? 'ok' : 'res';
@@ -6649,7 +6863,7 @@ const ACT = {
   undobook: a => { closeSheet(true); undoAccept(a.dataset.id); },
   kindfix: a => { const v = a.dataset.v; S.draft.kind = v; S.draft.kindSet = true; S.draft.legal = defLegal(v); if (S.ai) S.ai.conflict = null; render(); },
   demoload: () => { store.set('demo', true); store.set('verified', true); location.hash = 'entdecken'; location.reload(); },
-  ...PROTECT_ACT, ...JALARM_ACT, ...IDENTITY_ACT, ...IDEAS_ACT, ...ALARM_ACT, ...LEDGER_ACT, ...HINT_ACT, ...PASS_ACT, ...LP_ACT, ...RAIL_ACT, ...SEARCH_ACT, ...BOOKING_EXTRAS_ACT, ...ASSIST_ACT, ...PROFILE_ACT, ...GEO_ACT, ...WW_ACT, ...PUSH_ACT, ...DEV_ACT,
+  ...PROTECT_ACT, ...JALARM_ACT, ...IDENTITY_ACT, ...HHS_ACT, ...IDEAS_ACT, ...ALARM_ACT, ...LEDGER_ACT, ...HINT_ACT, ...PASS_ACT, ...LP_ACT, ...RAIL_ACT, ...SEARCH_ACT, ...BOOKING_EXTRAS_ACT, ...ASSIST_ACT, ...PROFILE_ACT, ...GEO_ACT, ...WW_ACT, ...PUSH_ACT, ...MAT_ACT, ...DEV_ACT,
   mod: a => { const m = MOD.find(x => x.id === a.dataset.id); if (m) m.done = a.dataset.v; render(); }
 };
 if (LIVE) liveWire(ACT); else Object.assign(ACT, LEGAL_ACT, WEL_DEMO_ACT);
@@ -6738,6 +6952,7 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault();
   if (f.dataset.form === 'lp-wait' || f.dataset.form === 'lp-lead') return lpSubmit(f.dataset.form.slice(3), f);
+  if (f.dataset.form === 'taxd') return taxSubmit(f);
   if (f.dataset.form === 'chat') {
     const i = $('#chatIn'), t = i.value.trim(); if (!t) return;
     const c = CHATS.find(x => x.id === S.chat); if (!c) return; if (LIVE) { i.value = ''; if (!API.priv) return authFlow(null); return liveSend(c, t); } c.msgs.push(['me', t, hhmm(Date.now()), Date.now()]);
