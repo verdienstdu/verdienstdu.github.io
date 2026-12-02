@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><!-- Homescreen-App: Statusleiste eigenständig (Farbe aus theme-color), App beginnt darunter; nichts liegt unter der Dynamic Island -->
 <meta name="format-detection" content="telephone=no">
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three@0.160.0/build/three.module.js","three/addons/":"./vendor/three@0.160.0/addons/"}}</script>
 <meta name="theme-color" content="#060B1F">
 <style>
 /*
@@ -746,6 +746,39 @@ body.live .demo{display:none!important}
 /* Demo-Modus (aus dem Entwickler-Bereich geöffnet): Rückweg zur echten App */
 .demo-back{position:fixed;bottom:calc(84px + var(--sab,0px));left:50%;transform:translateX(-50%);z-index:400;background:var(--hot);color:#fff;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 
+/* Auftrag erstellen: Wann und wo (wwDayHtml/wwTimeHtml/wwStep/wwAddrHtml in views2.js) */
+.ww-f{margin-bottom:6px}
+.ww-f>.f{display:flex;align-items:center;gap:6px}.ww-f>.f .ic{width:16px;height:16px}
+.ww-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;padding:2px 0 6px}
+.ww-c{flex-direction:column;justify-content:center;gap:1px;min-height:52px;min-width:0;padding:6px 8px;line-height:1.15;white-space:normal;text-align:center;cursor:pointer}
+@media (min-width:600px){.ww-chips{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.ww-c small{font-size:12px;font-weight:500;color:var(--mut)}
+.ww-c[aria-pressed=true] small{color:inherit}
+.ww-c .ic{width:16px;height:16px}
+.ww-c:disabled{opacity:.4;cursor:default}
+.ww-more{margin-top:6px}
+.ww-step{display:flex;align-items:center;gap:6px}
+.ww-step .inp{flex:1;min-width:0;text-align:center;font-size:18px;font-weight:700;-moz-appearance:textfield;appearance:textfield}
+.ww-step .inp::-webkit-inner-spin-button,.ww-step .inp::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ww-pm{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform var(--t-fast,.12s) ease}
+.ww-pm:active{transform:scale(.94)}.ww-pm .ic{width:20px;height:20px}
+.ww-addrs{display:grid;gap:8px;margin-top:8px}
+.ww-a>.ic{width:20px;height:20px;flex:none}
+.ww-a span{display:flex;flex-direction:column;min-width:0}.ww-a b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ww-a small{font-size:12.5px;color:var(--mut)}
+.ww-sum{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:14px;line-height:1.45;background:color-mix(in srgb,var(--money) 9%,var(--card));border:1px solid color-mix(in srgb,var(--money) 40%,var(--line))}
+.ww-sum>.ic{width:18px;height:18px;flex:none;margin-top:2px;color:var(--moneyInk)}
+.ww-sum[hidden]{display:none}
+
+/* Auftrag erstellen: Fehler direkt am Feld (draftMarks in views2.js) */
+.ferr{display:flex;gap:8px;align-items:flex-start;margin:6px 0 2px;color:var(--err);font-size:14px;font-weight:600;line-height:1.35}
+.ferr>i,.ferr-dot{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--err);color:#fff;font-style:normal;font-weight:800;font-size:13px;line-height:1}
+.ferr-dot{margin-right:6px;vertical-align:-4px}
+.inp.bad{border-color:var(--err);box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 22%,transparent)}
+.ww-chips.bad,.ww-step.bad,.seg.bad,.geo-sel.bad{outline:2px solid var(--err);outline-offset:3px;border-radius:14px}
+.dhints{margin-top:4px}.dh-list{list-style:none;margin:0;padding:0 0 10px;display:grid;gap:10px}
+.dh-list li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4;color:var(--ink2)}.dh-list .ic{width:16px;height:16px;flex:none;margin-top:2px}
+#main .inp.miss{border-color:var(--err)}
+
 /* ===== Landingpage (#start) · nutzt nur Tokens aus style.css, Feinschliff gern durch die Design-Session ===== */
 body.lp-on #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 body.lp-on .side,body.lp-on .tabbar{display:none}
@@ -1416,7 +1449,7 @@ const LIA_GLB = 'Z2xURgIAAADctBAAdEAAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAiLCJ
 const DEMO = false;
 const SB_CFG = {"url": "https://lxmynsgqtgumxhrqrkbc.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bXluc2dxdGd1bXhocnFya2JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODc5OTgsImV4cCI6MjExMTU2Mzk5OH0.RlK7doiZ1Vqkg2MuBRnhuqGJnIP8VSagLviQCIfYOLk"};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "30.11.2026 16:58";
+const BUILD_TIME = "02.12.2026 14:57";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1431,7 +1464,9 @@ const eur2 = v => eur(v, 2);
 const km = v => (v < 10 ? fmt(v, 1) : fmt(v, 0)) + ' km';
 const dur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} h ${r} Min` : `${h} h`) : `${r} Min`; };
 const hrs = h => (Number.isInteger(h) ? h : fmt(h, 1)) + ' h';
-const MIN_WAGE = 13.90, MINIJOB = 603, MINIJOB_YEAR = 7236, SHORT_DAYS = 70;
+// Rechtswerte wechseln automatisch am 1.1.2027 (Mindestlohn 14,60 €, Minijob 633 €/Monat bzw. 7.596 €/Jahr)
+const Y27 = Date.now() >= Date.UTC(2026, 11, 31, 23);
+const MIN_WAGE = Y27 ? 14.60 : 13.90, MINIJOB = Y27 ? 633 : 603, MINIJOB_YEAR = Y27 ? 7596 : 7236, SHORT_DAYS = 70;
 let seed = 20261126;
 const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
@@ -1624,9 +1659,9 @@ P.book = 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Zm0 15A1.
 const LEGAL = {
   haushalt: { n: 'Minijob im Privathaushalt', s: 'Haushaltsscheck', emp: 'Auftraggeber (Privathaushalt)', reg: 'Anmeldung über das Haushaltsscheck-Verfahren der Minijob-Zentrale', you: 'Angestellt beim Privathaushalt, Mindestlohn gilt', plat: 'Vermittelt, prüft Mindestlohn beim Veröffentlichen', wage: true },
   kurzfristig: { n: 'Kurzfristige Beschäftigung', s: 'Anstellung beim Unternehmen', emp: 'Auftraggebendes Unternehmen', reg: 'Meldung durch den Arbeitgeber, Lohnabrechnung', you: `Höchstens 3 Monate oder ${SHORT_DAYS} Arbeitstage im Kalenderjahr, nicht berufsmäßig`, plat: 'Vermittelt und dokumentiert Arbeitszeiten', wage: true },
-  aue: { n: 'Arbeitnehmerüberlassung', s: 'über Personaldienstleister', emp: 'Personaldienstleister mit AÜG-Erlaubnis', reg: 'Anstellung und Abrechnung beim Personaldienstleister', you: 'Angestellt beim Personaldienstleister, Einsatz beim Kunden', plat: 'Lässt nur Partner mit nachgewiesener Erlaubnis zu', wage: true },
+  aue: { n: 'Arbeitnehmerüberlassung', s: 'über Personaldienstleister', emp: 'Personaldienstleister mit AÜG-Erlaubnis', reg: 'Anstellung und Abrechnung beim Personaldienstleister', you: 'Angestellt beim Personaldienstleister, Einsatz beim Kunden', plat: 'Nur für Partner, die selbst eine AÜG-Erlaubnis haben', wage: true },
   org: { n: 'Anstellung bei einer Organisation', s: 'Minijob oder kurzfristig beim Verein/Träger', emp: 'Auftraggebende Organisation (Verein, Träger, Bildungseinrichtung)', reg: 'Meldung und Lohnabrechnung durch die Organisation', you: 'Angestellt bei der Organisation, Mindestlohn gilt', plat: 'Vermittelt, prüft Mindestlohn und dokumentiert Arbeitszeiten', wage: true },
-  selbst: { n: 'Selbstständige Dienstleistung', s: 'auf Rechnung', emp: 'Kein Arbeitgeber, Werk- oder Dienstvertrag', reg: 'Eigenes Gewerbe oder Freiberuf, Rechnung', you: 'Eigene Steuern & Versicherung, weisungsfrei, eigene Arbeitsmittel', plat: 'Weist auf Anzeichen für Scheinselbstständigkeit hin, meldet Einnahmen nach PStTG', wage: false }
+  selbst: { n: 'Selbstständige Dienstleistung', s: 'auf Rechnung', emp: 'Kein Arbeitgeber, Werk- oder Dienstvertrag', reg: 'Eigenes Gewerbe oder Freiberuf, Rechnung', you: 'Eigene Steuern & Versicherung, weisungsfrei, eigene Arbeitsmittel', plat: 'Weist auf Anzeichen für Scheinselbstständigkeit hin', wage: false }
 };
 
 // ---------- jobs ----------
@@ -1856,7 +1891,7 @@ const num = s => s == null ? null : (NUMW[s.toLowerCase()] ?? parseFloat(String(
 const CATKEY = [['Umzug', /umzug|kartons|klavier|möbel tragen|umziehen/], ['Garten', /garten|hecke|rasen|unkraut|laub|grünschnitt|beet/], ['Montage', /aufbau(en)?\b(?!.*(festival|bühne|messe|stand))|montier|schrank|regal|ikea|pax|bilder auf/], ['Reinigung', /putz|reinig|fenster|sauber|entrümpel/], ['Einkauf', /einkauf|einkaufen|besorg/], ['Tiere', /hund|katze|gassi|tier/], ['Lager', /lager|kommission|palett|wareneingang|verpack/], ['Messe', /messe/], ['Event', /event|party|feier|festival|veranstalt|bühne|wintermarkt|weihnachtsmarkt/], ['Gastro', /service|kellner|spül|bankett|catering|küche/], ['Technik', /wlan|computer|\bpc\b|drucker|handy|smartphone|router/], ['Transport', /transport|sperrmüll|transporter|abholen|wertstoff/], ['Inventur', /inventur|zählen/], ['Auto', /\bauto\b|reifen|pkw|wagen/], ['Büro', /büro|ablage|dateneingabe/]];
 const CATDEF = { Umzug: [4, 18, 'schwer', ['Belastbar']], Garten: [3, 17, 'mittel', []], Montage: [2, 20, 'mittel', ['Handwerkliches Geschick']], Reinigung: [3, 17, 'leicht', []], Einkauf: [1, 16, 'leicht', ['Zuverlässig']], Tiere: [1, 16, 'leicht', ['Erfahrung mit Tieren']], Lager: [6, 16, 'mittel', ['Sicherheitsschuhe S3']], Messe: [8, 18, 'mittel', ['Handwerkliches Geschick']], Event: [6, 17, 'schwer', []], Gastro: [5, 17, 'mittel', ['Erfahrung im Service']], Technik: [2, 24, 'leicht', ['Technikverständnis']], Transport: [3, 22, 'schwer', ['Führerschein B']], Inventur: [6, 15.5, 'leicht', ['Genauigkeit']], Auto: [2, 17, 'leicht', []], 'Büro': [5, 16, 'leicht', ['Sicher am PC']] };
 const RISK = [
-  [/bar auf die hand|ohne anmeldung|schwarz|ohne rechnung|steuerfrei/, 'stop', 'Hinweis auf Schwarzarbeit: Barzahlung ohne Anmeldung ist nicht erlaubt. VerdienstDu wickelt nur angemeldete Arbeit oder echte Rechnungen ab.'],
+  [/bar auf die hand|ohne anmeldung|schwarz|ohne rechnung|steuerfrei/, 'stop', 'Hinweis auf Schwarzarbeit: Barzahlung ohne Anmeldung ist nicht erlaubt. Auf VerdienstDu gibt es nur angemeldete Arbeit oder Aufträge mit echter Rechnung.'],
   [/dach|gerüst|leiter über|in \d+ ?m höhe|dachrinne/, 'stop', 'Arbeiten in Höhe (Dach, Gerüst) sind wegen Absturzgefahr ausgeschlossen und gehören zu einem Fachbetrieb.'],
   [/elektr|steckdose|lampe(n)? anschließen|strom|sicherung/, 'proof', 'Elektroarbeiten nur durch Elektrofachkraft mit Nachweis.'],
   [/kind|baby|babysitt/, 'proof', 'Kinderbetreuung nur mit erweitertem Führungszeugnis.'],
@@ -1968,7 +2003,7 @@ function helperCancelTerms(j, b) {
 // Genau eine passende Absageregel je Auftrag (Detail, Bestätigung, Meine Aufträge zeigen dieselbe)
 function ruleText(j, b) {
   // Store-Version: VerdienstDu bewegt kein Geld, daher keine Gebühren- oder Entschädigungszusagen
-  if (LIVE) { const h = (j.t0 - Date.now()) / H; return h > 24 ? `Bis ${when(j.t0 - 24 * H)} kannst du ohne Folgen absagen. Danach zählt eine Absage als späte Absage in deiner Statistik (keine Geldstrafe).` : 'Eine Absage zählt jetzt als späte Absage in deiner Statistik (keine Geldstrafe). Sag bitte so früh wie möglich in der App ab.'; }
+  if (LIVE) { const h = (j.t0 - Date.now()) / H; return h > 24 ? `Absagen bitte bis ${when(j.t0 - 24 * H)}. Danach nur im Notfall und mit kurzer Nachricht im Chat. VerdienstDu verlangt nie Geld für Absagen.` : 'Der Einsatz ist bald. Sag nur im Notfall ab und gib im Chat kurz Bescheid. VerdienstDu verlangt nie Geld für Absagen.'; }
   const h = (j.t0 - Date.now()) / H, pay = payOf(j), r = v => eur2(Math.round(v * 100) / 100);
   if (isSofort(j, b)) {
     const g = b && inGrace(b) ? `bis ${hhmm(b.at + PROT.grace * MINU)} Uhr` : `${PROT.grace} Min. nach der Annahme`;
@@ -2439,8 +2474,8 @@ function glLoad() {
   if (GL.state !== 'idle') return;
   GL.state = 'loading';
   if (window.maplibregl) return glCreate(); // Bibliothek schon da (z. B. Karte war beim Laden nicht sichtbar)
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `https://unpkg.com/maplibre-gl@${GL_VER}/dist/maplibre-gl.css`;
-  const js = document.createElement('script'); js.src = `https://unpkg.com/maplibre-gl@${GL_VER}/dist/maplibre-gl.js`;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `vendor/maplibre-gl@${GL_VER}/maplibre-gl.css`;
+  const js = document.createElement('script'); js.src = `vendor/maplibre-gl@${GL_VER}/maplibre-gl.js`; // aus src/vendor, kein CDN
   js.onload = () => { if (!window.maplibregl) return glFail(); glCreate(); };
   js.onerror = () => glFail();
   document.head.append(css, js);
@@ -2961,6 +2996,93 @@ function renderPlan() {
 
 // ---------- Auftrag erstellen ----------
 const isoDate = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// ----- Wann und wo: Tag und Uhrzeit per Tipp, Dauer/Personen mit − und +, Adresse mit einem Tipp, Zusammenfassung -----
+const WW_TIMES = ['08:00', '10:00', '14:00', '18:00'], WW_WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const wwDays = () => [0, 1, 2, 3, 4].map(i => isoDate(DAY0 + i * 24 * H + 2 * H)); // +2 h: sicher über Zeitumstellungen
+const wwDayLbl = v => { const t = new Date(v + 'T12:00'), i = wwDays().indexOf(v); return `${i === 0 ? 'Heute, ' : i === 1 ? 'Morgen, ' : ''}${WW_WD[t.getDay()]} ${t.getDate()}.${t.getMonth() + 1}.`; };
+const wwMin = t => { const [h, m] = String(t || '').split(':').map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
+const wwHM = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+const wwNowMin = () => { const n = new Date(); return Math.ceil((n.getHours() * 60 + n.getMinutes() + 15) / 15) * 15; }; // frühestens in 15 Min., auf Viertelstunden
+const wwDayOther = d => !!d.dayOther || !!d.dateTo || (!!d.date && !wwDays().includes(d.date));
+const wwTimeOther = d => !d.now && (!!d.timeOther || (!!d.time && !WW_TIMES.includes(d.time)));
+function wwChip(act, v, on, inner, dis) { return `<button type="button" class="chip ww-c" data-act="${act}" data-v="${v}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${inner}</button>`; }
+function wwDayHtml(d, F) {
+  const days = wwDays(), other = wwDayOther(d);
+  const c = days.map((v, i) => { const t = new Date(v + 'T12:00'); return wwChip('wwday', v, !other && d.date === v, `<b>${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : WW_WD[t.getDay()]}</b><small>${t.getDate()}.${t.getMonth() + 1}.</small>`); }).join('');
+  return `<div class="ww-f"><span class="f" id="ww_day">${ic('cal')}Tag</span><div class="chips ww-chips" role="group" aria-labelledby="ww_day">${c}${wwChip('wwday', 'other', other, `<b>Anderes</b><small>auch mehrtägig</small>`)}</div>
+    ${other ? `<div class="row2 ww-more">${F.date}${F.dateTo}</div>` : ''}</div>`;
+}
+function wwTimeHtml(d, F) {
+  const other = wwTimeOther(d), today = d.date === wwDays()[0], soon = wwNowMin();
+  const c = WW_TIMES.map(t => wwChip('wwtime', t, !d.now && !other && d.time === t, `<b>${t}</b>`, today && wwMin(t) < soon)).join('');
+  return `<div class="ww-f"><span class="f" id="ww_time">${ic('clock')}Beginn</span><div class="chips ww-chips" role="group" aria-labelledby="ww_time">${wwChip('wwtime', 'now', !!d.now, `${ic('bolt')}<b>Sofort</b>`, soon >= 24 * 60)}${c}${wwChip('wwtime', 'other', other, '<b>Andere</b>')}</div>
+    ${other ? `<div class="row2 ww-more">${F.time}</div>` : ''}</div>`;
+}
+const wwStep = (k, label, unit, input) => `<div><label class="f" for="d_${k}">${label}</label><div class="ww-step"><button type="button" class="ww-pm" data-act="wwstep" data-k="${k}" data-d="-1" aria-label="${label}: weniger">${ic('minus')}</button>${input}${unit ? `<span class="ww-unit" aria-hidden="true">${unit}</span>` : ''}<button type="button" class="ww-pm" data-act="wwstep" data-k="${k}" data-d="1" aria-label="${label}: mehr">${ic('plus')}</button></div></div>`;
+const wwRecent = () => (store.get('addrs', []) || []).filter(a => a && a.label).slice(0, 3);
+function wwAddrHtml(d) {
+  if (LIVE && d.geo) return '';
+  const R = wwRecent().filter(a => !LIVE || a.lat != null);
+  const row = (act, i, icon, b, s) => `<button type="button" class="geo-opt ww-a" data-act="${act}" data-i="${i}">${ic(icon)}<span><b>${b}</b><small>${s}</small></span></button>`;
+  return `<div class="ww-addrs">${row('wwhere', '', 'locate', 'Mein Standort', 'Adresse über GPS übernehmen')}${R.map((a, i) => row('wwrecent', i, 'clock', esc(a.label), 'Zuletzt genutzt')).join('')}</div>`;
+}
+function wwSummary(d) {
+  if (!d.date) return '';
+  const st = wwMin(d.time), end = st != null && d.dur > 0 ? st + d.dur * 60 : null;
+  const day = d.dateTo && d.dateTo > d.date ? `${wwDayLbl(d.date)} bis ${wwDayLbl(d.dateTo)}, täglich` : wwDayLbl(d.date);
+  const time = st == null ? '' : `${d.now ? 'ab sofort, ' : ''}${d.time}${end != null ? '–' + wwHM(end) + (end >= 24 * 60 ? ' (nächster Tag)' : '') : ''} Uhr`;
+  const where = d.geo ? d.geo.label : [d.area, d.city].filter(Boolean).join(', ');
+  const rest = [d.dur > 0 ? hrs(d.dur).replace(/\s*h$/, ' Std.') : 'Dauer fehlt', d.people > 0 ? d.people + (d.people === 1 ? ' Person' : ' Personen') : '', where || 'Adresse fehlt'].filter(Boolean);
+  return `${ic('check')}<span><b>${esc(day)}${time ? ' · ' + esc(time) : ''}</b><br>${esc(rest.join(' · '))}</span>`;
+}
+function wwRemember(d) {
+  const a = d.geo ? { label: d.geo.label, city: d.geo.city, area: d.geo.area || '', lat: d.geo.lat, lon: d.geo.lon, street: d.geo.street || '', approx: d.geo.approx || '' }
+    : d.city ? { label: [(d.area || '').trim(), d.city].filter(Boolean).join(', '), city: d.city, area: d.area || '' } : null;
+  if (!a || !a.label) return;
+  store.set('addrs', [a, ...(store.get('addrs', []) || []).filter(x => x && x.label !== a.label)].slice(0, 3)); // bleibt nur auf diesem Gerät
+}
+function wwSetGeo(p, label) {
+  const d = S.draft; if (!d || !p) return;
+  if (LIVE) {
+    d.geo = { lat: p.lat, lon: p.lon, city: p.city, area: p.area || '', label, street: p.street || '', approx: p.approx || (p.house === false ? 'strasse' : '') };
+    d.city = p.city; d.addr = label; d.area = [p.area, label].filter(Boolean).join(', ');
+  } else { // Prototyp: Stadt aus der Liste, Rest als Stadtteil/Adresse
+    const c = cityBy(p.city) || (p.lat != null ? CITY.slice().sort((x, y) => hav(p, x) - hav(p, y))[0] : null);
+    d.city = c ? c.n : p.city; d.area = p.lat != null ? [p.area, p.street].filter(Boolean).join(', ') || label : p.area || label;
+  }
+  d.touched = true; render();
+}
+const WW_ACT = {
+  wwday: a => {
+    const d = S.draft; if (!d) return; const v = a.dataset.v;
+    if (v === 'other') { d.dayOther = true; render(); setTimeout(() => $('#d_date')?.focus(), 50); return; }
+    d.date = v; d.dateTo = ''; d.dayOther = false; if (d.now && v !== wwDays()[0]) d.now = false; d.touched = true; render();
+  },
+  wwtime: a => {
+    const d = S.draft; if (!d) return; const v = a.dataset.v;
+    if (v === 'other') { d.timeOther = true; d.now = false; render(); setTimeout(() => $('#d_time')?.focus(), 50); return; }
+    if (v === 'now') { d.now = true; d.timeOther = false; d.dayOther = false; d.date = wwDays()[0]; d.dateTo = ''; d.time = wwHM(wwNowMin()); }
+    else { d.now = false; d.timeOther = false; d.time = v; }
+    d.touched = true; render();
+  },
+  wwstep: a => {
+    const d = S.draft; if (!d) return; const k = a.dataset.k, s = +a.dataset.d, dur = k === 'dur';
+    const cur = d[k] == null || isNaN(d[k]) ? null : +d[k];
+    const v = cur == null ? (dur ? 2 : 1) : Math.min(dur ? 24 : 500, Math.max(dur ? 0.5 : 1, (dur ? Math.round(cur * 2) / 2 : Math.round(cur)) + s * (dur ? 0.5 : 1)));
+    d[k] = v; d.touched = true; const el = $('#d_' + k); if (el) el.value = v; updateDraftUI();
+  },
+  wwhere: a => {
+    if (!navigator.geolocation) return toast('Standort ist auf diesem Gerät nicht verfügbar. Bitte die Adresse eintippen.');
+    const b = a.querySelector('small'), reset = () => { if (b) b.textContent = 'Adresse über GPS übernehmen'; };
+    if (b) b.textContent = 'Suche deinen Standort …';
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const p = await geoReverse(pos.coords.latitude, pos.coords.longitude);
+      if (!p || !p.city) { reset(); return toast('Zu deinem Standort haben wir keine Adresse gefunden. Bitte eintippen.'); }
+      wwSetGeo({ ...p, lat: pos.coords.latitude, lon: pos.coords.longitude }, p.label || p.city);
+    }, () => { reset(); toast('Standort nicht freigegeben. Bitte die Adresse eintippen.'); }, { timeout: 8000, enableHighAccuracy: true });
+  },
+  wwrecent: a => { const p = wwRecent()[+a.dataset.i]; if (p) wwSetGeo(p, p.label); }
+};
 // Standardmodell je Auftraggeber-Art
 const defLegal = k => k === 'company' ? 'kurzfristig' : k === 'org' ? 'org' : 'haushalt';
 // Mehrtägig: Tage aus Von–Bis-Datum (1 = eintägig)
@@ -2977,46 +3099,46 @@ function draftCalc(d) {
   return { per, hourly, base, bonus, fee, feeR, abg, n, days, total: base + bonus + fee + abg };
 }
 const DRAFT_LABELS = { title: 'Titel', cat: 'Tätigkeit', city: 'Ort', date: 'Datum', time: 'Uhrzeit', dur: 'Dauer', people: 'Personen', pay: 'Vergütung' };
+const DRAFT_MISS = { title: 'Gib einen Titel ein.', cat: 'Wähle eine Tätigkeit.', city: 'Wähle den Ort.', date: 'Wähle einen Tag.', time: 'Wähle den Beginn.', dur: 'Gib die Dauer an.', people: 'Gib die Personenzahl an.', pay: 'Gib die Vergütung an.' };
 function missingDraftFields(d) {
   return Object.keys(DRAFT_LABELS).filter(k => d[k] == null || String(d[k]).trim() === '');
 }
 function draftChecks(d) {
   const c = draftCalc(d), out = [], txt = (d.title + ' ' + d.desc).toLowerCase();
-  if (S.ai?.conflict) out.push({ lvl: 'stop', msg: 'Bitte bestätige zuerst die Art des Auftraggebers.' });
-  if (LIVE && !d.geo) out.push({ lvl: 'stop', msg: 'Wähle die Adresse des Einsatzorts aus der Vorschlagsliste.' });
-  if (d.dateTo && d.date && d.dateTo < d.date) out.push({ lvl: 'stop', msg: 'Das Enddatum muss am Startdatum oder danach liegen.' });
-  if (d.people != null && (!Number.isInteger(d.people) || d.people < 1 || d.people > 500)) out.push({ lvl: 'stop', msg: 'Bitte gib eine ganze Personenzahl zwischen 1 und 500 an.' });
-  if (d.dur != null && (!Number.isFinite(d.dur) || d.dur < 0.5 || d.dur > 24)) out.push({ lvl: 'stop', msg: 'Die Dauer muss zwischen 0,5 und 24 Stunden pro Tag liegen.' });
-  if (d.pay != null && (!Number.isFinite(d.pay) || d.pay <= 0)) out.push({ lvl: 'stop', msg: 'Gib eine Vergütung über 0 € an.' });
-  if (d.express && (!Number.isFinite(d.bonus) || d.bonus < 0)) out.push({ lvl: 'stop', msg: 'Gib einen gültigen Express-Bonus ab 0 € an.' });
-  if (d.date && d.time && !(new Date(d.date + 'T' + d.time).getTime() > Date.now())) out.push({ lvl: 'stop', msg: 'Wähle einen Beginn in der Zukunft.' });
-  if (d.editId && d.people < (jobById(d.editId)?.filled || 0)) out.push({ lvl: 'stop', msg: 'Die Personenzahl darf nicht unter der Anzahl bereits bestätigter Helfer liegen.' });
-  const miss = missingDraftFields(d).map(k => DRAFT_LABELS[k]);
-  out.push(miss.length ? { lvl: 'stop', msg: 'Noch offen: ' + miss.join(', ') } : { lvl: 'ok', msg: 'Alle Pflichtangaben vollständig' });
+  if (S.ai?.conflict) out.push({ lvl: 'stop', f: 'kind', msg: 'Bitte bestätige zuerst die Art des Auftraggebers.' });
+  if (LIVE && !d.geo) out.push({ lvl: 'stop', f: 'addr', msg: 'Wähle die Adresse aus der Vorschlagsliste.' });
+  if (d.dateTo && d.date && d.dateTo < d.date) out.push({ lvl: 'stop', f: 'dateTo', msg: 'Der letzte Tag muss am ersten Tag oder danach liegen.' });
+  if (d.people != null && (!Number.isInteger(d.people) || d.people < 1 || d.people > 500)) out.push({ lvl: 'stop', f: 'people', msg: 'Bitte gib eine ganze Personenzahl zwischen 1 und 500 an.' });
+  if (d.dur != null && (!Number.isFinite(d.dur) || d.dur < 0.5 || d.dur > 24)) out.push({ lvl: 'stop', f: 'dur', msg: 'Die Dauer muss zwischen 0,5 und 24 Stunden pro Tag liegen.' });
+  if (d.pay != null && (!Number.isFinite(d.pay) || d.pay <= 0)) out.push({ lvl: 'stop', f: 'pay', msg: 'Gib eine Vergütung über 0 € an.' });
+  if (d.express && (!Number.isFinite(d.bonus) || d.bonus < 0)) out.push({ lvl: 'stop', f: 'bonus', msg: 'Gib einen gültigen Express-Bonus ab 0 € an.' });
+  if (d.date && d.time && !(new Date(d.date + 'T' + d.time).getTime() > Date.now())) out.push({ lvl: 'stop', f: 'time', msg: 'Wähle einen Beginn in der Zukunft.' });
+  if (d.editId && d.people < (jobById(d.editId)?.filled || 0)) out.push({ lvl: 'stop', f: 'people', msg: 'Die Personenzahl darf nicht unter der Anzahl bereits bestätigter Helfer liegen.' });
+  for (const k of missingDraftFields(d)) if (!(LIVE && k === 'city' && !d.geo)) out.push({ lvl: 'stop', f: k, msg: DRAFT_MISS[k] }); // LIVE: fehlender Ort steckt in der Adresse
   if (c.hourly != null) {
-    if (LEGAL[d.legal].wage && c.hourly < MIN_WAGE) out.push({ lvl: 'stop', msg: `${eur(c.hourly, 2)}/h liegt unter dem Mindestlohn von ${eur(MIN_WAGE, 2)}/h. Bei Anstellung nicht zulässig.` });
+    if (LEGAL[d.legal].wage && c.hourly < MIN_WAGE) out.push({ lvl: 'stop', f: 'pay', msg: `${eur(c.hourly, 2)}/h liegt unter dem Mindestlohn von ${eur(MIN_WAGE, 2)}/h. Bei Anstellung nicht zulässig.` });
     else if (LEGAL[d.legal].wage) out.push({ lvl: 'ok', msg: `${eur(c.hourly, 2)}/h, Mindestlohn ${eur(MIN_WAGE, 2)}/h eingehalten` });
     const def = CATDEF[d.cat]; if (def && c.hourly < def[1] - 1) out.push({ lvl: 'info', msg: `Unter dem Üblichen für ${d.cat} (ca. ${eur(def[1])}/h). Höhere Vergütung wird schneller besetzt.`, act: ['raiserate', def[1], `Auf ${eur(def[1])}/h erhöhen`] });
   }
-  if (d.kind !== 'private' && d.legal === 'haushalt') out.push({ lvl: 'stop', msg: 'Das Haushaltsscheck-Verfahren gilt nur für Privathaushalte. Für Firmen passt die kurzfristige Beschäftigung, für Vereine und Träger die Anstellung bei der Organisation.' });
+  if (d.kind !== 'private' && d.legal === 'haushalt') out.push({ lvl: 'stop', f: 'legal', msg: 'Das Haushaltsscheck-Verfahren gilt nur für Privathaushalte. Für Firmen passt die kurzfristige Beschäftigung, für Vereine und Träger die Anstellung bei der Organisation.' });
   else if (d.legal === 'haushalt' && (d.people || 1) > 2) out.push({ lvl: 'proof', msg: `Haushaltsscheck für ${d.people} Personen: Jede Person braucht eine eigene Anmeldung bei der Minijob-Zentrale. Bei so vielen Helfern prüfen, ob ein anderes Modell passt.` });
   if (d.kind === 'private' && d.legal === 'kurzfristig') out.push({ lvl: 'info', msg: 'Kurzfristige Beschäftigung setzt eine eigene Lohnabrechnung voraus. Privathaushalte nutzen meist den Haushaltsscheck.' });
-  if (c.days > 14) out.push({ lvl: 'stop', msg: 'Höchstens 14 Tage am Stück. Längere Einsätze bitte als mehrere Aufträge anlegen (Terminserien sind geplant).' });
+  if (c.days > 14) out.push({ lvl: 'stop', f: 'dateTo', msg: 'Höchstens 14 Tage am Stück. Längere Einsätze bitte als mehrere Aufträge anlegen (Terminserien sind geplant).' });
   else if (c.days > 1) out.push({ lvl: d.legal === 'kurzfristig' ? 'proof' : 'info', msg: `${c.days} Einsatztage, Vergütung pro Tag. ${d.legal === 'kurzfristig' ? `Jeder Tag zählt bei den Helfern auf die Grenze von ${SHORT_DAYS} Arbeitstagen im Jahr.` : ''}`.trim() });
   if (d.legal === 'selbst') { // Kurz-Check Scheinselbstständigkeit: Ampel mit Begründung
     const red = [], why = [];
     if (d.sCtrl === 'wir') red.push('ihr bestimmt Zeit, Ort und Ablauf'); else if (d.sCtrl === 'helfer') why.push('Helfer arbeiten weisungsfrei');
     if (d.sTools === 'wir') red.push('ihr stellt die Arbeitsmittel'); else if (d.sTools === 'helfer') why.push('eigene Arbeitsmittel');
     if ((d.people || 1) > 2) red.push(`${d.people} Personen für dieselbe Aufgabe`);
-    if (!d.sCtrl || !d.sTools) out.push({ lvl: 'stop', msg: 'Selbstständigkeit kurz prüfen (unter „Mehr Optionen“): Wer bestimmt Zeit, Ort und Ablauf? Wer stellt die Arbeitsmittel?' });
-    else if (red.length >= 2) out.push({ lvl: 'stop', msg: `Ampel rot: ${red.join(', ')}. Das spricht für eine Anstellung, nicht für Selbstständigkeit (Risiko Scheinselbstständigkeit). Wähle kurzfristige Beschäftigung${d.kind === 'org' ? ' oder Anstellung bei der Organisation' : ''}.` });
+    if (!d.sCtrl || !d.sTools) out.push({ lvl: 'stop', f: 'legal', msg: 'Selbstständigkeit kurz prüfen (unter „Mehr Optionen“): Wer bestimmt Zeit, Ort und Ablauf? Wer stellt die Arbeitsmittel?' });
+    else if (red.length >= 2) out.push({ lvl: 'stop', f: 'legal', msg: `Ampel rot: ${red.join(', ')}. Das spricht für eine Anstellung, nicht für Selbstständigkeit (Risiko Scheinselbstständigkeit). Wähle kurzfristige Beschäftigung${d.kind === 'org' ? ' oder Anstellung bei der Organisation' : ''}.` });
     else if (red.length === 1) out.push({ lvl: 'proof', msg: `Ampel gelb: ${red[0]}. Prüfe, ob die Helfer wirklich unabhängig arbeiten.` });
     else out.push({ lvl: 'ok', msg: `Ampel grün: ${why.join(', ')}. Spricht für eine selbstständige Dienstleistung.` });
   }
   if (d.legal === 'selbst' && ['Umzug', 'Garten', 'Reinigung', 'Einkauf', 'Lager', 'Inventur', 'Verräumung'].includes(d.cat)) out.push({ lvl: 'info', msg: 'Einfache Hilfstätigkeiten nach Anweisung sind meist keine selbstständige Dienstleistung. Risiko der Scheinselbstständigkeit.' });
-  if (d.express && d.kind === 'private') out.push({ lvl: 'info', msg: 'Sofortaufträge sind nur für verifizierte Auftraggeber mit hinterlegtem Zahlungsmittel möglich. Neue Auftraggeber starten mit Vorlauf (Demo-Annahme).' });
-  if (d.legal === 'aue') out.push({ lvl: 'info', msg: 'Nur für Personaldienstleister mit nachgewiesener AÜG-Erlaubnis. VerdienstDu selbst überlässt keine Arbeitskräfte.' });
-  for (const [re, lvl, msg] of RISK) if (re.test(txt)) out.push({ lvl, msg });
+  if (d.express && d.kind === 'private') out.push({ lvl: 'info', msg: LIVE ? 'Sofortaufträge starten bald. Plane genug Zeit ein, damit Helfer dich rechtzeitig erreichen.' : 'Sofortaufträge sind nur für verifizierte Auftraggeber mit hinterlegtem Zahlungsmittel möglich. Neue Auftraggeber starten mit Vorlauf (Demo-Annahme).' });
+  if (d.legal === 'aue') out.push({ lvl: 'info', msg: 'Nur für Personaldienstleister mit eigener AÜG-Erlaubnis. VerdienstDu selbst überlässt keine Arbeitskräfte und prüft die Erlaubnis nicht.' });
+  for (const [re, lvl, msg] of RISK) if (re.test(txt)) out.push({ lvl, msg, f: 'title' });
   return { list: out, blocked: out.some(x => x.lvl === 'stop'), calc: c };
 }
 const chkIcon = l => l === 'ok' ? ic('check') : l === 'stop' ? ic('ban') : l === 'proof' ? ic('shield') : ic('info');
@@ -3025,23 +3147,23 @@ function V_erstellen() {
   if (!S.draft) S.draft = newDraft();
   const d = S.draft, co = d.kind === 'company';
   const example = co ? 'Fünf Lagerhelfer in Köln, morgen um 9 Uhr, 6 Stunden, 17 € pro Stunde.' : 'Umzug in Köln, morgen um 14 Uhr, zwei Helfer für 3 Stunden, je 80 €.';
-  const mc = k => (S.ai || d.touched) && (d[k] == null || d[k] === '') ? ' miss' : '';
+  const mc = k => S.draftErr === d && (d[k] == null || d[k] === '') ? ' miss' : '';
   const ai = S.ai, full = !!S.cfull;
   const cityOpts = CITY.map(c => c.n).sort((a, b) => a.localeCompare(b, 'de'));
   const F = {
     title: `<div style="flex-basis:100%"><label class="f" for="d_title">Titel</label><input class="inp${mc('title')}" id="d_title" data-in="title" value="${esc(d.title)}" placeholder="z. B. Umzugshilfe: 4 Personen gesucht"></div>`,
     cat: `<div><label class="f" for="d_cat">Tätigkeit</label><select class="inp${mc('cat')}" id="d_cat" data-in="cat"><option value="">Bitte wählen</option>${CATS.map(c => `<option ${d.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>`,
     city: `<div><label class="f" for="d_city">Ort</label><select class="inp${mc('city')}" id="d_city" data-in="city"><option value="">Bitte wählen</option>${cityOpts.map(c => `<option ${d.city === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`,
-    area: `<div style="flex-basis:100%"><label class="f" for="d_area">Stadtteil und Adresse</label><input class="inp" id="d_area" data-in="area" value="${esc(d.area)}" placeholder="z. B. Sülz, Berrenrather Str. 12"><p class="tiny mut" style="margin-top:4px">${ic('lock')} Öffentlich sichtbar ist nur der Stadtteil. Die Adresse sehen nur verbindlich gebuchte Helfer.</p></div>`,
+    area: `<div style="flex-basis:100%"><label class="f" for="d_area">Stadtteil und Adresse</label><input class="inp" id="d_area" data-in="area" value="${esc(d.area)}" placeholder="z. B. Sülz, Berrenrather Str. 12">${wwAddrHtml(d)}<p class="tiny mut" style="margin-top:4px">${ic('lock')} Öffentlich sichtbar ist nur der Stadtteil. Die Adresse sehen nur verbindlich gebuchte Helfer.</p></div>`,
     addr: `<div style="flex-basis:100%"><label class="f" for="d_addr">Adresse des Einsatzorts</label>
       ${d.geo ? `<div class="geo-sel">${ic('pin')}<span class="grow"><b>${esc(d.geo.label)}</b><small>Öffentlich sichtbar: ${esc(d.geo.city)}${d.geo.area ? ' – ' + esc(d.geo.area) : ''}${d.geo.approx === 'strasse' ? ' · Hausnummer nicht auf der Karte, Punkt an der Straße' : d.geo.approx === 'ort' ? ' · Straße nicht auf der Karte, Punkt im Ort' : ''}</small></span><button class="lnk" type="button" data-act="geoclear">Ändern</button></div>`
-      : `<input class="inp${mc('city')}" id="d_addr" value="${esc(d.addr || '')}" placeholder="Straße Hausnummer, PLZ Ort" autocomplete="off" enterkeyhint="search"><div id="d_addrs" class="geo-list"></div>`}
+      : `<input class="inp${mc('city')}" id="d_addr" value="${esc(d.addr || '')}" placeholder="Straße Hausnummer, PLZ Ort" autocomplete="off" enterkeyhint="search"><div id="d_addrs" class="geo-list"></div>${wwAddrHtml(d)}`}
       <p class="tiny mut" style="margin-top:4px">${ic('lock')} Öffentlich sieht man nur den Stadtteil. Die genaue Adresse sehen erst Helfer, die du bestätigt hast.</p></div>`,
-    date: `<div><label class="f" for="d_date">Datum</label><input class="inp${mc('date')}" type="date" id="d_date" data-in="date" value="${d.date}"></div>`,
-    dateTo: `<div><label class="f" for="d_dateTo">Bis (nur bei mehreren Tagen)</label><input class="inp" type="date" id="d_dateTo" data-in="dateTo" value="${d.dateTo || ''}" min="${d.date || ''}"></div>`,
+    date: `<div><label class="f" for="d_date">${d.dateTo || wwDayOther(d) ? 'Erster Tag' : 'Datum'}</label><input class="inp${mc('date')}" type="date" id="d_date" data-in="date" value="${d.date}"></div>`,
+    dateTo: `<div><label class="f" for="d_dateTo">Letzter Tag (nur wenn mehrtägig)</label><input class="inp" type="date" id="d_dateTo" data-in="dateTo" value="${d.dateTo || ''}" min="${d.date || ''}"></div>`,
     time: `<div><label class="f" for="d_time">Uhrzeit</label><input class="inp${mc('time')}" type="time" id="d_time" data-in="time" value="${d.time}"></div>`,
-    dur: `<div><label class="f" for="d_dur">Dauer in Stunden</label><input class="inp num${mc('dur')}" type="number" inputmode="decimal" min="0.5" max="24" step="any" id="d_dur" data-in="dur" value="${d.dur ?? ''}"></div>`,
-    people: `<div><label class="f" for="d_people">Personen</label><input class="inp num${mc('people')}" type="number" inputmode="numeric" min="1" max="500" id="d_people" data-in="people" value="${d.people ?? ''}"></div>`,
+    dur: wwStep('dur', d.dateTo ? 'Stunden pro Tag' : 'Dauer in Stunden', '', `<input class="inp num${mc('dur')}" type="number" inputmode="decimal" min="0.5" max="24" step="any" id="d_dur" data-in="dur" value="${d.dur ?? ''}" placeholder="–">`),
+    people: wwStep('people', 'Personen', '', `<input class="inp num${mc('people')}" type="number" inputmode="numeric" min="1" max="500" id="d_people" data-in="people" value="${d.people ?? ''}" placeholder="–">`),
     pay: `<div style="flex-basis:100%"><label class="f">Vergütung</label>${seg('dpay', [['person', 'Pauschal pro Person'], ['hour', 'Pro Stunde']], d.payType)}<div style="position:relative;margin-top:8px"><input class="inp num${mc('pay')}" type="number" inputmode="decimal" min="0.01" step="0.01" id="d_pay" data-in="pay" value="${d.pay ?? ''}" placeholder="Betrag in Euro" aria-label="Betrag in Euro"></div></div>`
   };
   const more = `<details class="faq" id="moreopt" ${S.moreOpen || d.express ? 'open' : ''}><summary><span>Mehr Optionen</span><span class="tag">Beschreibung, Express, Modell …</span></summary>
@@ -3070,7 +3192,9 @@ function V_erstellen() {
     <button class="btn go" data-act="aiparse">Entwurf erstellen</button></div></div>
     <button class="btn ghost wide" data-act="cfull" style="margin-top:10px">Lieber manuell ausfüllen</button>` : ''}
   ${kindAsk(ai)}${quick}
-  ${full ? `<div class="sec"><h2>Auftragsdaten</h2><div class="row2">${F.title}${F.cat}${LIVE ? F.addr : F.city + F.area}${F.date}${F.dateTo}${F.time}${F.dur}${F.people}${F.pay}</div>${more}</div>` : ''}
+  ${full ? `<div class="sec"><h2>Auftragsdaten</h2><div class="row2">${F.title}${F.cat}</div></div>
+  <div class="sec ww" id="ww"><h2>Wann und wo?</h2>${wwDayHtml(d, F)}${wwTimeHtml(d, F)}<div class="row2 ww-steps">${F.dur}${F.people}</div><div class="row2">${LIVE ? F.addr : F.city + F.area}</div><div class="ww-sum" id="wwSum" aria-live="polite"></div></div>
+  <div class="sec"><div class="row2">${F.pay}</div>${more}</div>` : ''}
   ${ai || full ? `<div class="grid" id="dchecks" aria-live="polite" style="gap:6px"></div>
   ${full ? '' : `<details class="faq"><summary><span>Art der Beschäftigung</span><span class="tag">${LEGAL[d.legal].n}</span></summary><div class="card flat" id="dlegal" style="margin-top:8px"></div></details>`}
   <details class="faq" id="draftCosts"><summary>Gesamtkosten <strong id="draftTotal"></strong></summary><div id="dbrk"></div></details>
@@ -3085,6 +3209,32 @@ function aiSug(ai) {
   if (ai.sug.skills.length) sug.push(`<button class="chip" data-act="sugg" data-k="skills">${ic('spark')}Fähigkeiten: ${esc(ai.sug.skills.join(', '))}</button>`);
   return sug.length ? `<div id="draftSuggestions"><p class="small mut" style="margin-top:12px">Vorschläge für ${esc(ai.f.cat || 'diese Tätigkeit')}, per Tipp übernehmen:</p><div class="chips" style="margin-top:6px;flex-wrap:wrap">${sug.join('')}</div></div>` : '';
 }
+// Fehler direkt am Feld: rotes „!“ mit kurzem Text, erst nach dem Tipp auf „Veröffentlichen“ (S.draftErr), verschwindet beim Korrigieren
+function draftAnchor(k) {
+  const chips = id => $(`.ww-chips[aria-labelledby=${id}]`);
+  switch (k) {
+    case 'date': return $('#d_date') || chips('ww_day');
+    case 'dateTo': return $('#d_dateTo') || $('#d_date') || chips('ww_day');
+    case 'time': return $('#d_time') || chips('ww_time');
+    case 'dur': case 'people': { const e = $('#d_' + k); return e ? e.closest('.ww-step') || e : null; }
+    case 'addr': return $('#d_addr') || $('#main .geo-sel');
+    case 'kind': return $('#main .seg [data-k=dkind]')?.closest('.seg');
+    default: return k ? $('#d_' + k) : null;
+  }
+}
+function draftMarks(list) {
+  $$('#main .ferr').forEach(e => e.remove()); $$('#main .bad').forEach(e => e.classList.remove('bad'));
+  if (S.draftErr !== S.draft) return;
+  const at = new Map(), rest = [];
+  for (const x of list) {
+    if (x.lvl !== 'stop') continue;
+    const el = draftAnchor(x.f); if (!el) { rest.push(x.msg); continue; }
+    if (!at.has(el)) at.set(el, []); if (!at.get(el).includes(x.msg)) at.get(el).push(x.msg);
+  }
+  const line = m => `<p class="ferr" role="alert"><i aria-hidden="true">!</i><span>${m.map(esc).join(' ')}</span></p>`;
+  at.forEach((m, el) => { el.classList.add('bad'); const det = el.closest('details'); if (det) det.open = true; el.insertAdjacentHTML('afterend', line(m)); });
+  if (rest.length) $('#dchecks')?.insertAdjacentHTML('afterbegin', line(rest));
+}
 function updateDraftUI() {
   const d = S.draft; if (!d || !$('#dcost')) return;
   const ch = draftChecks(d), c = ch.calc, L = LEGAL[d.legal];
@@ -3093,6 +3243,7 @@ function updateDraftUI() {
     $('#quickTitle').textContent = missingDraftFields(d).length ? 'Nur noch das ergänzen' : 'Dein Entwurf';
     quick.textContent = [d.title, d.city, d.date && dateDE(new Date(d.date + 'T12:00').getTime()), d.time && d.time + ' Uhr', d.dur && hrs(d.dur), d.people && d.people + (d.people === 1 ? ' Person' : ' Personen'), d.pay != null && eur2(d.pay) + (d.payType === 'hour' ? '/h' : ' pro Person')].filter(Boolean).join(' · ');
   }
+  const ws = $('#wwSum'); if (ws) { const t = wwSummary(d); ws.innerHTML = t; ws.hidden = !t; }
   const suggestions = $('#draftSuggestions');
   if (suggestions) {
     for (const button of suggestions.querySelectorAll('button')) {
@@ -3101,12 +3252,14 @@ function updateDraftUI() {
     suggestions.hidden = !suggestions.querySelector('button:not([hidden])');
   }
   $('#draftTotal').textContent = c.per != null && d.people ? eur2(c.total) : '–';
-  $('#dchecks').innerHTML = ch.list.filter(x => x.lvl !== 'ok').map(x => `<div class="note ${chkCls(x.lvl)}">${chkIcon(x.lvl)}<span>${esc(x.msg)}${x.act ? `<br><button class="btn ghost sm" data-act="${x.act[0]}" data-v="${x.act[1]}" style="margin-top:8px">${x.act[2]}</button>` : ''}</span></div>`).join('');
+  const hints = ch.list.filter(x => x.lvl === 'info' || x.lvl === 'proof');
+  $('#dchecks').innerHTML = hints.length ? `<details class="faq dhints"><summary><span>Hinweise zu diesem Auftrag</span><span class="tag">${hints.length}</span></summary><ul class="dh-list">${hints.map(x => `<li>${chkIcon(x.lvl)}<span>${esc(x.msg)}${x.act ? ` <button class="lnk" data-act="${x.act[0]}" data-v="${x.act[1]}">${x.act[2]}</button>` : ''}</span></li>`).join('')}</ul></details>` : '';
   const dl = $('#dlegal'); if (dl) dl.innerHTML = `<div class="brk" style="grid-template-columns:auto minmax(0,1fr);font-size:14px;margin:0"><span class="mut">Arbeitgeber</span><span style="text-align:left;white-space:normal">${L.emp}</span><span class="mut">Anmeldung</span><span style="text-align:left;white-space:normal">${L.reg}</span><span class="mut">Plattform</span><span style="text-align:left;white-space:normal">${L.plat}</span></div>`;
   const bk = $('#dbrk'); if (bk) bk.innerHTML = c.per != null ? `<div class="brk"><span>${c.n} Helfer${c.days > 1 ? ` × ${c.days} Tage` : ''} × ${eur2(c.per)}</span><span>${eur2(c.base)}</span>${c.bonus ? `<span>Express-Bonus</span><span>${eur2(c.bonus)}</span>` : ''}${c.feeR ? `<span>Vermittlungsgebühr ${Math.round(c.feeR * 100)} %</span><span>${eur2(c.fee)}</span>` : ''}${c.abg ? `<span>Abgaben Haushaltsscheck, ca.</span><span>${eur2(c.abg)}</span>` : ''}<span class="tot">Gesamtkosten</span><span class="tot">${eur2(c.total)}</span></div><p class="tiny mut" style="margin-top:8px">${LIVE ? `VerdienstDu ist kostenlos. Den Lohn zahlst du direkt an die Helfer.${d.legal === 'haushalt' ? ' Die Abgaben zieht die Minijob-Zentrale ein.' : ''}` : `Die Vermittlungsgebühr wird mit jeder Buchung fällig, nicht erst nach dem Einsatz. Gebühren sind Annahmen für den Test. ${d.legal === 'haushalt' ? 'Die Abgaben zieht die Minijob-Zentrale ein, nicht VerdienstDu.' : d.legal === 'selbst' ? 'Der Betrag wird vor Beginn über einen Zahlungspartner abgesichert.' : 'Den Lohn zahlst du über deine Lohnabrechnung, VerdienstDu berechnet nur die Gebühr.'}`}</p>${LIVE ? '' : `<details class="faq" style="margin-top:8px"><summary><span>Wenn du absagst</span><span class="tag">Schutzregeln</span></summary><p class="small mut" style="padding:0 0 12px">Absage mehr als 48 Std. vorher: gratis. 48 bis 24 Std.: halbe Gebühr und kleine Entschädigung an den Helfer. Unter 24 Std.: volle Gebühr und Entschädigung. Sofortaufträge: 10 Min. Schonfrist. Bist du nicht vor Ort, steht dem Helfer die volle Vergütung zu. Beispielwerte, rechtlich noch ungeprüft.</p></details>`}${d.legal === 'haushalt' && !store.get('privDone') ? `<div class="card flat" style="margin-top:12px"><h3>So läuft es mit dem Haushaltsscheck</h3><ol class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>Helfer sagt zu, du bestätigst.</li><li>Du meldest die Person bei der Minijob-Zentrale an (Haushaltsscheck, online). VerdienstDu füllt die Angaben vor (Demo).</li><li>Nach dem Einsatz bestätigst du die Zeit und zahlst den Lohn direkt. Die Abgaben (ca. 15 %) zieht die Minijob-Zentrale ein.</li></ol></div>` : ''}` : `<p class="small mut">Die Kostenübersicht erscheint, sobald Vergütung, Dauer und Personen feststehen.</p>`;
   if (S.reviewedDraft !== JSON.stringify(d)) S.reviewedDraft = null;
-  $('#dcost').innerHTML = `<div class="grow" style="display:flex;align-items:center;gap:10px">${sw('pubok', !!S.reviewedDraft)}<label for="pubok" class="small">Angaben geprüft</label></div><button class="btn go" id="pubbtn" data-act="publish" ${ch.blocked || !S.reviewedDraft ? 'disabled' : ''}>${d.editId ? 'Änderungen speichern' : 'Auftrag veröffentlichen'}</button>`;
-  for (const k of ['title', 'cat', 'city', 'date', 'time', 'dur', 'people', 'pay']) { const el = $('#d_' + k); if (el) el.classList.toggle('miss', !!(S.ai || d.touched) && (d[k] == null || d[k] === '')); }
+  $('#dcost').innerHTML = `<div class="grow" style="display:flex;align-items:center;gap:10px">${sw('pubok', !!S.reviewedDraft)}<label for="pubok" class="small">${S.draftErr === d && !S.reviewedDraft ? '<i class="ferr-dot" aria-hidden="true">!</i>' : ''}Angaben geprüft</label></div><button class="btn go" id="pubbtn" data-act="publish">${d.editId ? 'Änderungen speichern' : 'Auftrag veröffentlichen'}</button>`;
+  for (const k of ['title', 'cat', 'city', 'date', 'time', 'dur', 'people', 'pay']) { const el = $('#d_' + k); if (el) el.classList.toggle('miss', S.draftErr === d && (d[k] == null || d[k] === '')); }
+  draftMarks(ch.list);
 }
 
 // ---------- Verdienst ----------
@@ -3142,7 +3295,7 @@ function V_verdienst() {
   const ch = prev ? Math.round((cur - prev) / prev * 100) : null;
   const previewCount = innerWidth < 768 ? 3 : 10;
   const list = S.histAll ? PAST : PAST.slice(0, previewCount);
-  const st = s => s === 'ausgezahlt' ? '<span class="tag">Bezahlt</span>' : s === 'bestätigt' ? '<span class="tag g">Zahlung freigegeben</span>' : '<span class="tag w">Wartet auf Bestätigung</span>';
+  const st = s => s === 'ausgezahlt' ? '<span class="tag">Bezahlt</span>' : s === 'bestätigt' ? '<span class="tag g">Zeit bestätigt</span>' : '<span class="tag w">Wartet auf Bestätigung</span>';
   const empty = !PAST.length ? `<div class="card" style="margin-bottom:16px"><h3>Noch nichts verdient</h3><p class="small mut" style="margin-top:4px">Dein erster abgeschlossener Auftrag erscheint hier, mit Zahlungsstatus und Grenzen für Minijob und kurzfristige Beschäftigung.</p><div class="acts" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn go sm" data-act="go" data-to="entdecken">Aufträge finden</button>${DEMO ? '<button class="btn ghost sm" data-act="demoload">Beispielwerte ansehen (Demo-Profil)</button>' : ''}</div></div>` : '';
   if (!PAST.length) return `<div class="page">${pageHead('Verdienst')}${planCardM()}${empty}</div>`; // bis zum ersten Auftrag keine leeren Diagramme
   return `<div class="page">${pageHead('Verdienst', { right: S.demo ? '<span class="demo">Beispieldaten</span>' : '' })}${planCardM()}
@@ -3155,7 +3308,7 @@ function V_verdienst() {
     <div class="bars" role="img" aria-label="Verdienst im Verlauf">${bars.map((b, i) => `<div title="${eur(b.v)}"><small class="num">${b.v ? Math.round(b.v) : ''}</small><i class="${i === bars.length - 1 ? 'on' : ''}" style="height:${b.v / mx * 100}%"></i><small>${b.l}</small></div>`).join('')}</div>
   </div><div class="grid">
     <div class="kpis"><div class="kpi"><span>Ausstehend, noch nicht bestätigt</span><b class="num">${eur(pend)}</b></div><div class="kpi"><span>Abgeschlossene Aufträge</span><b class="num">${inP.length}</b></div><div class="kpi"><span>Effektiv pro Stunde</span><b class="num money">${eur(effP, 2)}</b></div><div class="kpi"><span>Fahrtkosten ${new Date(DAY0).getFullYear()}</span><b class="num">${eur(costs)}</b></div></div>
-    <div class="card"><h3>Zahlungsstatus</h3><div class="list" style="margin-top:4px"><div class="row">${ic('check', 'lead')}<span class="grow"><b>Bestätigt, Zahlung läuft</b><br><span class="small mut">Arbeitszeit bestätigt, Auftraggeber zahlt</span></span><b class="num">${eur(ready)}</b></div><div class="row">${ic('wallet', 'lead')}<span class="grow"><b>Bezahlt ${new Date(DAY0).getFullYear()}</b><br><span class="small mut">Bei dir angekommen</span></span><b class="num">${eur(paid)}</b></div></div>
+    <div class="card"><h3>Zahlungsstatus</h3><div class="list" style="margin-top:4px"><div class="row">${ic('check', 'lead')}<span class="grow"><b>Bestätigt, Auftraggeber zahlt direkt</b><br><span class="small mut">Arbeitszeit bestätigt, Auftraggeber zahlt</span></span><b class="num">${eur(ready)}</b></div><div class="row">${ic('wallet', 'lead')}<span class="grow"><b>Bezahlt ${new Date(DAY0).getFullYear()}</b><br><span class="small mut">Bei dir angekommen</span></span><b class="num">${eur(paid)}</b></div></div>
     <p class="tiny mut" style="margin-top:8px">VerdienstDu ist keine Geldbörse und hält kein Guthaben. Bezahlt wird vom Auftraggeber: bei Anstellung per Lohnabrechnung bzw. Haushaltsscheck, bei Selbstständigen per Rechnung.</p>
     <button class="btn ghost sm wide" data-act="stateprev" data-v="payfail" style="margin-top:8px">Problem mit einer Zahlung?</button></div>
     <button class="card flat" data-act="go" data-to="planer" style="text-align:left;display:flex;gap:12px;align-items:center;border:0">${ic('target')}<span style="flex:1"><b>Verdienstplaner</b><br><span class="small mut">Ziel setzen, Aufträge kombinieren lassen</span></span>${ic('chev')}</button>
@@ -3235,7 +3388,7 @@ function V_auftraege() {
     <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:600">Alle Schritte und Zahlungsstatus</summary><div class="steps">${STEPS.slice(2).map((s, i) => { const k = i + 2; return `<div class="step ${k < b.step ? 'done' : k === b.step ? 'now' : 'todo'}"><i>${k < b.step ? '✓' : k - 1}</i><span>${s}</span></div>`; }).join('')}</div></details>
     ${b.step === 7 ? `<div class="note g" style="margin-top:10px">${ic('clock')}<span>Eingecheckt um ${hhmm(b.inAt)}. Die Zeit läuft, kein Tracking während der Arbeit.</span></div>` : ''}
     ${b.step < 7 ? `<p class="small mut" style="margin-top:8px">${ic('cal')} ${ruleText(j, b)}</p>` : ''}
-    ${nx ? `<div class="acts">${b.step <= 4 ? `<button class="btn ghost sm" data-act="cancelb" data-id="${b.id}">Stornieren</button>` : ''}${b.step >= 3 && b.step <= 6 && Date.now() >= j.t0 ? `<button class="btn ghost sm" data-act="pabsent" data-id="${b.id}">Auftraggeber nicht da</button>` : ''}<button class="btn ${nx[1] ? 'go' : 'ghost'} sm" data-act="${nx[1] ? 'bstep' : 'noop'}" data-id="${b.id}" ${nx[1] ? '' : 'disabled'}>${nx[0]}</button>${b.step >= 10 ? `<button class="btn ghost sm" data-act="go" data-to="verdienst">Verdienst ansehen</button>` : ''}${b.step >= 3 && b.chat ? `<button class="btn ghost sm" data-act="openchat" data-id="${b.chat}">${ic('chat')}Chat</button>` : ''}</div>` : ''}</div>`;
+    ${nx ? `<div class="acts">${b.step <= (LIVE ? 6 : 4) ? `<button class="btn ghost sm" data-act="cancelb" data-id="${b.id}">Stornieren</button>` : ''}${b.step >= 3 && b.step <= 6 && Date.now() >= j.t0 ? `<button class="btn ghost sm" data-act="pabsent" data-id="${b.id}">Auftraggeber nicht da</button>` : ''}<button class="btn ${nx[1] ? 'go' : 'ghost'} sm" data-act="${nx[1] ? 'bstep' : 'noop'}" data-id="${b.id}" ${nx[1] ? '' : 'disabled'}>${nx[0]}</button>${b.step >= 10 ? `<button class="btn ghost sm" data-act="go" data-to="verdienst">Verdienst ansehen</button>` : ''}${b.step >= 3 && b.chat ? `<button class="btn ghost sm" data-act="openchat" data-id="${b.chat}">${ic('chat')}Chat</button>` : ''}</div>` : ''}</div>`;
   };
   const ownAll = JOBS.filter(o => o.mine && !companyDemoShift(o) && !o.hidden), ownDoneF = o => !!o.completedAt || !live(o);
   const ownJobs = ownAll.filter(o => !ownDoneF(o)).sort((a, b) => a.t0 - b.t0), ownDone = ownAll.filter(ownDoneF);
@@ -3266,7 +3419,7 @@ function roleSwitch() {
 }
 function V_sicherheit() {
   return `<div class="page">${pageHead('Hilfe & Sicherheit')}${assistHelpCard()}
-  <div class="card" style="margin-bottom:16px"><div class="shead" style="margin-bottom:4px"><h3>${ic('chat')} Mit einem Menschen sprechen</h3><span class="demo">Demo</span></div>
+  <div class="card" style="margin-bottom:16px"><div class="shead" style="margin-bottom:4px"><h3>${ic('chat')} Mit einem Menschen sprechen</h3>${LIVE ? '' : '<span class="demo">Demo</span>'}</div>
   ${LIVE ? `<p class="small mut" style="margin-top:4px">Schreib uns, wir antworten ${SUPPORT.goal}.</p>` : `<div class="list"><div class="row">${ic('clock', 'lead')}<span class="grow"><b>Chat mit dem Support-Team</b><br><span class="small mut">Ziel: Antwort ${SUPPORT.goal}, ${SUPPORT.time}. Im Einsatz und bei Notfällen sofort.</span></span></div>
   <div class="row">${ic('info', 'lead')}<span class="grow"><b>Telefon</b><br><span class="small mut">Mo–Sa 8–20 Uhr · geplant</span></span></div></div>`}
   <button class="btn go wide" data-act="supportchat" style="margin-top:12px">${ic('chat')}${LIVE ? 'E-Mail an den Support' : 'Support-Chat starten'}</button>
@@ -3274,32 +3427,33 @@ function V_sicherheit() {
   <div class="g2">${LIVE ? '' : `<div class="card"><h3>Notfallkontakt</h3><p class="small mut" style="margin-top:4px">Freiwillig. Wird nur benachrichtigt, wenn du im Einsatz den Notfallknopf drückst.</p>${S.demo ? '<div class="row" style="border:0"><span class="av">TB</span><span class="grow"><b>Thomas Becker</b><br><span class="small mut">Vater · +49 151 5550123 · Beispiel</span></span></div>' : '<p class="small" style="margin-top:10px">Noch kein Notfallkontakt hinterlegt. Hinterlegen kommt mit echten Konten (geplant).</p>'}</div>`}
   <div class="card"><h3>Melden & blockieren</h3><p class="small mut" style="margin-top:4px">Bei jedem Auftrag, Profil und Chat. Ein Mensch prüft jede Meldung, ${LIVE ? 'innerhalb von 24 Std.' : 'meist innerhalb von 2 Std.'}</p><button class="btn ghost sm" data-act="report" style="margin-top:12px">${ic('flag')}Problem melden</button></div></div>
   <div class="sec g2"><div class="card"><h3>Ausgeschlossen</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Barzahlung ohne Anmeldung oder Rechnung</li><li>Arbeiten in Höhe: Dach, Gerüst, Leitern über 2 m</li><li>Umgang mit Gefahrstoffen, Asbest, Schimmelsanierung</li><li>Erotische oder sexuelle Dienstleistungen</li><li>Aufträge mit Vorkasse durch Helfer</li><li>Personen unter 18 Jahren (zum Start)</li></ul></div>
-  <div class="card"><h3>Nur mit Nachweis</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Kinderbetreuung: erweitertes Führungszeugnis</li><li>Elektroarbeiten: Elektrofachkraft</li><li>Gabelstapler: Staplerschein</li><li>Motorsäge: Sachkundenachweis</li><li>Bewachung, Einlass: Sachkunde nach § 34a GewO</li><li>Fahrten: geprüfter Führerschein</li><li>Lebensmittel: Belehrung nach § 43 IfSG</li></ul></div></div>
+  <div class="card"><h3>Nur mit Nachweis</h3>${LIVE ? '<p class="small mut" style="margin-top:4px">Den Nachweis zeigst du dem Auftraggeber vor dem Einsatz. VerdienstDu prüft ihn nicht.</p>' : ''}<ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Kinderbetreuung: erweitertes Führungszeugnis</li><li>Elektroarbeiten: Elektrofachkraft</li><li>Gabelstapler: Staplerschein</li><li>Motorsäge: Sachkundenachweis</li><li>Bewachung, Einlass: Sachkunde nach § 34a GewO</li><li>Fahrten: geprüfter Führerschein</li><li>Lebensmittel: Belehrung nach § 43 IfSG</li></ul></div></div>
   <div class="sec"><h2>Häufige Fragen</h2>
-  ${[['Wann bekomme ich mein Geld?', (LIVE ? 'Nach dem Check-out bestätigt der Auftraggeber die Zeit und zahlt dich direkt, so wie ihr es vereinbart habt. VerdienstDu zahlt nichts aus.' : 'Nach Check-out bestätigt der Auftraggeber die Zeit. Danach zahlt der Auftraggeber: bei Anstellung über die Lohnabrechnung, bei selbstständigen Aufträgen über den Zahlungsdienstleister. VerdienstDu selbst zahlt keinen Lohn aus.')], ['Muss ich Steuern zahlen?', 'Das hängt vom Modell ab. Minijobs im Privathaushalt werden pauschal versteuert, selbstständige Einnahmen gehören in deine Steuererklärung. Im Bereich Verdienst findest du eine Jahresübersicht.'], ['Was passiert, wenn ich absagen muss?', 'Mehr als 48 Std. vorher frei. Danach zählt es als Absage bzw. späte Absage in deiner Statistik, nie als Geldstrafe. Krankheit mit Nachweis zählt nicht. Sagt der Auftraggeber spät ab, steht dir eine Entschädigung zu.'], ['Wer sieht meinen Standort?', 'Niemand dauerhaft. Wir nutzen ihn für die Suche und einmal beim Check-in, wenn du zustimmst.']].map(([q, a]) => `<details class="faq"><summary>${q}${ic('down')}</summary><p>${a}</p></details>`).join('')}</div>
+  ${[['Wann bekomme ich mein Geld?', (LIVE ? 'Nach dem Check-out bestätigt der Auftraggeber die Zeit und zahlt dich direkt, so wie ihr es vereinbart habt. VerdienstDu zahlt nichts aus.' : 'Nach Check-out bestätigt der Auftraggeber die Zeit. Danach zahlt der Auftraggeber: bei Anstellung über die Lohnabrechnung, bei selbstständigen Aufträgen über den Zahlungsdienstleister. VerdienstDu selbst zahlt keinen Lohn aus.')], ['Muss ich Steuern zahlen?', 'Das hängt vom Modell ab. Minijobs im Privathaushalt werden pauschal versteuert, selbstständige Einnahmen gehören in deine Steuererklärung. Im Bereich Verdienst findest du eine Jahresübersicht.'], ['Was passiert, wenn ich absagen muss?', LIVE ? 'Sag so früh wie möglich in der App ab, am besten mehr als 24 Std. vorher, und gib im Chat Bescheid. VerdienstDu verlangt nie Geld für Absagen. Fällt ein Einsatz kurzfristig aus, klärt ihr eine mögliche Entschädigung direkt miteinander.' : 'Mehr als 48 Std. vorher frei. Danach zählt es als Absage bzw. späte Absage in deiner Statistik, nie als Geldstrafe. Krankheit mit Nachweis zählt nicht. Sagt der Auftraggeber spät ab, steht dir eine Entschädigung zu.'], ['Wer sieht meinen Standort?', LIVE ? 'Niemand. Die App nutzt ihn auf deinem Gerät für Suche und Entfernungen. Gespeichert wird er nur, wenn du den Job-Alarm mit Push-Mitteilungen einschaltest (gewählter Punkt und Umkreis).' : 'Niemand dauerhaft. Wir nutzen ihn für die Suche und einmal beim Check-in, wenn du zustimmst.']].map(([q, a]) => `<details class="faq"><summary>${q}${ic('down')}</summary><p>${a}</p></details>`).join('')}</div>
   <div class="sec list"><button class="row" data-act="go" data-to="recht">${ic('scale', 'lead')}<span class="grow"><b>Recht & Compliance</b><br><span class="small mut">Beschäftigungsmodelle, Mindestlohn, Grenzen</span></span>${ic('chev')}</button></div></div>`;
 }
 function V_recht() {
   const rows = Object.values(LEGAL);
   return `<div class="page">${pageHead('Recht & Compliance', { back: 'sicherheit' })}
   <div class="note w">${ic('info')}<span>${LIVE ? 'Allgemeine Infos, keine Rechtsberatung. Für deinen Einzelfall frag bitte eine Steuerberatung oder Rechtsberatung.' : 'Diese Übersicht ist eine Produktplanung, keine Rechtsberatung. Vor dem Marktstart prüfen Fachanwälte und Steuerberater jede Einordnung.'}</span></div>
-  <div class="sec"><h2>Vier Modelle, vier Abläufe</h2><p class="mut small" style="margin:-4px 0 10px">Je nach Tätigkeit und tatsächlicher Beziehung schaltet die App einen anderen Prozess frei.</p>
+  <div class="sec"><h2>Vier Modelle, vier Abläufe</h2><p class="mut small" style="margin:-4px 0 10px">${LIVE ? 'Welches Modell passt, hängt von Tätigkeit und tatsächlicher Zusammenarbeit ab. Anmeldung und Abrechnung erledigen Auftraggeber bzw. Selbstständige, nicht VerdienstDu.' : 'Je nach Tätigkeit und tatsächlicher Beziehung schaltet die App einen anderen Prozess frei.'}</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Modell</th><th>Arbeitgeber</th><th>Anmeldung</th><th>Mindestlohn</th><th>Plattform</th></tr></thead><tbody>
   ${rows.map(r => `<tr><td data-l="Modell"><b>${r.n}</b></td><td data-l="Arbeitgeber">${r.emp}</td><td data-l="Anmeldung">${r.reg}</td><td data-l="Mindestlohn">${r.wage ? 'gilt' : 'gilt nicht (Preis frei)'}</td><td data-l="Plattform">${r.plat}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="sec"><h2>Wichtige Werte 2026</h2><div class="kpis">
-    <div class="kpi"><span>Mindestlohn seit 1.1.2026</span><b class="num">13,90 €</b><span>ab 1.1.2027: 14,60 €</span></div>
-    <div class="kpi"><span>Minijob-Grenze</span><b class="num">603 €</b><span>im Monat, 7.236 € im Jahr</span></div>
+  <div class="sec"><h2>Wichtige Werte ${Y27 ? 2027 : 2026}</h2><div class="kpis">
+    ${Y27 ? '<div class="kpi"><span>Mindestlohn seit 1.1.2027</span><b class="num">14,60 €</b><span>vorher 13,90 €</span></div>' : '<div class="kpi"><span>Mindestlohn seit 1.1.2026</span><b class="num">13,90 €</b><span>ab 1.1.2027: 14,60 €</span></div>'}
+    <div class="kpi"><span>Minijob-Grenze</span><b class="num">${eur(MINIJOB)}</b><span>im Monat, ${MINIJOB_YEAR.toLocaleString('de-DE')} € im Jahr</span></div>
     <div class="kpi"><span>Kurzfristige Beschäftigung</span><b class="num">70 Tage</b><span>oder 3 Monate pro Jahr</span></div>
-    <div class="kpi"><span>EU-Plattformrichtlinie</span><b class="num">2.12.2026</b><span>Frist zur Umsetzung</span></div></div></div>
+    <div class="kpi"><span>EU-Plattformrichtlinie</span><b class="num">2.12.2026</b><span>Frist zur Umsetzung in deutsches Recht</span></div></div></div>
   <div class="sec g2"><div class="card"><h3>Auftraggeber</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Wahre Angaben zu Tätigkeit, Ort und Risiken</li><li>Anmeldung als Arbeitgeber, wo nötig (Haushaltsscheck, Lohnabrechnung)</li><li>Mindestlohn und Arbeitszeitgesetz einhalten</li><li>Arbeitsschutz und sichere Arbeitsmittel</li></ul></div>
   <div class="card"><h3>Auftragnehmer</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Nur Aufträge, für die Voraussetzungen erfüllt sind</li><li>Grenzen beachten (Minijob, 70 Tage)</li><li>Selbstständige: Gewerbe, Rechnung, Steuer</li><li>Arbeitszeit korrekt ein- und auschecken</li></ul></div>
-  <div class="card"><h3>Plattform</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Nur Vermittler, kein Arbeitgeber und nicht Vertragspartner des Einsatzes</li><li>DSGVO, Impressum, AGB, Verbraucher-Widerruf</li><li>Meldungen nach PStTG an das BZSt</li><li>Transparente Algorithmen, menschliche Prüfung (EU-Richtlinie 2024/2831)</li><li>Nimmt kein Geld entgegen und zahlt nichts aus</li><li>Dokumentation von Arbeitszeiten</li></ul></div></div>
+  <div class="card"><h3>Plattform</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Nur Vermittler, kein Arbeitgeber und nicht Vertragspartner des Einsatzes</li>${LIVE ? '<li>Datenschutz nach DSGVO, Impressum, Nutzungsbedingungen</li><li>Reihenfolge der Aufträge wird erklärt, keine verdeckte Steuerung</li><li>Sperren nur mit Begründung und nach Prüfung durch einen Menschen, Widerspruch möglich</li><li>Nimmt kein Geld entgegen und zahlt nichts aus</li><li>Ein- und Auschecken hält die Arbeitszeit fest</li>' : '<li>DSGVO, Impressum, AGB, Verbraucher-Widerruf</li><li>Meldungen nach PStTG an das BZSt</li><li>Transparente Algorithmen, menschliche Prüfung (EU-Richtlinie 2024/2831)</li><li>Nimmt kein Geld entgegen und zahlt nichts aus</li><li>Dokumentation von Arbeitszeiten</li>'}</ul></div></div>
   <p class="tiny mut" style="margin-top:16px">Eine einmalige Registrierung ersetzt keine gesetzlich nötige Anmeldung.${LIVE ? '' : ' Die Demo täuscht keine Rechtskonformität vor.'}</p></div>`;
 }
 // Handy: „Konto“ ist eine schlanke Übersicht (Profil, Hilfe, Ideen, Einstellungen). Computer: Einstellungen direkt.
 const moreRow = ([k, t, d, i]) => `<button class="row" data-act="go" data-to="${k}">${ic(i, 'lead')}<span class="grow"><b>${t}</b><br><span class="small mut">${d}</span></span>${ic('chev')}</button>`;
+const suspCard = () => LIVE && API.susp ? `<div class="card" style="margin-bottom:16px;border-color:var(--warn)"><h3>${ic('lock')} Konto gesperrt</h3>${suspInfo()}<button class="btn ghost sm" data-act="suspappeal" style="margin-top:10px">${ic('mail')}Widersprechen</button></div>` : '';
 function prefsBody() {
-  return `<div class="list" style="margin-bottom:16px">${LIVE ? '' : `<button class="row" data-act="go" data-to="meinedaten">${ic('shield', 'lead')}<span class="grow"><b>Meine Daten & Verifizierung</b><br><span class="small mut">${ME.verified ? (idData() ? 'Verifiziert, Daten hinterlegt' : 'Verifiziert') : 'Noch nicht verifiziert'}</span></span>${ic('chev')}</button>`}</div>
+  return `${innerWidth >= 900 ? suspCard() : ''}<div class="list" style="margin-bottom:16px">${LIVE ? '' : `<button class="row" data-act="go" data-to="meinedaten">${ic('shield', 'lead')}<span class="grow"><b>Meine Daten & Verifizierung</b><br><span class="small mut">${ME.verified ? (idData() ? 'Verifiziert, Daten hinterlegt' : 'Verifiziert') : 'Noch nicht verifiziert'}</span></span>${ic('chev')}</button>`}</div>
   <div class="card mob-only"><h3>Karte</h3><div class="list" style="margin-top:4px"><button class="row" data-act="mapde">${ic('globe', 'lead')}<span class="grow"><b>Ganz Deutschland zeigen</b><br><span class="small mut">Karte auf ganz Deutschland, zoomen mit zwei Fingern</span></span>${ic('chev')}</button></div></div>
   ${roleSwitch()}
   <div class="sec"><h2>Rechtliches</h2><div class="list">${legalRows()}</div></div>${accountActions()}
@@ -3307,7 +3461,7 @@ function prefsBody() {
 }
 function V_einstellungen() {
   if (innerWidth >= 900) return `<div class="page">${pageHead('Einstellungen')}${prefsBody()}</div>`;
-  return `<div class="page">${pageHead('Konto')}${liveAccountCard()}
+  return `<div class="page">${pageHead('Konto')}${suspCard()}${liveAccountCard()}
   <div class="list">${[S.role !== 'admin' && ['sicherheit', 'Hilfe & Sicherheit', 'Fragen, Lia, Support, Recht', 'shield'], ['ideen', 'Ideen & Wünsche', 'Vorschlagen und abstimmen', 'bulb'], ['optionen', 'Einstellungen', 'Karte, Rechtliches, Konto', 'gear']].filter(Boolean).map(moreRow).join('')}</div></div>`;
 }
 function V_optionen() { return `<div class="page">${pageHead('Einstellungen', { back: 'einstellungen' })}${prefsBody()}</div>`; }
@@ -3701,7 +3855,7 @@ function sofortList() {
   return JOBS.filter(j => free(j) > 0 && j.t0 > now && !j.remote && matches(j)).filter(j =>
     f === 'jetzt' ? j.t0 <= now + 60 * MINU : f === '2h' ? j.t0 <= now + 2 * H : f === 'heute' ? dayIdx(j.t0) === 0 : f === 'morgen' ? dayIdx(j.t0) === 1 :
     f === '100' ? in24(j) && j.pay + (j.express ? j.bonus : 0) >= 100 : f === 'grp' ? in24(j) && j.group && free(j) >= 2 : true)
-    .map(j => ({ j, e: econ(j) })).filter(x => x.e.kv <= maxKm && x.e.hourly >= minHour && x.j.verified && reachable(x.j, x.e)).sort((a, b) => a.j.t0 - b.j.t0); // nur erreichbar, nur verifizierte Auftraggeber
+    .map(j => ({ j, e: econ(j) })).filter(x => x.e.kv <= maxKm && x.e.hourly >= minHour && (LIVE || x.j.verified) && reachable(x.j, x.e)).sort((a, b) => a.j.t0 - b.j.t0); // nur erreichbar, nur verifizierte Auftraggeber
 }
 const SF_ACT = { sf: a => { S.sf = a.dataset.v; render(); } };
 
@@ -4370,7 +4524,7 @@ const IDEAS_ACT = {
 
 // ================= Lia in 3D (Maskottchen-Modell, animiert) =================
 // Modell: src/assets/lia.glb (Tripo-Modell mit Skelett, Texturen verkleinert), build.py bettet es als LIA_GLB (Base64) ein.
-// three.js wird erst beim Öffnen von Lia nachgeladen (unpkg, feste Version über die Importmap in build.py).
+// three.js wird erst beim Öffnen von Lia nachgeladen (eigene Kopie in src/vendor, feste Version über die Importmap in build.py).
 // Ohne Netz, ohne WebGL oder bei Fehlern bleibt das Foto stehen. Bei „Bewegung reduzieren“ steht Lia still.
 // Das Modell hat keine fertigen Animationen; die Knochen werden hier bewegt:
 // bone_9 / bone_13 = Flügel (gegengleich um x), tripoHead_0 = Kopf, bone_20 = Schwanz.
@@ -4442,7 +4596,7 @@ const DOVE_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradi
 <circle cx="28" cy="26" r="3.2" fill="#14161C"/><circle cx="36.5" cy="26" r="3.2" fill="#14161C"/><circle cx="29" cy="25" r="1" fill="#fff"/><circle cx="37.5" cy="25" r="1" fill="#fff"/>
 <path d="M30 30.5h4.4l-2.2 3z" fill="#B9A6A8"/>
 <path d="M21 26a11 11 0 0 1 22 0" fill="none" stroke="#3B82F6" stroke-width="2.4"/><rect x="18.4" y="23.5" width="5" height="7" rx="2.4" fill="#2563EB"/><path d="M21 30.5c0 4 3 5.5 6 5.5" fill="none" stroke="#2563EB" stroke-width="1.6"/><circle cx="27.4" cy="36" r="1.4" fill="#60A5FA"/>
-<path d="M22 36l18 14" stroke="#2563EB" stroke-width="2"/><rect x="34" y="45" width="11" height="9" rx="2" fill="#2563EB"/><text x="39.5" y="52" text-anchor="middle" font-size="5.4" font-weight="700" font-family="DM Sans,Arial,sans-serif" fill="#BFE3FF">KI</text></svg>`;
+<path d="M22 36l18 14" stroke="#2563EB" stroke-width="2"/><rect x="34" y="45" width="11" height="9" rx="2" fill="#2563EB"/><text x="39.5" y="52" text-anchor="middle" font-size="5.4" font-weight="700" font-family="DM Sans,Arial,sans-serif" fill="#BFE3FF"></text></svg>`;
 const mascotImg = () => typeof MASCOT_SRC === 'string' && MASCOT_SRC ? `<img src="${MASCOT_SRC}" alt="" aria-hidden="true" draggable="false">` : DOVE_SVG;
 const mascotAv = (cls = '') => `<span class="as-av ${cls}">${mascotImg()}</span>`;
 
@@ -4455,11 +4609,11 @@ const AS_KB = [
   { id: 'buchen', t: 'Ich kann nicht buchen', k: ['buch', 'annehm', 'zusag', 'bewerb', 'geht nicht', 'klappt nicht', 'funktioniert nicht', 'knopf', 'button'],
     a: () => asDiagBooking(), b: () => asDiagButtons() , f: ['verify', 'sofort'] },
   { id: 'absagen', t: 'Auftrag absagen', k: ['absag', 'storn', 'kann nicht kommen', 'krank', 'verschieb', 'abbrech', 'ruecktritt'],
-    a: () => `Absagen geht unter <b>Meine Aufträge → Stornieren</b>. Mehr als 48 Std. vorher ist es frei. Danach zählt es als Absage bzw. späte Absage in deiner Statistik, <b>nie als Geldstrafe</b>. Krankheit mit Nachweis zählt nicht. Sofort gebuchte Aufträge haben eine kurze Schonfrist, in der du ohne Folgen zurücktreten kannst.`,
+    a: () => LIVE ? `Absagen geht unter <b>Meine Aufträge → Stornieren</b>. Sag bitte so früh wie möglich ab, am besten mehr als 24 Std. vorher, und gib im Chat kurz Bescheid. VerdienstDu verlangt <b>nie Geld</b> für Absagen.` : `Absagen geht unter <b>Meine Aufträge → Stornieren</b>. Mehr als 48 Std. vorher ist es frei. Danach zählt es als Absage bzw. späte Absage in deiner Statistik, <b>nie als Geldstrafe</b>. Krankheit mit Nachweis zählt nicht. Sofort gebuchte Aufträge haben eine kurze Schonfrist, in der du ohne Folgen zurücktreten kannst.`,
     b: [['go:auftraege', 'cal', 'Meine Aufträge']] , f: ['schutz', 'meine'] },
   { id: 'verify', t: 'Verifizierung', k: ['verifi', 'ausweis', 'identit', 'selfie', 'pruef', 'steuer-id', 'steuerid'],
-    a: () => ME.verified ? `Du bist bereits verifiziert ${ic('check')} und kannst verbindlich buchen.` : `Vor der ersten Buchung prüfst du einmal deine Identität: Ausweis fotografieren und ein kurzes Selfie, über einen zertifizierten Partner. Die Steuer-ID brauchst du erst bei Anstellung. In dieser Demo wird die Prüfung nur simuliert.`,
-    b: () => ME.verified ? [] : [['verify', 'shield', 'Jetzt verifizieren']] , f: ['buchen', 'konto'] },
+    a: () => LIVE ? `Eine Prüfung mit Ausweis gibt es noch nicht, sie ist geplant. Zum Buchen reicht ein Konto mit bestätigter E-Mail-Adresse${API.priv ? ', das hast du schon' : ''}. Achte deshalb auf Bewertungen und schreib vorher im Chat, wenn dir etwas unklar ist.` : ME.verified ? `Du bist bereits verifiziert ${ic('check')} und kannst verbindlich buchen.` : `Vor der ersten Buchung prüfst du einmal deine Identität: Ausweis fotografieren und ein kurzes Selfie, über einen zertifizierten Partner. Die Steuer-ID brauchst du erst bei Anstellung. In dieser Demo wird die Prüfung nur simuliert.`,
+    b: () => LIVE || ME.verified ? [] : [['verify', 'shield', 'Jetzt verifizieren']] , f: ['buchen', 'konto'] },
   { id: 'adresse', t: 'Wo ist der Einsatzort?', k: ['adresse', 'wo genau', 'treffpunkt', 'einsatzort', 'ort ', 'route', 'anfahrt', 'hinkommen'],
     a: () => `Vor der Buchung siehst du nur den Stadtteil. Die <b>genaue Adresse</b> erscheint nach der Buchung im Auftrag und im Chat mit dem Auftraggeber. Von dort kannst du die Route in Google Maps öffnen.`,
     b: [['go:auftraege', 'cal', 'Meine Aufträge'], ['go:nachrichten', 'chat', 'Nachrichten']] , f: ['meine', 'chat'] },
@@ -4473,10 +4627,10 @@ const AS_KB = [
     a: () => `Am Einsatzort checkst du mit dem <b>Auftrags-PIN</b> ein, den dir der Auftraggeber vor Ort nennt. Nach der Arbeit checkst du aus, der Auftraggeber bestätigt die Zeit. Danach steht die Vergütung automatisch in deinem Verdienst.`,
     b: [['go:auftraege', 'cal', 'Meine Aufträge']] , f: ['geld', 'vorort'] },
   { id: 'vorort', t: 'Auftraggeber ist nicht da', k: ['nicht da', 'nicht vor ort', 'niemand', 'keiner da', 'warte', 'verspaet', 'zu spaet', 'nicht erschienen', 'abgesagt'],
-    a: () => `Melde es direkt im Auftrag unter <b>Meine Aufträge</b> („Auftraggeber nicht vor Ort“). Ist der Auftraggeber nicht da oder sagt er spät ab, steht dir eine <b>Entschädigung</b> zu, die er direkt zahlt. Du verspätest dich selbst? Gib im Chat kurz Bescheid, das wird fair festgehalten, ohne Strafe.`,
+    a: () => LIVE ? `Schreib dem Auftraggeber zuerst im Chat. Kommt keine Antwort, melde es im Auftrag unter <b>Meine Aufträge</b> („Auftraggeber nicht vor Ort“), ein Mensch sieht es sich an. Ob dir für den Ausfall Geld zusteht, regelt ihr direkt miteinander; VerdienstDu zahlt selbst nichts. Du verspätest dich? Gib im Chat kurz Bescheid.` : `Melde es direkt im Auftrag unter <b>Meine Aufträge</b> („Auftraggeber nicht vor Ort“). Ist der Auftraggeber nicht da oder sagt er spät ab, steht dir eine <b>Entschädigung</b> zu, die er direkt zahlt. Du verspätest dich selbst? Gib im Chat kurz Bescheid, das wird fair festgehalten, ohne Strafe.`,
     b: [['go:auftraege', 'cal', 'Meine Aufträge'], ['go:nachrichten', 'chat', 'Chat öffnen']] , f: ['schutz', 'mensch'] },
   { id: 'sicher', t: 'Ich fühle mich unsicher', k: ['gefahr', 'unsicher', 'bedroh', 'belaestig', 'angst', 'notfall', 'unfall', 'verletz', 'polizei', 'betrug', 'scam', 'melden', 'blockier'],
-    a: () => `<b>Bist du in Gefahr, ruf sofort 110 (Polizei) oder 112 (Notruf).</b> Verlasse die Situation, Geld ist nie wichtiger. Danach kannst du den Auftrag oder die Person melden und blockieren; kritische Fälle prüft ein Mensch, meist innerhalb von 2 Std.`,
+    a: () => `<b>Bist du in Gefahr, ruf sofort 110 (Polizei) oder 112 (Notruf).</b> Verlasse die Situation, Geld ist nie wichtiger. Danach kannst du den Auftrag oder die Person melden und blockieren; ${LIVE ? 'jede Meldung prüft ein Mensch, innerhalb von 24 Std.' : 'kritische Fälle prüft ein Mensch, meist innerhalb von 2 Std.'}`,
     b: [['report', 'flag', 'Problem melden'], ['go:sicherheit', 'shield', 'Sicherheit']] },
   { id: 'erstellen', t: 'Auftrag erstellen', k: ['erstell', 'organisation', 'verein', 'privat', 'haushaltsscheck', 'inserier', 'hilfe gesucht', 'helfer finden', 'veroeffentlich', 'anzeige', 'suche jemand', 'brauche hilfe'],
     a: () => `Unter <b>Auftrag erstellen</b> beschreibst du kurz, was zu tun ist. Die App füllt nur aus, was in deinem Text steht, und prüft Pflichtangaben, Mindestlohn und Risiken. Unter dem Mindestlohn von ${eur2(MIN_WAGE)}/h lässt sich ein Auftrag mit Anstellung nicht veröffentlichen.`,
@@ -4493,26 +4647,26 @@ const AS_KB = [
     a: () => `Der Verdienstplaner stellt aus freien Aufträgen einen Tag, ein Wochenende oder eine Woche zusammen, passend zu deinem Ziel und Zeitfenster. Du kannst das Ziel auch als Text eingeben, z. B. „100 € am Samstag bis 16 Uhr“. Am Handy findest du deinen „Plan morgen“ unter Verdienst.`,
     b: [['go:planer', 'target', 'Planer öffnen']] , f: ['sofort', 'filter'] },
   { id: 'mitteil', t: 'Benachrichtigungen', k: ['benachricht', 'mitteil', 'push', 'alarm', 'ton', 'meldung'],
-    a: () => `Unter Einstellungen → Benachrichtigungen legst du fest, worüber die App dich informiert. Mit dem Verdienst-Alarm bekommst du eine Meldung, wenn ein Auftrag zu deinen Wünschen passt. ${LIVE ? 'Mitteilungen kommen, solange die App geöffnet ist.' : 'Im Prototyp sind Mitteilungen simuliert.'}`,
+    a: () => `Unter Einstellungen → Benachrichtigungen legst du fest, worüber die App dich informiert. Mit dem Verdienst-Alarm bekommst du eine Meldung, wenn ein Auftrag zu deinen Wünschen passt. ${LIVE ? 'Push-Mitteilungen schaltest du unter Nachrichten ein; dann kommen sie auch bei geschlossener App.' : 'Im Prototyp sind Mitteilungen simuliert.'}`,
     b: [['go:mitteilungen', 'bell', 'Benachrichtigungen']] },
   { id: 'chat', t: 'Nachrichten an Auftraggeber', k: ['nachricht', 'chat', 'schreib', 'frage an', 'kontakt', 'antwort'],
-    a: () => `Fragen vor der Buchung stellst du im Auftrag, sie landen unter Nachrichten. Nach der Buchung geht es im gleichen Chat weiter. Telefonnummern und Zahlungen außerhalb der App bitte nicht austauschen, sonst entfällt die Absicherung.`,
+    a: () => `Fragen vor der Buchung stellst du im Auftrag, sie landen unter Nachrichten. Nach der Buchung geht es im gleichen Chat weiter. ${LIVE ? 'Bleib für Absprachen am besten im Chat der App, dann bleibt alles nachvollziehbar, falls es später Fragen gibt.' : 'Telefonnummern und Zahlungen außerhalb der App bitte nicht austauschen, sonst entfällt die Absicherung.'}`,
     b: [['go:nachrichten', 'chat', 'Nachrichten']] , f: ['adresse', 'mensch'] },
   { id: 'bewert', t: 'Bewertungen & Zuverlässigkeit', k: ['bewert', 'sterne', 'zuverlaess', 'statistik', 'ruf', 'fakten'],
-    a: () => `Nach jedem Einsatz bewerten sich beide Seiten. Statt Strafen zeigt dein Profil Fakten: erledigte Einsätze, Pünktlichkeit, Absagen. Ablehnen eines Auftrags hat keine Folgen.`,
+    a: () => LIVE ? `Nach jedem abgeschlossenen Einsatz können sich beide Seiten bewerten. Bewerten kann nur, wer den Einsatz wirklich gemacht hat. Dein Profil zeigt Sterne und erledigte Einsätze. Ablehnen eines Auftrags hat keine Folgen.` : `Nach jedem Einsatz bewerten sich beide Seiten. Statt Strafen zeigt dein Profil Fakten: erledigte Einsätze, Pünktlichkeit, Absagen. Ablehnen eines Auftrags hat keine Folgen.`,
     b: [['go:profil', 'user', 'Profil']] , f: ['schutz', 'meine'] },
   { id: 'konto', t: 'Konto, Daten & Datenschutz', k: ['konto', 'account', 'loesch', 'daten', 'datenschutz', 'passwort', 'anmeld', 'login', 'einlogg', 'profil'],
-    a: () => `${LIVE ? 'Du meldest dich ohne Passwort mit einem Code per E-Mail an. Dein Konto löschst du unter Konto › Konto löschen, alles wird sofort entfernt.' : 'In diesem Prototyp gibt es noch keine echten Konten. Deine Eingaben bleiben nur in diesem Browser gespeichert.'} Den Standort nutzt die App für die Suche und einmal beim Check-in, wenn du zustimmst. Dein Profil änderst du unter Profil › Bearbeiten.`,
+    a: () => LIVE ? `Du meldest dich mit Google, Apple oder einem Code per E-Mail an, ohne Passwort. Dein Konto löschst du unter Konto › Konto löschen, alles wird sofort entfernt. Deinen Standort nutzt die App auf deinem Gerät für Suche und Entfernungen; gespeichert wird er nur, wenn du den Job-Alarm mit Push-Mitteilungen nutzt. Dein Profil änderst du unter Profil › Bearbeiten.` : `In diesem Prototyp gibt es noch keine echten Konten. Deine Eingaben bleiben nur in diesem Browser gespeichert. Den Standort nutzt die App für die Suche und einmal beim Check-in, wenn du zustimmst. Dein Profil änderst du unter Profil › Bearbeiten.`,
     b: [['go:einstellungen', 'gear', 'Einstellungen']] },
   { id: 'theme', t: 'Hell oder dunkel', k: ['hell', 'dunkel', 'dark', 'light', 'farbe', 'design', 'modus'],
     a: () => `Hell/Dunkel wechselst du auf der Karte mit dem Sonne-/Mond-Knopf in der Leiste links. Am Handy folgt die App anfangs deinem System, bis du einmal tippst.`, b: [['dtheme', 'swap', 'Jetzt wechseln']] },
   { id: 'mensch', t: 'Mit einem Menschen sprechen', k: ['mensch', 'mitarbeiter', 'support', 'kundenservice', 'service', 'hotline', 'telefon', 'person sprechen', 'beschwer'],
-    a: () => `Gern. Das Support-Team antwortet ${SUPPORT.time}, ${SUPPORT.goal} (Ziel, keine Garantie).${LIVE ? '' : ' Im Prototyp ist der Support-Chat simuliert.'}`, b: [['human', 'chat', 'Support-Chat öffnen']] },
+    a: () => `Gern. Das Support-Team antwortet ${SUPPORT.time}, ${SUPPORT.goal} (Ziel, keine Garantie).${LIVE ? '' : ' Im Prototyp ist der Support-Chat simuliert.'}`, b: [['human', 'chat', LIVE ? 'E-Mail an den Support' : 'Support-Chat öffnen']] },
   { id: 'filter', t: 'Filter & Kategorien', k: ['filter', 'kategorie', 'sortier', 'eingrenz', 'nur firma', 'nur privat', 'vorkenntnis', 'hybrid', 'tageszeit', 'dauer', 'vormittag', 'nachmittag', 'abend', 'diese woche'],
     a: () => `Die Filter öffnest du links in der Leiste ${ic('sliders')}. Du wählst <b>Wann</b> (z. B. heute, diese Woche) und Tageszeit, <b>Kategorien</b>, unter „Weitere Filter“ Auftraggeber (Privat, Firma, Organisation), Vorkenntnisse, Arbeitsort und Dauer. Aktive Filter zählt die Leiste mit, „Zurücksetzen“ hebt alle auf.`,
     b: [['filters', 'sliders', 'Filter öffnen']], f: ['nichts', 'sofort'] },
   { id: 'sofort', t: 'Sofortjobs', k: ['sofort', 'express', 'jetzt gleich', 'heute noch', 'schnell geld', 'spontan', 'eilig', 'dringend', 'kurzfristig geld'],
-    a: () => `<b>Sofortjobs</b> beginnen bald. Du siehst nur Aufträge, die du nach der Anfahrt rechtzeitig erreichst, und nur von verifizierten Auftraggebern. Nach der Annahme haben beide Seiten ${PROT.grace} Minuten Schonfrist zum gratis Zurücktreten. Kein Countdown, du entscheidest in Ruhe.`,
+    a: () => `<b>Sofortjobs</b> beginnen bald. Du siehst nur Aufträge, die du nach der Anfahrt rechtzeitig erreichst${LIVE ? '. Kein Countdown, du entscheidest in Ruhe.' : `, und nur von verifizierten Auftraggebern. Nach der Annahme haben beide Seiten ${PROT.grace} Minuten Schonfrist zum gratis Zurücktreten. Kein Countdown, du entscheidest in Ruhe.`}`,
     b: [['go:sofort', 'bolt', 'Sofortjobs']], f: ['schutz', 'verify'] },
   { id: 'meine', t: 'Meine Aufträge', k: ['meine auftr', 'gebucht', 'buchung', 'naechster schritt', 'vertrag', 'unterschreib', 'erstellt', 'was jetzt'],
     a: () => `Unter <b>Meine Aufträge</b> steht jeder Auftrag mit seinem Stand und dem nächsten Schritt als Knopf: Einchecken, Auschecken, Bewerten. Nach der Bestätigung siehst du dort auch die Adresse. Selbst erstellte Aufträge stehen oben unter „Erstellt“.`,
@@ -4521,13 +4675,13 @@ const AS_KB = [
     a: () => `Eine Gruppe legst du unter <b>Meine Aufträge → Gruppen</b> an. Gruppenaufträge (Symbol ${ic('users')}) nehmt ihr gemeinsam an: Jede Person stimmt selbst zu und bekommt ihre eigene Vergütung direkt, keine Verteilung untereinander. Absprachen laufen im Gruppenchat.`,
     b: [['go:gruppen', 'users', 'Gruppen']], f: ['buchen', 'chat'] },
   { id: 'firma', t: 'Für Firmen', k: ['firma', 'unternehmen', 'firmenportal', 'schicht', 'personal', 'leute suchen', 'zusagen', 'dashboard', 'arbeitgeber'],
-    a: () => `Im <b>Firmenportal</b> erstellst du Schichten, siehst Zusagen mit Profil und Nachweisen und bestätigst per Klick. Niemand wird automatisch zugeteilt. Arbeitszeiten kommen per Check-in, Export als CSV für die Lohnabrechnung. ${S.role === 'company' ? '' : 'Die Firmenansicht wechselst du unter Einstellungen → Profil.'}`,
+    a: () => `Im <b>Firmenportal</b> erstellst du Schichten, siehst Zusagen mit Profil${LIVE ? ' und Bewertungen' : ' und Nachweisen'} und bestätigst per Klick. Niemand wird automatisch zugeteilt. Arbeitszeiten kommen per Check-in, Export als CSV für die Lohnabrechnung. ${S.role === 'company' ? '' : 'Die Firmenansicht wechselst du unter Einstellungen → Profil.'}`,
     b: () => S.role === 'company' ? [['go:firma', 'grid', 'Firmenportal']] : [['go:einstellungen', 'gear', 'Ansicht wechseln']], f: ['erstellen', 'gebuehr'] },
   { id: 'offline', t: 'Kein Internet', k: ['offline', 'internet', 'netz', 'verbindung', 'wlan', 'empfang', 'mobile daten', 'funkloch'],
     a: () => navigator.onLine ? `Du bist gerade online. Ohne Netz bleiben geladene Aufträge sichtbar, Buchen und Chatten gehen erst wieder mit Verbindung. Die App meldet sich, sobald du wieder online bist.` : `<b>Du bist gerade offline.</b> Geladene Aufträge bleiben sichtbar. Buchen und Chatten gehen erst wieder mit Verbindung; die App meldet „Wieder online“.`,
     b: [], f: ['karte'] },
   { id: 'schutz', t: 'Schutz bei Ausfällen', k: ['schutz', 'entschaedig', 'schonfrist', 'stornogebuehr', 'strafe', 'sanktion', 'ausfall', 'fairness', 'fair'],
-    a: () => `Das <b>gegenseitige Schutzsystem</b> (Beispielwerte, Demo): Die Vermittlungsgebühr wird mit der Buchung fällig. Sagt der Auftraggeber spät ab oder ist nicht da, bekommst du eine Entschädigung, die er direkt zahlt. Du bekommst <b>nie eine Geldstrafe</b>; späte Absagen stehen nur als Fakt in deiner Statistik. Sofortaufträge: ${PROT.grace} Min. Schonfrist für beide.`,
+    a: () => LIVE ? `VerdienstDu bewegt kein Geld und verlangt keine Gebühren oder Strafen. Absagen ist ohne Geldstrafe möglich, bitte nur rechtzeitig. Fällt ein Einsatz kurzfristig aus, klärt ihr eine mögliche Entschädigung direkt miteinander. Bei Problemen hilft „Melden“, ein Mensch prüft jede Meldung.` : `Das <b>gegenseitige Schutzsystem</b> (Beispielwerte, Demo): Die Vermittlungsgebühr wird mit der Buchung fällig. Sagt der Auftraggeber spät ab oder ist nicht da, bekommst du eine Entschädigung, die er direkt zahlt. Du bekommst <b>nie eine Geldstrafe</b>; späte Absagen stehen nur als Fakt in deiner Statistik. Sofortaufträge: ${PROT.grace} Min. Schonfrist für beide.`,
     b: [['go:auftraege', 'cal', 'Meine Aufträge']], f: ['absagen', 'vorort'] },
   { id: 'einst', t: 'Einstellungen', k: ['einstellung', 'sprache', 'englisch', 'verkehrsmittel', 'standort aender', 'umkreis aender', 'konfigur'],
     a: () => `Unter <b>Einstellungen</b> findest du Darstellung, Benachrichtigungen, deine gespeicherten Daten, dein Profil und „Über VerdienstDu“. Verkehrsmittel und Standort stellst du direkt oben im Menü ein; sie gelten überall.`,
@@ -4536,10 +4690,10 @@ const AS_KB = [
     a: () => `Die Auftragsleiste unten (Handy) bzw. die Liste rechts (Desktop) klappst du mit dem Griffstrich oben an der Leiste (tippen oder nach unten wischen) bzw. „Liste ausblenden“ ein. Die App merkt sich das. Tippst du auf einen Preis auf der Karte, klappt sie mit genau diesem Auftrag wieder auf.`,
     b: [['railtg', 'down', 'Jetzt ein-/ausklappen']], f: ['karte', 'filter'] },
   { id: 'jalarm', t: 'Job-Alarm', k: ['job-alarm', 'jobalarm', 'job alarm', 'in der naehe melden', 'bescheid sagen', 'benachrichtigt werden', 'umkreis melden', 'glocke'],
-    a: () => `Mit dem <b>Job-Alarm</b> ${ic('bell')} auf der Karte meldet die App neue passende Aufträge in deinem Umkreis (1 bis 25 km), ${S.jalarm.on ? `gerade an mit ${S.jalarm.km} km` : 'gerade aus'}. Es ist nur eine Mitteilung, annehmen entscheidest du selbst. Dein Standort bleibt auf dem Gerät. ${LIVE ? 'Mitteilungen kommen, solange die App geöffnet ist.' : 'Im Prototyp sind Mitteilungen simuliert.'}`,
+    a: () => `Mit dem <b>Job-Alarm</b> ${ic('bell')} auf der Karte meldet die App neue passende Aufträge in deinem Umkreis (1 bis 25 km), ${S.jalarm.on ? `gerade an mit ${S.jalarm.km} km` : 'gerade aus'}. Es ist nur eine Mitteilung, annehmen entscheidest du selbst. ${LIVE ? 'Mit Push-Mitteilungen kommt der Alarm auch bei geschlossener App; dafür speichern wir deinen gewählten Punkt und Umkreis. Ohne Push bleibt dein Standort auf dem Gerät.' : 'Dein Standort bleibt auf dem Gerät. Im Prototyp sind Mitteilungen simuliert.'}`,
     b: [['japanel', 'bell', 'Job-Alarm einstellen']], f: ['filter', 'sofort'] },
   { id: 'meinedaten', t: 'Meine Daten', k: ['meine daten', 'personalien', 'daten gespeichert', 'nochmal ausweis', 'wieder verifizieren', 'jedes mal', 'daten loeschen', 'daten aendern'],
-    a: () => `Bei der ersten Buchung prüfst du einmal deine Identität und kannst die Daten für künftige Aufträge sichern; dann geht jede weitere Buchung ohne diesen Schritt. Gespeichert werden nur Name, Geburtsdatum, Anschrift und das Prüfdatum, keine Fotos. Ansehen, ändern oder löschen: Einstellungen → Meine Daten & Verifizierung.`,
+    a: () => LIVE ? `Deine Daten (Name, Geburtsdatum, Stadt, Profil) siehst und änderst du unter Profil. Eine Ausweisprüfung gibt es noch nicht, es werden also keine Ausweisdaten gespeichert. Alles löschen: Konto › Konto löschen.` : `Bei der ersten Buchung prüfst du einmal deine Identität und kannst die Daten für künftige Aufträge sichern; dann geht jede weitere Buchung ohne diesen Schritt. Gespeichert werden nur Name, Geburtsdatum, Anschrift und das Prüfdatum, keine Fotos. Ansehen, ändern oder löschen: Einstellungen → Meine Daten & Verifizierung.`,
     b: [['go:meinedaten', 'shield', 'Meine Daten']], f: ['verify', 'konto'] },
   { id: 'ideen', t: 'Vorschläge machen', k: ['vorschlag', 'vorschlaege', 'verbesserung', 'idee', 'ideen', 'wunsch', 'wuensche', 'feedback', 'besser machen', 'feature'],
     a: () => `Gern! Unter „Ideen & Wünsche“ (Glühbirne im Menü) schreibst du deinen Vorschlag in ein paar Worten. Andere können ihn mit 👍 oder 👎 bewerten, die beliebtesten sehen wir zuerst. Du siehst dort auch, was geplant oder schon umgesetzt ist.`,
@@ -4554,9 +4708,11 @@ function asDiagBooking() {
   const out = [];
   if (S.role !== 'worker') out.push(`Du bist gerade in der Ansicht <b>${S.role === 'company' ? 'Unternehmen' : 'Betreiber'}</b>. Buchen können nur Helfer. Wechseln: Profil → Ansicht wechseln.`);
   if (!navigator.onLine) out.push('<b>Du bist offline.</b> Buchungen gehen erst wieder mit Internetverbindung.');
-  if (!ME.verified) out.push('Du bist <b>noch nicht verifiziert</b>. Vor der ersten Buchung prüfst du einmal deine Identität, das dauert etwa 2 Minuten.');
+  if (LIVE && !API.priv) out.push('Du bist <b>noch nicht angemeldet</b>. Zum Buchen brauchst du ein Konto, das geht in 30 Sekunden.');
+  else if (LIVE && API.susp) out.push('Dein Konto ist <b>gesperrt</b>. Grund und Widerspruch findest du unter Konto.');
+  else if (!LIVE && !ME.verified) out.push('Du bist <b>noch nicht verifiziert</b>. Vor der ersten Buchung prüfst du einmal deine Identität, das dauert etwa 2 Minuten.');
   if (S.bookings.length) out.push(`Du hast ${S.bookings.length} Buchung${S.bookings.length > 1 ? 'en' : ''}. Überschneidet sich ein neuer Auftrag zeitlich damit, blockiert die App ihn, damit du nicht doppelt zusagst.`);
-  if (!out.length) out.push('Bei dir sieht alles gut aus: online und verifiziert. Ist ein Auftrag voll oder schon vorbei, lässt er sich nicht mehr annehmen. Schreib mir sonst kurz, was genau passiert.');
+  if (!out.length) out.push(`Bei dir sieht alles gut aus: online und ${LIVE ? 'angemeldet' : 'verifiziert'}. Ist ein Auftrag voll oder schon vorbei, lässt er sich nicht mehr annehmen. Schreib mir sonst kurz, was genau passiert.`);
   return 'Ich habe nachgesehen:<ul>' + out.map(x => `<li>${x}</li>`).join('') + '</ul>';
 }
 function asDiagButtons() {
@@ -4613,7 +4769,7 @@ function asMsgsHtml() {
 const asChips = () => `<div class="as-chips" role="group" aria-label="Häufige Themen">${AS_QUICK.map(id => AS_KB.find(e => e.id === id)).map(e => `<button class="chip" data-act="as_topic" data-v="${e.id}">${esc(e.t)}</button>`).join('')}</div>`;
 function openAssist() {
   if (S.drawer) closeDrawer();
-  openSheet(`<div class="sh as-head">${mascotAv('lg')}<div class="grow"><h2>${MASCOT.name}</h2><span class="tiny mut">${MASCOT.role}${LIVE ? '' : ' · im Prototyp regelbasiert, ohne Sprachmodell'}</span></div><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
+  openSheet(`<div class="sh as-head">${mascotAv('lg')}<div class="grow"><h2>${MASCOT.name}</h2><span class="tiny mut">${MASCOT.role} · ${LIVE ? 'antwortet mit festen Hilfetexten, keine KI' : 'im Prototyp regelbasiert, ohne Sprachmodell'}</span></div><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <div class="l3-stage" id="liaStage">${mascotAv('l3-ph')}</div>
   <div class="as-log" id="asLog" aria-live="polite">${asMsgsHtml()}</div>${asChips()}
   <form class="as-form sfoot" id="asForm" autocomplete="off"><label class="as-sr" for="asInp">Frage an ${MASCOT.name}</label><input class="inp" id="asInp" placeholder="Frag ${MASCOT.name} oder beschreib dein Problem" maxlength="300"><button class="btn go" type="submit" aria-label="Senden">${ic('send')}</button></form>`);
@@ -4634,7 +4790,7 @@ const ASSIST_ACT = {
   as_do: a => {
     const v = a.dataset.v;
     if (v === 'go') { closeSheet(true); go(a.dataset.to); }
-    else if (v === 'human') ACT.openchat({ dataset: { id: 'c4' } });
+    else if (v === 'human') { if (LIVE) ACT.supportchat(); else ACT.openchat({ dataset: { id: 'c4' } }); }
     else if (v === 'verify') { closeSheet(true); verifyFlow(); }
     else if (v === 'reload') location.reload();
     else if (v === 'filters') { closeSheet(true); filterSheet(); }
@@ -4653,7 +4809,7 @@ function renderAssistFab() {
   if (!f) { f = document.createElement('button'); f.id = 'asFab'; f.className = 'as-fab'; f.dataset.act = 'assist'; f.setAttribute('aria-label', `${MASCOT.name} fragen: Hilfe zur App`); f.title = `${MASCOT.name} fragen`; f.innerHTML = mascotAv() + `<span class="as-fab-l">Frag ${MASCOT.name}</span>`; document.body.appendChild(f); }
   f.classList.toggle('on-map', S.tab === 'entdecken' && !!$('#map'));
 }
-const assistHelpCard = () => `<button class="card as-card" data-act="assist">${mascotAv('lg')}<span class="grow"><b>Frag ${MASCOT.name}</b><br><span class="small mut">Deine Assistentin hilft bei jeder Frage und jedem Problem mit der App, sofort.</span></span>${ic('chev')}</button>`;
+const assistHelpCard = () => `<button class="card as-card" data-act="assist">${mascotAv('lg')}<span class="grow"><b>Frag ${MASCOT.name}</b><br><span class="small mut">Antworten auf häufige Fragen zur App, rund um die Uhr. Bei allem anderen hilft der Support.</span></span>${ic('chev')}</button>`;
 
 // ================= Zurückwischen vom linken Rand (Handy, < 768 px) =================
 // Wie unter iOS: Vom linken Rand nach rechts wischen, die Seite folgt dem Finger. Ab einem Drittel der Breite
@@ -4718,7 +4874,7 @@ function bkPassTap(e) {
 // ================= Rechtstexte: Impressum, Nutzungsbedingungen (AGB), Datenschutz =================
 // ENTWURF – vor dem Start anwaltlich prüfen lassen. Platzhalter in OPERATOR ausfüllen (build.py warnt, solange „[“ drin steht).
 // Bei jeder inhaltlichen Änderung LEGAL_VERSION hochsetzen: Nutzer bestätigen dann beim nächsten Öffnen neu (ein Klick).
-const LEGAL_VERSION = '2026-11-30'; // geändert: Orts-/Adresssuche und Push ergänzt // muss zu public.legal_version() in supabase/schema.sql passen
+const LEGAL_VERSION = '2026-12-02'; // geändert: Kontosperre, Anmeldung mit Google/Apple, Dienstleister vollständig // muss zu public.legal_version() in supabase/schema.sql passen
 const OPERATOR = {
   name: 'Sami Soultana',
   street: 'Voerderstraße 84a',
@@ -4743,15 +4899,23 @@ function legalBody(k) {
     + (O.vat ? lgH('Umsatzsteuer-ID') + lgP(esc(O.vat)) : '')
     + lgH('Verantwortlich für Inhalte') + lgP(`${esc(O.name)}, Anschrift wie oben. Aufträge, Profile und Nachrichten stammen von den Nutzern; dafür sind die jeweiligen Nutzer verantwortlich.`)
     + lgH('Kontaktstelle nach dem Digital Services Act') + lgP(`Für Behörden und Nutzer: ${esc(O.email)}. Wir kommunizieren auf Deutsch und Englisch. Rechtswidrige Inhalte kannst du direkt in der App über „Melden“ anzeigen.`)
-    + lgH('Verbraucherstreitbeilegung') + lgP('Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.');
+    + lgH('Verbraucherstreitbeilegung') + lgP('Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.')
+    + lgH('Verwendete Software und Kartendaten') + lgL([
+      'Supabase JS 2.45.4 · © 2020 Supabase · MIT-Lizenz',
+      'MapLibre GL JS 4.7.1 · © 2023 MapLibre contributors, © 2020 Mapbox · BSD-3-Clause-Lizenz (enthält Teile © 2011 Evan Wallace, © 2010–2016 Mike Bostock)',
+      'three.js 0.160 · © 2010–2023 three.js authors · MIT-Lizenz',
+      'Schrift DM Sans · © 2014 The DM Sans Project Authors · SIL Open Font License 1.1',
+      'Kartendaten © OpenStreetMap-Mitwirkende (Open Database License), Kacheln von OpenFreeMap; Orts- und Adresssuche mit Photon und Nominatim'])
+    + lgP('Die vollständigen Lizenztexte liegen der App bei (Ordner „vendor“). Die Software wird ohne Gewähr bereitgestellt, wie in den Lizenzen beschrieben.');
   if (k === 'agb') return lgP(`Stand: ${LEGAL_VERSION.split('-').reverse().join('.')}. Anbieter: ${esc(O.name)}, ${esc(O.street)}, ${esc(O.city)} („VerdienstDu“, „wir“).`)
     + lgH('1. Was VerdienstDu ist') + lgP('VerdienstDu ist ein Marktplatz, auf dem Auftraggeber (Privatpersonen, Unternehmen, Organisationen) kurze bezahlte Einsätze anbieten und Helfer sie annehmen. <b>Wir vermitteln nur.</b> Wir sind nicht Arbeitgeber, nicht Auftragnehmer und nicht Vertragspartner des Einsatzes. Der Vertrag über den Einsatz kommt ausschließlich zwischen Auftraggeber und Helfer zustande.')
-    + lgH('2. Konto') + lgL(['Nutzen darf VerdienstDu nur, wer mindestens 18 Jahre alt ist.', 'Deine Angaben müssen wahr sein. Pro Person ein Konto.', 'Die Anmeldung erfolgt mit einem Code per E-Mail. Halte den Zugang zu deinem E-Mail-Postfach geschützt.', 'Du kannst dein Konto jederzeit in der App löschen (Konto › Konto löschen).'])
+    + lgH('2. Konto') + lgL(['Nutzen darf VerdienstDu nur, wer mindestens 18 Jahre alt ist.', 'Deine Angaben müssen wahr sein. Pro Person ein Konto.', 'Die Anmeldung erfolgt ohne Passwort mit deinem Google- oder Apple-Konto oder mit einem Code per E-Mail. Halte den Zugang zu diesen Konten geschützt.', 'Du kannst dein Konto jederzeit in der App löschen (Konto › Konto löschen).'])
     + lgH('3. Kosten') + lgP('Die Nutzung ist derzeit kostenlos. Führen wir Gebühren ein, informieren wir vorher und du musst ausdrücklich zustimmen.')
     + lgH('4. Pflichten der Auftraggeber') + lgL(['Wahre Angaben zu Tätigkeit, Ort, Zeit, Vergütung und Risiken.', 'Bei Anstellung gilt der gesetzliche Mindestlohn; die App lässt Angebote darunter nicht zu.', 'Du erfüllst deine Pflichten als Arbeitgeber bzw. Auftraggeber selbst, z. B. Anmeldung bei der Minijob-Zentrale (Haushaltsscheck), Lohnabrechnung, Sozialversicherung, Arbeitsschutz und Unfallversicherung.', 'Du zahlst die vereinbarte Vergütung direkt an den Helfer. VerdienstDu nimmt kein Geld entgegen und zahlt nichts aus.'])
     + lgH('5. Pflichten der Helfer') + lgL(['Nimm nur Einsätze an, für die du die Voraussetzungen erfüllst.', 'Bei selbstständiger Tätigkeit bist du selbst für Gewerbe, Rechnung, Steuern und Versicherung verantwortlich.', 'Beachte Grenzen wie Minijob-Verdienstgrenze und 70 Arbeitstage bei kurzfristiger Beschäftigung.', 'Sag rechtzeitig über die App ab, wenn du nicht kommen kannst.'])
     + lgH('6. Verbotene Inhalte und Aufträge') + lgL(['Schwarzarbeit oder Bezahlung ohne Anmeldung, wo eine Anmeldung nötig ist', 'Vergütung unter dem Mindestlohn bei Anstellung', 'Gefährliche Arbeiten ohne Fachbetrieb (z. B. Arbeiten in Höhe), Pflege, Kinderbetreuung ohne nötige Nachweise', 'Sexuelle, diskriminierende, beleidigende oder rechtswidrige Inhalte, Vorkasse-Forderungen an Helfer', 'Weitergabe fremder Daten, Spam, Umgehung von Sicherheitsfunktionen'])
-    + lgH('7. Melden, Prüfen, Sperren') + lgP('Inhalte und Personen kannst du in der App melden und blockieren. Ein Mensch prüft Meldungen. Wir können Aufträge entfernen und Konten sperren, wenn sie gegen diese Bedingungen oder Gesetze verstoßen. Wir teilen dir die Entscheidung mit Begründung mit; du kannst ihr per E-Mail an ' + esc(O.email) + ' widersprechen. Empfehlungen und Reihenfolgen in der App erklären wir; niemand wird automatisch zugeteilt oder für Ablehnungen bestraft.')
+    + lgH('7. Melden, Prüfen, Sperren') + lgP('Inhalte und Personen kannst du in der App melden und blockieren. Ein Mensch prüft Meldungen. Wir können Aufträge entfernen und Konten sperren, wenn sie gegen diese Bedingungen oder Gesetze verstoßen. Eine Sperre entscheidet immer ein Mensch. Bei einer Sperre zeigt dir die App, seit wann und warum du gesperrt bist und gegen welche Regel du verstoßen hast; offene Aufträge von dir werden beendet. Lesen, Konto löschen und Widerspruch bleiben möglich. Du kannst per E-Mail an ' + esc(O.email) + ' widersprechen; ein Mensch prüft den Fall dann erneut und hebt die Sperre auf, wenn sie nicht berechtigt war.')
+    + lgH('7a. Reihenfolge der Aufträge') + lgP('Standardmäßig („Empfohlen“) sortiert die App nach: effektivem Stundenverdienst nach Fahrtkosten, Entfernung zu dir, baldigem Beginn, Express-Aufträgen und deinen bevorzugten Tätigkeiten; volle Aufträge stehen am Ende. Du kannst stattdessen nach effektivem Verdienst, höchstem Betrag, Nähe oder Startzeit sortieren. Niemand kann für eine bessere Platzierung bezahlen. Niemand wird automatisch zugeteilt oder für Ablehnungen bestraft.')
     + lgH('8. Bewertungen') + lgP('Nach einem abgeschlossenen Einsatz können sich beide Seiten bewerten. Bewertungen müssen sachlich und wahr sein.')
     + lgH('9. Haftung') + lgP('Für die Einsätze selbst, ihre Durchführung und Bezahlung haften Auftraggeber und Helfer untereinander. Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit sowie für Schäden an Leben, Körper und Gesundheit. Bei leichter Fahrlässigkeit haften wir nur für die Verletzung wesentlicher Pflichten, begrenzt auf den vorhersehbaren, typischen Schaden. Eine ständige Verfügbarkeit der App schulden wir nicht.')
     + lgH('10. Änderungen und Kündigung') + lgP('Ändern wir diese Bedingungen, zeigen wir dir die neue Fassung in der App, und du stimmst mit einem Klick zu oder löschst dein Konto. Du kannst jederzeit kündigen, indem du dein Konto löschst. Wir können mit zwei Wochen Frist kündigen, aus wichtigem Grund sofort.')
@@ -4760,22 +4924,25 @@ function legalBody(k) {
     + lgH('Verantwortlicher') + lgP(`${opAddr()}<br>E-Mail: ${esc(O.email)}`)
     + lgH('Welche Daten und wozu') + lgL([
       '<b>Konto:</b> E-Mail-Adresse, Name, Geburtsdatum (nur zur Prüfung der Volljährigkeit), Stadt, Zeitpunkt deiner Zustimmung. Zweck: Konto und Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).',
-      '<b>Öffentliches Profil:</b> Anzeigename („Vorname N.“), Art (privat/Firma/Organisation), Bewertungen, Zahl erledigter Einsätze.',
+      '<b>Anmeldung mit Google oder Apple</b> (wenn du sie wählst): Google bzw. Apple bestätigt uns deine E-Mail-Adresse und gibt, soweit du es erlaubst, deinen Namen weiter. Dafür gelten zusätzlich die Datenschutzhinweise von Google (Google Ireland Limited) bzw. Apple (Apple Distribution International Ltd., Irland). Ein Passwort sehen wir nie.',
+      '<b>Öffentliches Profil:</b> Anzeigename („Vorname N.“), Art (privat/Firma/Organisation), ggf. Firmen- oder Vereinsname, Stadt, Mitglied seit, freiwillig „Über mich“ und Fähigkeiten, Bewertungen und Zahl erledigter Einsätze. Name, Geburtsdatum und E-Mail sind nie öffentlich.',
       '<b>Aufträge:</b> Titel, Beschreibung, Zeit, Vergütung, ungefährer Ort (Stadtteil). Die genaue Adresse sehen nur bestätigte Helfer.',
       '<b>Buchungen, Check-in/-out-Zeiten, Nachrichten, Bewertungen:</b> zur Durchführung der Vermittlung (lit. b) und zur Klärung von Streitfällen (lit. f).',
-      '<b>Meldungen und Sperren:</b> zur Sicherheit der Plattform und Erfüllung des Digital Services Act (lit. c und f).',
-      '<b>Standort:</b> Wenn du ihn freigibst, wird er auf deinem Gerät genutzt, um Entfernungen und Fahrtkosten zu berechnen. An uns übertragen wird er nur, wenn du den Job-Alarm mit Push-Mitteilungen nutzt (dann als gewählter Punkt mit Umkreis).',
+      '<b>Meldungen und Sperren:</b> Meldungen sowie bei einer Kontosperre Grund, verletzte Regel und Zeitpunkt, zur Sicherheit der Plattform und Erfüllung des Digital Services Act (lit. c und f). Über eine Sperre entscheidet ein Mensch, nicht ein Programm.',
+      '<b>Standort:</b> Wenn du ihn freigibst, wird er auf deinem Gerät genutzt, um Entfernungen und Fahrtkosten zu berechnen. Um den Ortsnamen anzuzeigen, gehen die Koordinaten einmalig an die Ortssuche (Photon, siehe unten). An uns übertragen wird er nur, wenn du den Job-Alarm mit Push-Mitteilungen nutzt (dann als gewählter Punkt mit Umkreis).',
       '<b>Einstellungen auf dem Gerät:</b> Darstellung, Filter und Anmeldestatus speichern wir im lokalen Speicher deines Geräts (§ 25 Abs. 2 TDDDG, technisch notwendig).'])
     + lgH('Empfänger') + lgL([
       '<b>Supabase</b> (Supabase Inc., USA) betreibt Datenbank und Anmeldung für uns als Auftragsverarbeiter. Server-Standort: Frankfurt am Main (EU). Für mögliche Zugriffe aus den USA gelten EU-Standardvertragsklauseln.',
-      '<b>E-Mail-Versand</b> der Anmeldecodes über unseren E-Mail-Dienstleister als Auftragsverarbeiter.',
-      '<b>Kartendarstellung:</b> Beim Laden der Karte ruft dein Gerät Kartenkacheln von OpenFreeMap ab; dabei wird deine IP-Adresse übertragen. Programmbibliotheken werden über die Dienste jsDelivr und unpkg geladen (ebenfalls IP-Adresse).',
+      '<b>E-Mail-Versand</b> der Anmeldecodes über Brevo (Sendinblue SAS, Paris, Frankreich) als Auftragsverarbeiter. Dabei werden deine E-Mail-Adresse und der Code übertragen.',
+      '<b>Webseite:</b> Die Web-Version der App liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf wird deine IP-Adresse an GitHub übertragen und dort kurz für Sicherheit und Betrieb gespeichert (lit. f). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert.',
+      '<b>Kartendarstellung:</b> Beim Laden der Karte ruft dein Gerät Kartenkacheln von OpenFreeMap ab; dabei wird deine IP-Adresse übertragen. Alle Programmbibliotheken liefern wir selbst mit aus; dafür wird kein fremder Dienst aufgerufen.',
+      '<b>Wegbeschreibung:</b> Tippst du auf „Route“, öffnet sich Google Maps mit der Zieladresse. Dann gelten die Datenschutzhinweise von Google.',
       '<b>Orts- und Adresssuche:</b> Was du in die Suche nach Ort oder Adresse tippst, geht an den Dienst Photon (komoot GmbH, Deutschland); übernimmst du eine Adresse direkt, zusätzlich an Nominatim (OpenStreetMap Foundation, Vereinigtes Königreich, Angemessenheitsbeschluss der EU). Beide nutzen OpenStreetMap; dabei wird deine IP-Adresse übertragen.',
-      '<b>Push-Mitteilungen</b> (nur wenn du sie einschaltest): Wir speichern die Geräte-Kennung für Mitteilungen und für den Job-Alarm deinen gewählten Ort und Umkreis. Zugestellt werden sie über den Mitteilungsdienst deines Geräts bzw. Browsers (z. B. Apple, Google, Mozilla). Ausschalten kannst du sie jederzeit unter Nachrichten.',
+      '<b>Push-Mitteilungen</b> (nur wenn du sie einschaltest): Wir speichern die Geräte-Kennung für Mitteilungen und für den Job-Alarm deinen gewählten Ort und Umkreis. Zugestellt werden sie über den Mitteilungsdienst deines Geräts bzw. Browsers (z. B. Apple, Google, Mozilla); dieser erhält dabei den Inhalt der Mitteilung, etwa Auftragstitel oder die ersten Worte einer Nachricht. Ausschalten kannst du sie jederzeit unter Nachrichten.',
       '<b>Andere Nutzer</b> sehen dein öffentliches Profil; Auftraggeber und gebuchte Helfer sehen zusätzlich, was für den Einsatz nötig ist.'])
-    + lgH('Speicherdauer') + lgP('Bis du dein Konto löschst. Dann löschen wir Profil, Aufträge, Buchungen und Nachrichten sofort; Sicherungskopien werden spätestens nach 30 Tagen überschrieben. Meldungen bewahren wir bis zum Abschluss der Prüfung auf, längstens 6 Monate, soweit kein Gesetz längere Fristen verlangt.')
+    + lgH('Speicherdauer') + lgP('Bis du dein Konto löschst. Dann löschen wir Profil, Aufträge, Buchungen und Nachrichten sofort; Soweit es Sicherungskopien gibt, werden sie nach Ablauf ihrer Aufbewahrungszeit automatisch überschrieben. Eine Kontosperre wird mit dem Konto gelöscht. Meldungen bewahren wir bis zum Abschluss der Prüfung auf, längstens 6 Monate, soweit kein Gesetz längere Fristen verlangt.')
     + lgH('Deine Rechte') + lgP(`Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Schreib an ${esc(O.email)}. Löschen kannst du dein Konto auch direkt in der App. Du kannst dich bei einer Aufsichtsbehörde beschweren, z. B. bei der ${esc(O.authority)}.`)
-    + lgH('Pflicht zur Angabe') + lgP('Ohne E-Mail, Name und Geburtsdatum kannst du kein Konto anlegen, also nicht buchen und keine Aufträge einstellen. Ansehen kannst du Aufträge ohne Konto.');
+    + lgH('Pflicht zur Angabe') + lgP('Ohne E-Mail, Name und Geburtsdatum kannst du kein Konto anlegen und die App nicht nutzen. Impressum, Nutzungsbedingungen und diese Datenschutzhinweise kannst du jederzeit ohne Konto lesen.');
   return '';
 }
 function legalView(k) {
@@ -4792,7 +4959,7 @@ const LEGAL_ACT = { legaldoc: a => legalSheet(a.dataset.v) };
 
 // ================= Anmeldung (nur Store-Version, LIVE) =================
 // Vollbild mit Lia (welcome.js): Apple / Google / E-Mail-Code → (nur beim ersten Mal) Name, Geburtsdatum, Stadt.
-// Ansehen geht ohne Konto; gefragt wird erst beim Buchen, Veröffentlichen oder Schreiben.
+// Ohne Konto zeigt die App nur dieses Vollbild; die Karte kommt erst nach der Anmeldung.
 const AUTH = { email: '', after: null, busy: false };
 const authErr = m => { const e = $('#au_err'); if (e) e.textContent = m; };
 function authBusy(on, label) { AUTH.busy = on; const b = $('#au_go'); if (b) { b.disabled = on; if (label) b.textContent = label; } }
@@ -4802,6 +4969,7 @@ function dbErr(e) {
   if (/expired|invalid.*(otp|token)|token.*(invalid|expired)/i.test(m)) return 'Der Code ist falsch oder abgelaufen. Fordere einen neuen an.';
   if (/fetch|network|Failed to/i.test(m)) return 'Keine Verbindung zum Server. Prüf dein Internet.';
   if (/mindestlohn/i.test(m)) return 'Die Vergütung liegt unter dem Mindestlohn.';
+  if (/konto gesperrt/i.test(m)) return 'Dein Konto ist gesperrt. Grund und Widerspruch findest du unter Konto.';
   if (/birth|18/i.test(m)) return 'Du musst mindestens 18 Jahre alt sein.';
   if (/[äöüÄÖÜß]|Auftrag|Platz|Profil|Statuswechsel|Berechtigung/.test(m)) return m; // Meldungen aus der Datenbank sind schon deutsch
   return 'Das hat nicht geklappt. Bitte versuch es noch einmal.';
@@ -4816,7 +4984,7 @@ function authFlow(after) {
   if (API.priv.terms_version !== LEGAL_VERSION) return reconsentSheet();
   authDone();
 }
-function authDone() { const f = AUTH.after; AUTH.after = null; closeSheet(true); welClose(); render(); if (f) setTimeout(f, 50); }
+function authDone() { const f = AUTH.after, was = !!$('.wel'); AUTH.after = null; closeSheet(true); welClose(); if (was && !f) go(HOME[S.role] || 'entdecken'); else render(); if (f) setTimeout(f, 50); else if (API.susp) setTimeout(suspSheet, 300); } // nach der Anmeldung direkt auf die Karte
 function authEmailSheet() { closeSheet(true); welShow('mail'); }
 // Nur für Konten mit Passwort (z. B. Testzugang für die App-Prüfung bei Apple). Normale Nutzer brauchen das nicht.
 function authPwSheet() {
@@ -4897,7 +5065,7 @@ const AUTH_ACT = {
     if (error) return authErr(dbErr(error));
     API.priv.terms_version = LEGAL_VERSION; toast('Danke, gespeichert.'); authDone();
   },
-  au_logout: async () => { closeSheet(true); await API.sb.auth.signOut(); await apiSetUser(null); toast('Abgemeldet.'); go(HOME[S.role] || 'entdecken'); },
+  au_logout: async () => { closeSheet(true); await API.sb.auth.signOut(); await apiSetUser(null); toast('Abgemeldet.'); go(HOME[S.role] || 'entdecken'); welShow('start'); },
   au_delete: () => openSheet(`<div class="sh"><h2>Konto löschen?</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
     <p>Dein Profil, deine Aufträge, Buchungen, Nachrichten und Bewertungen werden <b>sofort und endgültig</b> gelöscht. Das lässt sich nicht rückgängig machen.</p>
     <p class="small mut" style="margin-top:8px">Laufende Einsätze sag bitte vorher ab, damit niemand umsonst wartet.</p>
@@ -4927,7 +5095,7 @@ function accountActions() {
 
 // ================= Willkommen & Anmeldung (Vollbild mit Lia) =================
 // Einmal: Apple / Google / E-Mail → (nur beim ersten Mal) Vorname, Nachname, Geburtsdatum, Stadt → fertig.
-// Danach fragt die App diese Daten nie wieder ab; ändern geht im Profil. Umschauen geht ohne Konto.
+// Danach fragt die App diese Daten nie wieder ab; ändern geht im Profil. Ohne Anmeldung keine Karte: das Vollbild kommt bei jedem Start ohne Konto.
 // Schritte: start → (mail → code) → data. LIVE nutzt Supabase (auth.js), die Demo speichert lokal ('acct').
 const WEL = { step: 'start', meta: {} };
 const acct = () => store.get('acct', null); // Demo: Kontodaten { first, last, birth, city, kind, org, via, at }
@@ -4940,7 +5108,7 @@ const hasAccount = () => LIVE ? !!(API.uid && API.priv) : !!acct();
 function welHtml() {
   const s = WEL.step, err = `<p class="small wel-err" id="au_err" role="alert"></p>`;
   const back = to => `<button class="iconbtn backbtn wel-back" data-act="wel_step" data-v="${to}" aria-label="Zurück">${ic('back')}</button>`;
-  const legal = `<a href="#" data-act="legaldoc" data-v="agb">Nutzungsbedingungen</a> · <a href="#" data-act="legaldoc" data-v="datenschutz">Datenschutz</a>`;
+  const legal = `<a href="#" data-act="legaldoc" data-v="agb">Nutzungsbedingungen</a> · <a href="#" data-act="legaldoc" data-v="datenschutz">Datenschutz</a> · <a href="#" data-act="legaldoc" data-v="impressum">Impressum</a>`;
   if (s === 'mail') return `${back('start')}<div class="wel-body"><h1>Mit E-Mail weiter</h1><p class="mut">Ohne Passwort: Wir schicken dir einen Code.</p>
     <label class="f" for="au_mail">E-Mail-Adresse</label><input class="inp" id="au_mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(AUTH.email)}">${err}</div>
     <div class="wel-foot"><button class="btn go wide" id="au_go" data-act="au_send">Code senden</button>${LIVE ? '<button class="wel-link" data-act="au_pwsheet">Mit Passwort anmelden</button>' : ''}</div>`;
@@ -4960,12 +5128,11 @@ function welHtml() {
     <div class="wel-foot"><button class="btn go wide" id="au_go" data-act="au_profile">Konto anlegen</button><p class="tiny mut wel-legal">Mit „Konto anlegen“ akzeptierst du die <a href="#" data-act="legaldoc" data-v="agb">Nutzungsbedingungen</a> und bestätigst, die <a href="#" data-act="legaldoc" data-v="datenschutz">Datenschutzhinweise</a> gelesen zu haben.</p></div>`;
   }
   return `<div class="wel-hero">${LIA_HI()}<div class="wel-brand">${brand()}</div></div>
-  <div class="wel-body wel-start"><h1>Geld verdienen.<br><span>Schnell und einfach.</span></h1><p class="mut">Jobs in deiner Nähe, fair bezahlt und sicher über die App.</p></div>
+  <div class="wel-body wel-start"><h1>Geld verdienen.<br><span>Schnell und einfach.</span></h1><p class="mut">Jobs in deiner Nähe finden, buchen und im Chat absprechen.</p></div>
   <div class="wel-foot">
     <button class="wel-btn wel-apple" data-act="au_oauth" data-v="apple">${APPLE_A}<span>Weiter mit Apple</span></button>
     <button class="wel-btn wel-google" data-act="au_oauth" data-v="google">${GOOGLE_G}<span>Weiter mit Google</span></button>
     <button class="wel-btn wel-mail" data-act="wel_step" data-v="mail">${ic('mail')}<span>Weiter mit E-Mail</span></button>
-    <button class="wel-link" data-act="wel_skip">Erst mal umschauen</button>
     <p class="tiny mut wel-legal">${legal}</p>
   </div>`;
 }
@@ -4976,12 +5143,18 @@ function welShow(step) {
   o.innerHTML = `<div class="wel-in" data-step="${WEL.step}">${welHtml()}</div>`; o.scrollTop = 0;
   const f = { mail: '#au_mail', code: '#au_code' }[WEL.step]; if (f) setTimeout(() => $(f)?.focus(), 60);
 }
-function welClose() { const o = $('.wel'); if (o) o.remove(); document.body.classList.remove('wel-on'); store.set('welcomed', true); }
-// Start: nur beim ersten Öffnen, ohne Konto, nicht auf der Landingpage
+// Direktlink auf Impressum, Nutzungsbedingungen oder Datenschutz (z. B. aus dem App Store) öffnet den Text auch ohne Anmeldung
+function welLegalDeep() { const k = location.hash.slice(1); if (LEGAL_DOCS[k]) setTimeout(() => legalSheet(k), 80); }
+function welClose() { const o = $('.wel'); if (o) o.remove(); document.body.classList.remove('wel-on'); }
+// Start: ohne Konto immer zuerst die Anmeldung, die Karte erst danach (nicht auf der Landingpage)
 function welBoot() {
-  if (store.get('welcomed', false) || location.hash.slice(1) === 'start') return;
-  if (LIVE) return; // LIVE: entscheidet apiInit(), sobald die Sitzung bekannt ist
-  if (!acct()) welShow('start');
+  if (!LIVE && location.hash.slice(1) === 'start') return;
+  if (LIVE) { // gespeicherte Sitzung oder Rückkehr von Apple/Google: apiInit() prüft; sonst sofort, damit die Karte nicht aufblitzt
+    let sess = false; try { sess = !!localStorage.getItem('fastjob:sb'); } catch (e) { }
+    if (!sess && !/[?&]code=/.test(location.search)) { welShow('start'); welLegalDeep(); }
+    return;
+  }
+  if (!acct() && !store.get('qanowel', false)) welShow('start'); // 'qanowel' setzen nur die Tests (qa.py)
 }
 // Name aus Google/Apple übernehmen, damit nur Geburtsdatum und Stadt bleiben
 function welMeta(u) {
@@ -4992,7 +5165,6 @@ function welMeta(u) {
 function acctApply() { const a = acct(); if (!a) return; ME.first = a.first; ME.name = `${a.first} ${a.last}`; if (a.city) ME.city = a.city; if (!S.demo) Object.assign(ME, { rating: 0, reviews: 0, jobs: 0, reliab: 0, since: '' }); }
 const WEL_ACT = {
   wel_step: a => { const e = $('#au_mail'); if (e) AUTH.email = e.value.trim(); welShow(a.dataset.v); },
-  wel_skip: () => { const f = AUTH.after; AUTH.after = null; welClose(); if (f) toast('Zum Buchen brauchst du ein Konto. Das geht in 30 Sekunden.', 'Anmelden', () => authFlow(f)); },
   au_oauth: async a => {
     const p = a.dataset.v;
     if (!LIVE) { WEL.meta = {}; AUTH.via = p; return welShow('data'); } // Demo: Anbieter übersprungen
@@ -5025,19 +5197,19 @@ const WEL_DEMO_ACT = {
     acctApply(); if (typeof useCity === 'function' && !useCity(city) && typeof geoCityLoc === 'function') geoCityLoc(city, true);
     if (kind !== 'private') { COMPANY.name = org; if (S.role === 'worker') S.role = 'company', store.set('role', 'company'); }
     const f = AUTH.after; AUTH.after = null; welClose(); toast(`<b>Willkommen, ${esc(first)}!</b> Dein Konto ist bereit.`);
-    if (kind !== 'private') go(HOME.company); else render();
+    if (kind !== 'private') go(HOME.company); else if (!f) go('entdecken'); else render();
     if (f) setTimeout(f, 50);
   },
   au_delete: () => AUTH_ACT.au_delete(),
   au_deleteok: () => { ['acct', 'iddata', 'bio', 'skills'].forEach(k => store.set(k, null)); store.set('verified', false); ME.verified = false; closeSheet(true); toast('Dein Konto wurde gelöscht.'); WEL_DEMO_ACT.au_logout(); },
-  au_logout: () => { store.set('acct', null); store.set('welcomed', false); ME.name = ''; ME.first = ''; toast('Abgemeldet.'); welShow('start'); go(HOME[S.role] || 'entdecken'); }
+  au_logout: () => { store.set('acct', null); ME.name = ''; ME.first = ''; toast('Abgemeldet.'); welShow('start'); go(HOME[S.role] || 'entdecken'); }
 };
 
 // ================= Echte Daten über Supabase (nur Store-Version, LIVE) =================
 // Die Oberfläche arbeitet weiter mit JOBS, S.bookings, S.apps, CHATS und PAST; diese Datei füllt sie aus der Datenbank
 // und schreibt Änderungen zurück. Regeln (Mindestlohn, freie Plätze, wer was darf) prüft der Server (supabase/schema.sql).
 const API = { sb: null, uid: null, email: '', prof: null, priv: null, admin: false, blocked: new Set(), ready: false, profiles: new Map(), reviewed: new Set() };
-const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+const SB_LIB = 'vendor/supabase-js@2.45.4/supabase.min.js'; // liegt bei uns (src/vendor), kein fremder Server
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 const rerender = () => { if (!$('.scrim')) render(); };
 let apiTimer = {};
@@ -5050,30 +5222,60 @@ async function apiInit() {
   const { data } = await API.sb.auth.getSession();
   await apiSetUser(data.session?.user || null);
   if (/[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); // Rückkehr von Apple/Google
-  if (API.uid && !API.priv) authProfileSheet(); else if (!API.uid && !store.get('welcomed', false) && location.hash.slice(1) !== 'start') welShow('start');
-  API.sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT' && API.uid) apiSetUser(null).then(rerender); });
+  if (API.uid && !API.priv) authProfileSheet(); else if (!API.uid) { if (!$('.wel')) { welShow('start'); welLegalDeep(); } } else if (API.uid) welClose();
+  API.sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT' && API.uid) apiSetUser(null).then(() => { rerender(); welShow('start'); }); });
   await apiLoadJobs();
   API.ready = true; rerender();
   if (!$('.wel') && !JOBS.some(j => !j.hidden && live(j) && hav(ME, j) <= Math.max(S.radius, 25))) toast('Hier gibt es gerade noch keine Aufträge. Stell den ersten ein oder schau später wieder rein.', 'Erstellen', () => go('erstellen'));
   apiRealtime();
-  if (API.priv && API.priv.terms_version !== LEGAL_VERSION) reconsentSheet();
+  if (API.priv && API.priv.terms_version !== LEGAL_VERSION) reconsentSheet(); else if (API.susp) suspSheet();
+}
+// Kontosperre: Grund, Regel und Widerspruchsweg (Digital Services Act Art. 17). Ansehen, Melden und Konto löschen bleiben möglich.
+function suspSheet() {
+  const s = API.susp; if (!s) return;
+  openSheet(`<div class="sh"><h2>Dein Konto ist gesperrt</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
+  ${suspInfo()}
+  <div class="sfoot"><button class="btn" data-act="close">Verstanden</button><button class="btn go" data-act="suspappeal">${ic('mail')}Widersprechen</button></div>`);
+}
+function suspInfo() {
+  const s = API.susp; if (!s) return '';
+  return `<p>Ein Mensch aus unserem Team hat dein Konto am ${new Date(s.created_at).toLocaleDateString('de-DE')} gesperrt.</p>
+  <div class="card flat" style="margin-top:10px"><p class="small"><b>Grund:</b> ${esc(s.reason)}</p>${s.rule ? `<p class="small" style="margin-top:6px"><b>Regel:</b> ${esc(s.rule)}</p>` : ''}</div>
+  <p class="small mut" style="margin-top:10px">Du kannst Aufträge weiter ansehen und dein Konto löschen, aber nichts einstellen, buchen, schreiben oder bewerten. Deine offenen Aufträge wurden zurückgezogen.</p>
+  <p class="small mut" style="margin-top:8px">Du bist anderer Meinung? Schreib uns an ${esc(OPERATOR.email)}. Ein Mensch prüft deinen Widerspruch erneut und antwortet dir.</p>`;
+}
+// Betreiber: Konto sperren (immer mit Grund und Regel) und Sperren aufheben
+const SUSP_RULES = ['Nutzungsbedingungen § 2 (falsche Angaben, mehrere Konten)', 'Nutzungsbedingungen § 6 (verbotene Inhalte oder Aufträge)', 'Nutzungsbedingungen § 8 (unsachliche oder falsche Bewertungen)', 'Gesetzesverstoß (z. B. Betrug, Belästigung)'];
+function suspAdminSheet(uid, rid) {
+  const name = API.profiles.get(uid)?.display_name || 'dieses Konto';
+  openSheet(`<div class="sh"><h2>Konto sperren</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
+  <p class="small">Sperrt <b>${esc(name)}</b>. Offene Aufträge werden zurückgezogen. Die Person sieht Grund, Regel und den Weg zum Widerspruch in der App.</p>
+  <label class="f" for="su_rule">Verletzte Regel</label><select class="inp" id="su_rule">${SUSP_RULES.map(r => `<option>${esc(r)}</option>`).join('')}</select>
+  <label class="f" for="su_why">Begründung (was ist passiert?)</label><textarea class="inp" id="su_why" maxlength="900" placeholder="z. B. Auftrag verlangt Vorkasse von Helfern, zweimal gemeldet"></textarea>
+  <p class="small wel-err" id="su_err" role="alert"></p>
+  <div class="sfoot"><button class="btn" data-act="close">Abbrechen</button><button class="btn go" data-act="suspok" data-user="${esc(uid)}" data-report="${esc(rid || '')}">Sperren</button></div>`);
+}
+async function apiLoadSusps() {
+  const { data } = await API.sb.from('account_blocks').select('*').order('created_at', { ascending: false }).limit(200);
+  API.susps = data || []; await apiProfiles(API.susps.map(s => s.user_id));
 }
 
 // ----- Ich -----
 async function apiSetUser(user) {
   API.uid = user?.id || null; API.email = user?.email || API.email || ''; if (user && user.user_metadata) API.user = user;
   S.bookings = []; S.apps = {}; CHATS.length = 0; PAST.length = 0; MOD.length = 0; NOTES.length = 0; API.reviewed = new Set();
-  API.prof = API.priv = null; API.admin = false; API.blocked = new Set();
+  API.prof = API.priv = API.susp = null; API.admin = false; API.blocked = new Set(); API.susps = [];
   Object.assign(ME, { name: '', first: '', rating: 0, reviews: 0, jobs: 0, since: '', verified: false });
   COMPANY.name = '';
   if (!API.uid) { if (S.role !== 'worker' && S.role !== 'company') S.role = 'worker'; await apiLoadJobs(true); return; }
-  const [p, q, a, bl] = await Promise.all([
+  const [p, q, a, bl, su] = await Promise.all([
     API.sb.from('profiles').select('*').eq('id', API.uid).maybeSingle(),
     API.sb.from('profile_private').select('*').eq('id', API.uid).maybeSingle(),
     API.sb.rpc('is_admin'),
-    API.sb.from('blocks').select('blocked')
+    API.sb.from('blocks').select('blocked'),
+    API.sb.from('account_blocks').select('*').eq('user_id', API.uid).maybeSingle() // eigene Kontosperre (supabase/sperre.sql)
   ]);
-  API.prof = p.data || null; API.priv = q.data || null; API.admin = !!a.data;
+  API.prof = p.data || null; API.priv = q.data || null; API.admin = !!a.data; API.susp = (su && !su.error && su.data) || null;
   (bl.data || []).forEach(r => API.blocked.add(r.blocked));
   if (!API.admin && S.role === 'admin') { S.role = 'worker'; store.set('role', 'worker'); }
   // Betreiber dürfen die Ansicht frei wählen (Entwickler-Bereich)
@@ -5272,7 +5474,8 @@ async function apiReport(reason, ctx) {
 async function apiLoadReports() {
   const { data } = await API.sb.from('reports').select('*').eq('status', 'open').order('created_at', { ascending: false }).limit(200);
   MOD.length = 0;
-  for (const r of data || []) MOD.push({ id: r.id, t: r.reason, why: 'Meldung vom ' + new Date(r.created_at).toLocaleString('de-DE'), who: r.job_id ? (jobById(r.job_id)?.title || 'Auftrag') : 'Person', risk: 'mittel', live: true, job: r.job_id });
+  for (const r of data || []) MOD.push({ id: r.id, t: r.reason, why: 'Meldung vom ' + new Date(r.created_at).toLocaleString('de-DE'), who: r.job_id ? (jobById(r.job_id)?.title || 'Auftrag') : 'Person', risk: 'mittel', live: true, job: r.job_id, user: r.user_id || jobById(r.job_id)?.owner || null });
+  await apiProfiles(MOD.map(m => m.user)); await apiLoadSusps();
 }
 
 // ----- Echtzeit -----
@@ -5297,7 +5500,7 @@ function apiRealtime() {
 
 // ----- Bestehende Aktionen auf echte Daten umstellen -----
 function liveWire(ACT) {
-  const need = fn => (...a) => API.priv ? fn(...a) : authFlow(null);
+  const need = fn => (...a) => !API.priv ? authFlow(null) : API.susp ? suspSheet() : fn(...a);
   Object.assign(ACT, AUTH_ACT, LEGAL_ACT);
   ACT.questionsend = need(async a => {
     const field = $('#jobQuestion'), text = (field?.value || '').trim();
@@ -5354,7 +5557,26 @@ function liveWire(ACT) {
     const { error } = await API.sb.from('reports').update({ status: a.dataset.v === 'ok' ? 'rejected' : 'done' }).eq('id', m.id);
     if (error) return toast(dbErr(error)); m.done = a.dataset.v; render();
   };
+  ACT.suspappeal = () => { location.href = 'mailto:' + OPERATOR.email + '?subject=' + encodeURIComponent('Widerspruch gegen Kontosperre'); };
+  ACT.suspadmin = a => { if (API.admin) suspAdminSheet(a.dataset.user, a.dataset.report); };
+  ACT.suspok = async a => {
+    const why = ($('#su_why')?.value || '').trim(), rule = $('#su_rule')?.value || '', err = $('#su_err');
+    if (why.length < 5) { if (err) err.textContent = 'Bitte begründe die Sperre in ein paar Worten. Die Person sieht diesen Text.'; return; }
+    const { error } = await API.sb.rpc('admin_suspend', { p_user: a.dataset.user, p_reason: why, p_rule: rule });
+    if (error) { if (err) err.textContent = dbErr(error); return; }
+    const m = MOD.find(x => String(x.id) === a.dataset.report);
+    if (m) { await API.sb.from('reports').update({ status: 'done' }).eq('id', m.id); m.done = 'susp'; }
+    closeSheet(true); await apiLoadSusps(); await apiLoadJobs(true); toast('Konto gesperrt. Die Person sieht die Begründung in der App.'); render();
+  };
+  ACT.unsusp = async a => {
+    const { error } = await API.sb.rpc('admin_unsuspend', { p_user: a.dataset.user });
+    if (error) return toast(dbErr(error));
+    await apiLoadSusps(); toast('Sperre aufgehoben.'); render();
+  };
   ACT.ownwithdraw = a => { const j = jobById(a.dataset.id); if (!j?.mine) return; openSheet(`<div class="sh"><h2>Auftrag zurückziehen?</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><p><b>${esc(j.title)}</b><br><span class="small mut">${when(j.t0)} · ${j.filled} bestätigt</span></p><p class="small" style="margin-top:8px">${j.filled ? 'Bestätigte Helfer sehen die Absage sofort. Sag ihnen bitte auch kurz im Chat Bescheid.' : 'Noch niemand bestätigt.'}</p><div class="sfoot"><button class="btn" data-act="close">Behalten</button><button class="btn go" data-act="ownwithdrawok" data-id="${j.id}">Zurückziehen</button></div>`); };
+  // Helfer sagt ab: Status in der Datenbank auf „abgesagt“, ohne Statistik oder Gebühr
+  ACT.cancelb = a => { const b = liveBookingFor(a.dataset.id), j = jobById(a.dataset.id); if (!b || !j) return; openSheet(`<div class="sh"><h2>Wirklich absagen?</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><p>${ruleText(j, b)}</p><p class="small mut" style="margin-top:6px">Der Auftraggeber sieht die Absage sofort. Schreib ihm am besten kurz im Chat.</p><div class="sfoot"><button class="btn" data-act="close">Behalten</button><button class="btn hot" data-act="docancel" data-id="${j.id}">Absagen</button></div>`); };
+  ACT.docancel = async a => { const b = liveBookingFor(a.dataset.id); if (!b) return; if (await apiSetBooking(b.bid, 'cancelled')) { closeSheet(true); toast('Abgesagt. Der Auftraggeber sieht es sofort.'); render(); } };
   ACT.pabsent = a => ACT.report({ dataset: { id: a.dataset.id } });
   ACT.adminview = () => { if (!API.admin) return; const own = API.prof && API.prof.kind !== 'private' ? 'company' : 'worker'; setRole(S.role === 'admin' ? own : 'admin'); };
   ACT.supportchat = () => { location.href = 'mailto:' + OPERATOR.email + '?subject=' + encodeURIComponent('VerdienstDu Support'); };
@@ -5364,11 +5586,12 @@ function liveWire(ACT) {
 function V_adminLive() {
   const open = JOBS.filter(j => !j.hidden && live(j)), people = open.reduce((n, j) => n + j.slots, 0);
   const card = m => `<div class="card"><div class="shead" style="margin-bottom:4px"><b>${esc(m.t)}</b><span class="tag w">offen</span></div><p class="tiny mut">${esc(m.why)} · ${esc(m.who)}</p>
-    ${m.done ? `<p class="small" style="margin-top:10px;font-weight:700">${ic('check')} erledigt</p>` : `<div class="row2" style="margin-top:10px">${m.job ? `<button class="btn ghost sm" data-act="job" data-id="${m.job}">Ansehen</button><button class="btn ghost sm" data-act="mod" data-id="${m.id}" data-v="block">Auftrag entfernen</button>` : ''}<button class="btn ghost sm" data-act="mod" data-id="${m.id}" data-v="ok">Unbegründet</button><button class="btn go sm" data-act="mod" data-id="${m.id}" data-v="done">Erledigt</button></div>`}</div>`;
+    ${m.done ? `<p class="small" style="margin-top:10px;font-weight:700">${ic('check')} erledigt</p>` : `<div class="row2" style="margin-top:10px">${m.job ? `<button class="btn ghost sm" data-act="job" data-id="${m.job}">Ansehen</button><button class="btn ghost sm" data-act="mod" data-id="${m.id}" data-v="block">Auftrag entfernen</button>` : ''}${m.user && m.user !== API.uid ? `<button class="btn ghost sm" data-act="suspadmin" data-user="${esc(m.user)}" data-report="${m.id}">Konto sperren</button>` : ''}<button class="btn ghost sm" data-act="mod" data-id="${m.id}" data-v="ok">Unbegründet</button><button class="btn go sm" data-act="mod" data-id="${m.id}" data-v="done">Erledigt</button></div>`}</div>`;
   return `<div class="page">${pageHead('Betreiber')}
   <div class="kpis"><div class="kpi"><span>Offene Aufträge</span><b class="num">${open.length}</b><span>${people} Plätze</span></div><div class="kpi"><span>Offene Meldungen</span><b class="num">${MOD.filter(m => !m.done).length}</b><span>Antwort mit Begründung</span></div></div>
-  <div class="sec"><h2>Meldungen</h2><p class="small mut" style="margin:-4px 0 10px">Ein Mensch entscheidet. Bei Sperren dem Konto per E-Mail die Begründung schicken (Digital Services Act).</p>
-  <div class="grid">${MOD.map(card).join('') || '<p class="small mut">Keine offenen Meldungen.</p>'}</div></div></div>`;
+  <div class="sec"><h2>Meldungen</h2><p class="small mut" style="margin:-4px 0 10px">Ein Mensch entscheidet. Bei einer Sperre sieht die Person Grund, Regel und Widerspruchsweg in der App. Meldenden bei Bedarf kurz per E-Mail antworten.</p>
+  <div class="grid">${MOD.map(card).join('') || '<p class="small mut">Keine offenen Meldungen.</p>'}</div></div>
+  <div class="sec"><h2>Gesperrte Konten</h2><div class="list">${(API.susps || []).map(s => `<div class="row"><span class="grow"><b>${esc(API.profiles.get(s.user_id)?.display_name || 'Konto')}</b><br><span class="small mut">${new Date(s.created_at).toLocaleDateString('de-DE')} · ${esc(s.rule || 'ohne Regel')}</span><br><span class="small">${esc(s.reason)}</span></span><button class="btn ghost sm" data-act="unsusp" data-user="${esc(s.user_id)}">Aufheben</button></div>`).join('') || '<p class="small mut">Keine gesperrten Konten.</p>'}</div></div></div>`;
 }
 
 // ----- Auftraggeber-Übersicht (Firma/Verein) mit echten Daten statt Beispiel-Firmenportal -----
@@ -6136,7 +6359,12 @@ function bookingStep(id) {
 }
 function publishDraft() {
   const d = S.draft;
-  if (!d || draftChecks(d).blocked || !$('#pubok')?.checked || S.reviewedDraft !== JSON.stringify(d)) { updateDraftUI(); return; }
+  if (!d) return;
+  if (draftChecks(d).blocked || !$('#pubok')?.checked || S.reviewedDraft !== JSON.stringify(d)) { // Fehler am Feld mit „!“ zeigen statt Hinweiskästen
+    S.draftErr = d; updateDraftUI();
+    const f = $('#main .ferr'); if (f) f.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    toast(f ? 'Bitte prüfe die Stellen mit „!“.' : 'Bitte bestätige unten „Angaben geprüft“.'); return;
+  }
   const c = draftCalc(d), city = cityBy(d.city) || cityBy('Köln');
   const area = (d.area || '').split(',')[0].trim();
   const kd = city.n === 'Köln' && KD[area];
@@ -6147,6 +6375,7 @@ function publishDraft() {
   // Echte Adresse (Photon): öffentlich nur ein Punkt im Umkreis von wenigen hundert Metern, genaue Adresse privat
   if (d.geo) { const [bl, bo] = d.geo.blurred ? [d.geo.lat, d.geo.lon] : geoBlur(d.geo.lat, d.geo.lon, d.geo.label + d.date + d.title); Object.assign(j, { lat: bl, lon: bo, city: d.geo.city, area: d.geo.area || '' }); j.meeting = d.geo.label || j.meeting; }
   else if (LIVE) { toast('Bitte wähle die Adresse aus der Vorschlagsliste.'); return; }
+  wwRemember(d);
   if (LIVE) return livePublish(j, d);
   if (d.editId) { const i = JOBS.findIndex(x => x.id === d.editId); if (i >= 0) { j.filled = Math.min(j.slots, JOBS[i].filled); JOBS.splice(i, 1); } j.id = d.editId; }
   j.created = Date.now(); if (j.legal === 'haushalt') store.set('privDone', true);
@@ -6420,7 +6649,7 @@ const ACT = {
   undobook: a => { closeSheet(true); undoAccept(a.dataset.id); },
   kindfix: a => { const v = a.dataset.v; S.draft.kind = v; S.draft.kindSet = true; S.draft.legal = defLegal(v); if (S.ai) S.ai.conflict = null; render(); },
   demoload: () => { store.set('demo', true); store.set('verified', true); location.hash = 'entdecken'; location.reload(); },
-  ...PROTECT_ACT, ...JALARM_ACT, ...IDENTITY_ACT, ...IDEAS_ACT, ...ALARM_ACT, ...LEDGER_ACT, ...HINT_ACT, ...PASS_ACT, ...LP_ACT, ...RAIL_ACT, ...SEARCH_ACT, ...BOOKING_EXTRAS_ACT, ...ASSIST_ACT, ...PROFILE_ACT, ...GEO_ACT, ...PUSH_ACT, ...DEV_ACT,
+  ...PROTECT_ACT, ...JALARM_ACT, ...IDENTITY_ACT, ...IDEAS_ACT, ...ALARM_ACT, ...LEDGER_ACT, ...HINT_ACT, ...PASS_ACT, ...LP_ACT, ...RAIL_ACT, ...SEARCH_ACT, ...BOOKING_EXTRAS_ACT, ...ASSIST_ACT, ...PROFILE_ACT, ...GEO_ACT, ...WW_ACT, ...PUSH_ACT, ...DEV_ACT,
   mod: a => { const m = MOD.find(x => x.id === a.dataset.id); if (m) m.done = a.dataset.v; render(); }
 };
 if (LIVE) liveWire(ACT); else Object.assign(ACT, LEGAL_ACT, WEL_DEMO_ACT);
@@ -6443,6 +6672,7 @@ function onInput(e) {
     if (k === 'date' && $('#d_dateTo')) $('#d_dateTo').min = v;
     draft[k] = v;
     draft.touched = true;
+    if (k === 'time' || k === 'date') draft.now = false; // eigene Zeit ersetzt „Sofort“
     if (k === 'legal') {
       S.moreOpen = true;
       render();
@@ -6479,7 +6709,7 @@ function onInput(e) {
     case 'p_min': ME.minHour = +el.value; lab('v_pmin', eur(ME.minHour)); saveTravel(); break;
     case 'd_express': S.draft.express = el.checked; render(); break;
     case 'd_pre': S.draft.pre = el.checked; updateDraftUI(); break;
-    case 'pubok': S.reviewedDraft = el.checked ? JSON.stringify(S.draft) : null; { const b = $('#pubbtn'); if (b) b.disabled = !el.checked || draftChecks(S.draft).blocked; } break;
+    case 'pubok': S.reviewedDraft = el.checked ? JSON.stringify(S.draft) : null; if (S.draftErr === S.draft) updateDraftUI(); break;
     case 'aiText': S.aiText = el.value; break;
     case 'ja_on': jaSet(el.checked); break;
     case 'ja_mine': S.jalarm.mine = el.checked; jaSave(); break;
