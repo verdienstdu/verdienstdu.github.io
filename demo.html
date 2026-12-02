@@ -1091,36 +1091,36 @@ body.wel-on .as-fab,body.wel-on #bkedge,body.wel-on .tabbar{visibility:hidden}
 .osm-attr a{text-decoration:none}
 .osm-attr a:hover,.osm-attr a:focus-visible{text-decoration:underline}
 @media (max-width:899px){.osm-attr{right:auto;left:max(8px,env(safe-area-inset-left))}}
-/* Kategorie-Symbol im Preis-Pin: neutral, Mintgrün bleibt beim Preis */
-.pin .pc{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:-3px;border-radius:6px;background:rgba(4,20,11,.14)}
-.pin .pc .ic{width:13px;height:13px;stroke-width:2.2}
 /* Landesgrenze in der Rückfallkarte gut sichtbar (Dunkel hell, Hell grau) */
 :root{--mapBorderStrong:#D6DEF5}
 :root[data-theme=light]{--mapBorderStrong:#5F6368}
 
-/* ===== Karten-Pins (Stand 30.11.2026): helle Pille, Kategorie-Symbol im Farbkreis der Auftraggeber-Art,
-   Preis in Dunkelblau. Gold nur für den gewählten Pin (aktiv), Express als korallroter Ring, Bündel als Zahl-Badge.
-   Weiß in Hell und Dunkel, damit Pins auf jeder Kartenfarbe gleich gut lesbar sind. ===== */
-.pins .pin{--pk:#2F57E8;height:30px;padding:0 11px 0 4px;gap:6px;border-radius:999px;border:0;background:#FFFFFF;color:#0A1230;
-  font-family:var(--f-head);font-weight:700;font-size:14px;letter-spacing:-.01em;line-height:1;white-space:nowrap;
-  box-shadow:0 1px 2px rgba(6,11,31,.18),0 3px 10px rgba(6,11,31,.16);transform:translate(-50%,calc(-100% - 6px))}
-.pins .pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;border:0;background:inherit;
-  transform:rotate(45deg);border-radius:0 0 3px 0;box-shadow:2px 2px 3px rgba(6,11,31,.12);z-index:-1}
-.pins .pin.k-private{--pk:#B4235A}.pins .pin.k-company{--pk:#2F57E8}.pins .pin.k-org{--pk:#6D33D6}
-.pins .pin .pc{width:22px;height:22px;margin:0;border-radius:50%;background:var(--pk);color:#fff;display:inline-grid;place-items:center;flex:none}
-.pins .pin .pc .ic{width:13px;height:13px;stroke-width:2.3}
-.pins .pin .more{position:absolute;top:-8px;right:-8px;min-width:19px;height:19px;padding:0 5px;margin:0;border-radius:999px;display:grid;place-items:center;
-  background:#0A1230;color:#fff;font-family:var(--f-body,inherit);font-style:normal;font-weight:700;font-size:10.5px;border:2px solid #FFFFFF;box-sizing:border-box}
-.pins .pin.x{box-shadow:0 0 0 2px var(--hot),0 3px 10px rgba(6,11,31,.18)}
-.pins .pin.x .pc{background:var(--hot)}
-.pins .pin.full{color:#6B7491}
-.pins .pin.full .pc{background:#9AA3BA}
-.pins .pin:hover{transform:translate(-50%,calc(-100% - 6px)) scale(1.05)}
-.pins .pin.sel{background:var(--money);color:var(--onMoney);z-index:5;transform:translate(-50%,calc(-100% - 6px)) scale(1.12);box-shadow:0 0 0 2px #FFFFFF,0 4px 14px rgba(6,11,31,.3)}
-.pins .pin.sel .more{background:#0A1230;color:#fff}
-:root:not([data-theme=light]) .pins .pin{box-shadow:0 1px 2px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.4)}
-:root:not([data-theme=light]) .pins .pin.x{box-shadow:0 0 0 2px var(--hot),0 4px 12px rgba(0,0,0,.4)}
-:root:not([data-theme=light]) .pins .pin.sel{box-shadow:0 0 0 2px #FFFFFF,0 4px 14px rgba(0,0,0,.5)}
+/* ===== Karten-Pins (Stand 2.12.2026): weiße Pille mit buntem Bild der Tätigkeit (pinart.js), Name, darunter Geld und Dauer.
+   Weiß in Hell und Dunkel, damit Pins auf jeder Kartenfarbe gleich gut lesbar sind. Gold nur für den gewählten Pin,
+   Express als korallroter Blitz am Bild, Bündel als Zahl. Ohne Platz (.dot) nur das runde Bild. ===== */
+.pins .pin{width:max-content;height:42px;padding:0 15px 0 5px;gap:8px;border-radius:999px;border:0;background:#FFFFFF;color:#0A1230;font-family:var(--f-head);
+  line-height:1;white-space:nowrap;box-shadow:0 1px 2px rgba(6,11,31,.14),0 5px 16px rgba(6,11,31,.18);transform:translate(-50%,-50%)}
+.pins .pin::after{content:none}
+.pins .pin .pc{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(160deg,var(--a),var(--b))}
+.pins .pin .pc svg{width:23px;height:23px;display:block}
+.pins .pin .pt{display:grid;gap:4px;text-align:left}
+.pins .pin .pn{font-weight:700;font-size:14px;letter-spacing:-.015em}
+.pins .pin .ps{font-weight:500;font-size:12px;color:#55607F}
+.pins .pin .ps b{font-weight:700;color:#0A1230}
+.pins .pin .px{position:absolute;left:25px;bottom:2px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#E8572A;color:#fff;box-shadow:0 0 0 2px #FFFFFF}
+.pins .pin .px .ic{width:10px;height:10px}
+.pins .pin .more{position:absolute;top:-11px;right:-7px;min-width:21px;height:21px;padding:0 5px;margin:0;border-radius:999px;display:grid;place-items:center;
+  background:#0A1230;color:#fff;font-style:normal;font-weight:700;font-size:11px;border:2px solid #FFFFFF;box-sizing:border-box}
+.pins .pin.x{z-index:auto}
+.pins .pin.dot{width:38px;height:38px;padding:3px;justify-content:center}
+.pins .pin.dot .px{left:24px;bottom:-1px}
+.pins .pin.full .pc{filter:grayscale(1) opacity(.65)}
+.pins .pin.full .pn,.pins .pin.full .ps,.pins .pin.full .ps b{color:#6B7491}
+.pins .pin:hover{transform:translate(-50%,-50%) scale(1.04);z-index:4}
+.pins .pin.sel{background:var(--money);z-index:5;transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 0 2px #FFFFFF,0 6px 18px rgba(6,11,31,.32)}
+.pins .pin.sel .pn,.pins .pin.sel .ps,.pins .pin.sel .ps b{color:var(--onMoney)}
+:root:not([data-theme=light]) .pins .pin{box-shadow:0 1px 2px rgba(0,0,0,.4),0 5px 16px rgba(0,0,0,.42)}
+:root:not([data-theme=light]) .pins .pin.sel{box-shadow:0 0 0 2px #FFFFFF,0 6px 18px rgba(0,0,0,.5)}
 
 /* Hilfe-Assistentin (Maskottchen). Nur .as-* Klassen, nutzt die Tokens aus style.css */
 .as-av{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;background:#0A1640}
@@ -1482,7 +1482,7 @@ const LIA_GLB = 'Z2xURgIAAADctBAAdEAAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAiLCJ
 const DEMO = true;
 const SB_CFG = {"url": "", "key": ""};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "02.12.2026 16:20";
+const BUILD_TIME = "02.12.2026 18:25";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1577,7 +1577,7 @@ const P = {
   access: 'M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM5 8l7 1 7-1M12 9v5m0 0-3 7m3-7 3 7',
   fire: 'M12 21c4 0 7-2.7 7-7 0-4-3-6-4-9-1.5 2-2 3.5-2.5 5C11 8 10 6 10 3 6.5 6 5 10 5 14c0 4.3 3 7 7 7Z'
 };
-// Kategorie-Symbole (Pins, Auftragskarten, Filter): Säge, Paket, Buch, Laptop, Aktentasche, Lieferwagen, Herz
+// Kategorie-Symbole (Auftragskarten, Detail, Filter; die Karten-Pins haben eigene bunte Bilder in pinart.js): Säge, Paket, Buch, Laptop, Aktentasche, Lieferwagen, Herz
 Object.assign(P, {
   saw: 'M2.5 8h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-5zM5 10.5v3M8.5 9.5 21.5 8v4.5l-1.6 1.6-1.6-1.6-1.6 1.6-1.6-1.6-1.6 1.6-1.6-1.6-1.6 1.6L8.5 14',
   box: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Zm0 0 9 4.5 9-4.5M12 12v9',
@@ -1662,7 +1662,7 @@ const ROADS = [['Hamburg','Bremen','Osnabrück','Münster','Dortmund','Wuppertal
 
 const CATS = ['Garten','Umzug','Montage','Einkauf','Reinigung','Tiere','Technik','Auto','Event','Transport','Lager','Inventur','Messe','Gastro','Logistik','Büro','Verräumung','IT','Marketing','Nachhilfe','Bildung','Betreuung','Verein'];
 // 7 Kategorien für den Filter: [Schlüssel, Name, Symbol]. Jeder Auftrag gehört über seine Tätigkeit zu genau einer.
-// Symbole wie auf den Preis-Pins (SEC_IC in core.js): Filter-Chips dienen so als Legende
+// Symbole aus SEC_IC in core.js, dieselben wie auf Auftragskarten und im Detail
 const SECTORS = [['handwerk', 'Körperlich & Handwerk'], ['logistik', 'Logistik'], ['bildung', 'Wissen & Bildung'], ['digital', 'Digital & Kreativ'], ['service', 'Service & Business'], ['mobil', 'Transport & Mobilität'], ['sozial', 'Soziales & Betreuung']].map(([k, n]) => [k, n, SEC_IC[k]]);
 const SECTOR_OF = { Garten: 'handwerk', Umzug: 'handwerk', Montage: 'handwerk', Reinigung: 'handwerk', Technik: 'digital', Auto: 'mobil', Transport: 'mobil', Lager: 'logistik', Inventur: 'logistik', Logistik: 'logistik', Verräumung: 'logistik', Event: 'service', Messe: 'service', Gastro: 'service', Büro: 'service', IT: 'digital', Marketing: 'digital', Nachhilfe: 'bildung', Bildung: 'bildung', Einkauf: 'sozial', Tiere: 'sozial', Betreuung: 'sozial', Verein: 'service' };
 // Vorkenntnisse: Fähigkeiten aus der Vorlage zählen, Eigenschaften und Ausrüstung nicht
@@ -2420,6 +2420,49 @@ Object.assign(PROTECT_ACT, {
   }
 });
 
+// ================= Karten-Pins: eigenes buntes Bild je Tätigkeit =================
+// [Farbe oben, Farbe unten, SVG-Inhalt im Raster 24 × 24]. Selbst gezeichnet statt Emoji, damit die Pins auf jedem Gerät gleich aussehen.
+// Kein Gold als Kreisfarbe (Gold = Geld/gewählt) und kein Korallrot (Express).
+const PIN_ART = (() => {
+const W1 = '#FFFFFF', N1 = '#14204A', Y1 = '#FFD34D', R1 = '#FF5D5D', T1 = '#F0BC7E', T2 = '#CF8F4C', T3 = '#FFDDAF';
+const pa = (d, f, x = '') => `<path d="${d}" fill="${f}"${x}/>`;
+const pl = (d, s, w = 2, x = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${x}/>`;
+const po = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const pr = (x, y, w, h, r, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const pbox = (x, y, s) => pr(x, y, s, s, s * .14, T1) + pr(x + s * .36, y, s * .28, s * .5, 0, T3);
+return {
+  Garten: ['#62D98F', '#17935A', pl('M12 15V9', '#E6FFE9', 1.8) + pa('M12 12C12 7 9 4.500 4 4.500 4 9.500 7 12 12 12Z', '#E6FFE9') + pa('M12 9.500c0-4.500 3-7 8-7C20 7 17 9.500 12 9.500Z', '#B7F7C4') + pa('M6.500 14h11l-1.300 6.600a1.500 1.500 0 0 1-1.500 1.200H9.300a1.500 1.500 0 0 1-1.500-1.200Z', '#FF9E6B') + pr(5.6, 13, 12.8, 3, 1.2, '#FFC09A')],
+  Umzug: ['#8DA6FF', '#3F5CE6', pa('M3 8.500 12 4l9 4.500L12 13Z', T3) + pa('M3 8.500 12 13v9l-9-4.500Z', T1) + pa('M21 8.500 12 13v9l9-4.500Z', T2) + pa('m6.800 6.600 9 4.500v4.200l2.600-1.300v-4.200l-9-4.500Z', W1)],
+  Montage: ['#6FD0F7', '#1C86CC', '<g transform="rotate(42 12 12)">' + pr(10.2, 7, 3.6, 16, 1.6, Y1) + pr(5, 2, 10.5, 6.2, 1.4, N1) + pa('M15 2.300c3.500 0 6 1.700 6.700 5.700-2.200-1.500-4.200-1.800-6.700-1.600Z', N1) + '</g>'],
+  Einkauf: ['#5EDDC6', '#0F9482', po(8.5, 7, 3.2, R1) + pa('M13 9c0-4 2-6 4.500-6.500C18 6 17 8.500 15.500 10Z', '#C5F27C') + pl('M8.500 4.500c.2-1.200.8-1.900 1.800-2.200', '#14532D', 1.3) + pa('M4.500 9h15l-1 11.300a1.800 1.800 0 0 1-1.800 1.700H7.300a1.800 1.800 0 0 1-1.800-1.700Z', W1) + pl('M9 12.500a3 3 0 0 0 6 0', '#0F9482', 1.8)],
+  Reinigung: ['#B79DFF', '#7248E0', pr(3, 11, 18, 10, 3, Y1) + pr(3, 16.5, 18, 4.5, 2.2, '#4FD08A') + po(7.5, 13.6, .9, '#E2A91F') + po(12.2, 14.4, .9, '#E2A91F') + po(16.6, 13.4, .9, '#E2A91F') + po(8, 7.5, 3, W1) + po(13.4, 5, 2.1, '#E7DEFF') + po(15.6, 9, 1.6, W1)],
+  Tiere: ['#F9A3C6', '#D6478A', pa('M12 11.500c3.200 0 6 3.200 6 6 0 2.200-1.700 3.500-3.600 3.200-1.600-.3-3.200-.3-4.800 0C7.700 21 6 19.700 6 17.500c0-2.800 2.800-6 6-6Z', W1) + '<ellipse cx="5" cy="11.200" rx="1.900" ry="2.500" transform="rotate(-18 5 11.200)" fill="#fff"/><ellipse cx="9.300" cy="6.700" rx="2" ry="2.800" fill="#fff"/><ellipse cx="14.700" cy="6.700" rx="2" ry="2.800" fill="#fff"/><ellipse cx="19" cy="11.200" rx="1.900" ry="2.500" transform="rotate(18 19 11.200)" fill="#fff"/>'],
+  Technik: ['#8C98FF', '#4350D6', pl('M3.500 10.200a12.500 12.500 0 0 1 17 0', W1, 2.5) + pl('M7.200 14.300a7.200 7.200 0 0 1 9.600 0', W1, 2.5) + po(12, 18.6, 2.3, Y1)],
+  Auto: ['#A9BDD9', '#557299', pa('M6 11 7.600 6.800A2.600 2.600 0 0 1 10 5h4a2.600 2.600 0 0 1 2.400 1.800L18 11Z', '#FF8A8A') + pa('M7.700 11 8.900 7.700A1.400 1.400 0 0 1 10.200 6.800h3.600a1.400 1.400 0 0 1 1.300.9L16.300 11Z', '#DDF3FF') + pr(4, 16, 4, 4.5, 1.2, N1) + pr(16, 16, 4, 4.5, 1.2, N1) + pr(2.8, 10.5, 18.4, 7.5, 2.6, R1) + po(6.6, 14, 1.5, '#FFF1B8') + po(17.4, 14, 1.5, '#FFF1B8') + pr(9.5, 14.2, 5, 1.8, .9, '#B92F3C')],
+  Event: ['#E692FF', '#9C3FD6', pl('M8.500 13.500c0 3 2 3.500 2 7.500M16 12c0 4-3 4-3 9', W1, 1.3) + '<ellipse cx="8.200" cy="8" rx="4.700" ry="5.600" fill="#FFD34D"/><ellipse cx="16.200" cy="7.600" rx="4.300" ry="5.200" fill="#5FE0D0"/>' + pl('M5.800 6.800c.2-1.200.8-2 1.700-2.400', '#FFF4CC', 1.3)],
+  Transport: ['#62D6E3', '#15859E', pr(1.8, 5.5, 13, 11.5, 1.8, W1) + pa('M14.800 8.500h3.400a2 2 0 0 1 1.700 1l2 3.300c.2.300.3.700.3 1V17h-7.400Z', Y1) + pa('M16.500 10.200h1.600a.8.800 0 0 1 .7.400l1.400 2.400h-3.700Z', '#15859E') + po(6.5, 17.5, 2.6, N1) + po(6.5, 17.5, 1, W1) + po(17.8, 17.5, 2.6, N1) + po(17.8, 17.5, 1, W1)],
+  Lager: ['#9FB4D6', '#4E6A97', pbox(7.6, 2.6, 8.8) + pbox(2.8, 12.4, 8.8) + pbox(12.4, 12.4, 8.8)],
+  Inventur: ['#7EDCAB', '#23935F', pr(4.5, 4, 15, 18, 2.4, W1) + pr(8.5, 2, 7, 4, 1.5, N1) + pl('m7.500 11 1.200 1.200 2-2.300M7.500 16.700l1.200 1.200 2-2.300', '#23935F', 1.7) + pl('M13.500 11.200h3M13.500 17h3', '#9DB0C9', 1.7)],
+  Messe: ['#86A9FF', '#2C52DE', pr(4.5, 10, 15, 11, 1, W1) + pr(4.5, 15.5, 15, 5.5, 1, '#BFD0FF') + pa('M4 3.500h16l2 6a2.500 2.500 0 0 1-5 0 2.500 2.500 0 0 1-5 0 2.500 2.500 0 0 1-5 0 2.500 2.500 0 0 1-5 0Z', W1) + pa('M4 3.500h4L7 9.500a2.500 2.500 0 0 1-5 0ZM12 3.500h4l1 6a2.500 2.500 0 0 1-5 0Z', R1)],
+  Gastro: ['#F08DAE', '#B42A5F', po(12, 12, 6.2, W1) + po(12, 12, 3.8, '#FFE0EA') + pl('M3.600 4v4.200M3.600 8.200V20M2.400 4v3.500M4.800 4v3.500', W1, 1.3) + pl('M20.500 20V4c-1.500 1-1.900 4.500-1.500 8h1.500', W1, 1.6)],
+  Logistik: ['#74BBFF', '#266FD2', pbox(9, 8.6, 9) + pbox(10.5, 2, 6) + pl('M3 3h2.500l2.500 15.500h12', R1, 2.2) + po(8.5, 19.6, 2.5, N1) + po(8.5, 19.6, .9, W1)],
+  'Büro': ['#A8C7EC', '#4C79B4', pr(4, 2.5, 13, 19, 2.2, W1) + pl('M7.200 7.500h6.500M7.200 11.500h6.500M7.200 15.500h3.500', '#9DB0C9', 1.7) + pl('m13.500 18.500 6-8', Y1, 3.2) + pa('m11.200 21.500.7-3.900 2.600 1.900Z', N1)],
+  'Verräumung': ['#8FDDB4', '#2F9A6E', pr(5, 4.2, 3.6, 6.8, 1, R1) + pr(9.6, 6, 4, 5, 1, Y1) + pr(14.8, 3.6, 4, 7.4, 1.6, '#5B7BFF') + pr(5, 14.4, 5.2, 5, 1, '#FF9E6B') + pr(11.4, 13.6, 3, 5.8, 1.2, '#B79DFF') + pr(15.4, 15, 3.6, 4.4, 1, '#5EDDC6') + pl('M2.800 3v18.500M21.200 3v18.500M2.800 11.500h18.400M2.800 19.900h18.400', W1, 1.7)],
+  IT: ['#6F7FD8', '#27337F', pr(3.8, 4.5, 16.4, 12, 2, W1) + pr(5.5, 6.2, 13, 8.6, .8, N1) + pl('m9.600 8.500-2 2 2 2M14.400 8.500l2 2-2 2', '#5FE0B4', 1.5) + pa('M1.500 17.500h21l-.8 1.800a1.600 1.600 0 0 1-1.500 1H3.800a1.600 1.600 0 0 1-1.500-1Z', '#CBD5F5')],
+  Marketing: ['#FF9BD2', '#D83C96', pl('M7.500 14.500 9 20.500', Y1, 3) + pa('M3.500 8.500H9v7H3.500A1.500 1.500 0 0 1 2 14v-4a1.500 1.500 0 0 1 1.500-1.500Z', Y1) + pa('M9 8.500 18 3.500v17l-9-5Z', W1) + pl('M20.800 9.500a3.600 3.600 0 0 1 0 5', W1, 1.8)],
+  Nachhilfe: ['#8ACBFF', '#2F7FDB', pa('M2 6.500C5.500 5 9 5.200 12 7v13.500c-3-1.800-6.500-2-10-.5Z', W1) + pa('M22 6.500C18.500 5 15 5.200 12 7v13.500c3-1.800 6.500-2 10-.5Z', '#DCEBFF') + pl('M4.800 10c1.600-.3 3-.1 4.400.5M4.800 13.500c1.600-.3 3-.1 4.400.5', '#8FB2DC', 1.4) + pa('M15.500 4.500h3.500v8l-1.750-1.500L15.500 12.500Z', R1)],
+  Bildung: ['#BBA5FF', '#6E4DDB', pa('M12 4 23 9.500 12 15 1 9.500Z', N1) + pa('M6 12.500 12 15.500l6-3V17c-3.500 2.800-8.500 2.800-12 0Z', '#34457F') + pl('M20.500 10.500v6', Y1, 1.6) + po(20.5, 17.8, 1.7, Y1) + pa('M12 6.500 17.500 9.300 12 12 6.500 9.300Z', '#3D4F8F')],
+  Betreuung: ['#FFB0C0', '#E0567C', pa('M12 14.500S5.500 11 5.500 6.800A3.500 3.500 0 0 1 12 5a3.500 3.500 0 0 1 6.500 1.800c0 4.200-6.500 7.700-6.500 7.700Z', W1) + pl('M3.500 16.500c2.500-1.500 4.500-.5 6.500.8h3.500M8.500 21h5.500c2 0 4.500-2 6.800-4.800', '#FFE3C2', 2.6)],
+  Verein: ['#66D2BA', '#0E8C79', po(12, 12, 9.6, W1) + pa('m12 7.800 4 2.900-1.500 4.700h-5L8 10.700Z', N1) + pa('M9.800 2.700h4.400L12 4.600ZM2.500 10.600l2.300 1.400-1 2.900c-1-1.300-1.400-2.800-1.300-4.300ZM21.500 10.600l-2.300 1.400 1 2.900c1-1.300 1.400-2.800 1.300-4.300ZM6.700 20l.8-2.600 2.600.8-.3 3.100c-1.100-.2-2.200-.7-3.100-1.300ZM17.300 20l-.8-2.600-2.600.8.3 3.100c1.100-.2 2.200-.7 3.100-1.300Z', N1)],
+  '': ['#8DA6FF', '#3F5CE6', pa('M12 3l2.500 6 6.500.5-5 4.200 1.600 6.300-5.600-3.500L6.400 20 8 13.700 3 9.500 9.500 9Z', W1)] // Rückfall
+};
+})();
+const pinArt = cat => { const a = PIN_ART[cat] || PIN_ART['']; return `<span class="pc" style="--a:${a[0]};--b:${a[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${a[2]}</svg></span>`; };
+// Zweite Zeile: was am Ende drin ist und wie lange es dauert
+const pinSub = j => `<b>${eur(grossPay(j))}</b> · ${(j.days || 1) > 1 ? j.days + ' Tage' : hrs(j.dur)}`;
+// Breite der Pille grob geschätzt (für das Bündeln, ohne im Browser zu messen)
+const pinW = j => 52 + Math.max(String(j.cat).length * 7.6, pinSub(j).replace(/<[^>]+>/g, '').length * 6.1);
+
 // ---------- vector map ----------
 const proj = (lat, lon) => [(lon - 5.5) * 62.9, (55.2 - lat) * 100];
 const WORLD = { w: (15.4 - 5.5) * 62.9, h: (55.2 - 47.1) * 100, cx: (10.45 - 5.5) * 62.9, cy: (55.2 - 51.15) * 100 };
@@ -2542,6 +2585,8 @@ function applyMap() {
   if (rc) { const [x, y] = proj(ME.lat, ME.lon); rc.setAttribute('cx', x); rc.setAttribute('cy', y); rc.setAttribute('r', S.radius * UPK); rc.style.display = S.nation ? 'none' : ''; }
   if (!M.raf) M.raf = requestAnimationFrame(() => { M.raf = 0; drawPins(); });
 }
+const PIN_STEPS = [-2, -1, 0, 1, 2].flatMap(x => [-2, -1, 0, 1, 2].map(y => [x * 44, y * 42])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); // Ausweichplätze, nächster zuerst
+const PIN_SOLO = 70; // ab diesem Maßstab kein Bündeln mehr
 function drawPins() {
   const box = $('#pins'); if (!box) return;
   const W = M.W, Hh = M.H, k = M.k;
@@ -2550,18 +2595,26 @@ function drawPins() {
   const vis = [];
   for (const j of list) {
     const [sx, sy] = scr(j.lat, j.lon);
-    if (sx < -50 || sx > W + 50 || sy < -20 || sy > Hh + 60) continue;
+    if (sx < -60 || sx > W + 60 || sy < -30 || sy > Hh + 30) continue;
     const gross = grossPay(j);
     vis.push({ j, sx, sy, g: gross, pr: (j.id === S.sel ? 1e6 : 0) + (j.express ? 5000 : 0) + gross, n: 0 });
   }
   vis.sort((a, b) => b.pr - a.pr);
   const placed = [];
+  // Pille mit Bild, Tätigkeit und Geld, mittig auf dem Ort. Weit weg: was sich überlappt, wird gebündelt (+n).
+  // Nah dran: wo die Pille nicht passt, bleibt nur das runde Bild, notfalls ein Stück daneben, damit jeder Auftrag antippbar ist.
+  const at = (v, w, h, dx = 0, dy = 0) => [v.sx + dx - w / 2, v.sy + dy - h / 2, v.sx + dx + w / 2, v.sy + dy + h / 2];
+  const hits = b => placed.find(p => b[0] < p.box[2] && b[2] > p.box[0] && b[1] < p.box[3] && b[3] > p.box[1]);
   for (const v of vis) {
-    const w = 36 + String(Math.round(v.g)).length * 9, h = 30; // Kategorie-Symbol links, immer gleich breit
-    v.box = [v.sx - w / 2 - 10, v.sy - h - 10, v.sx + w / 2 + 10, v.sy + 10]; // großzügig bündeln: weniger Überlappung, leichter zu tippen
-    let hit = null;
-    if (k < 120) for (const p of placed) { if (v.box[0] < p.box[2] && v.box[2] > p.box[0] && v.box[1] < p.box[3] && v.box[3] > p.box[1]) { hit = p; break; } }
-    if (hit) { hit.n++; hit.max = Math.max(hit.max, v.g); hit.sc[v.j.sec] = (hit.sc[v.j.sec] || 0) + 1; } else { v.max = v.g; v.sc = { [v.j.sec]: 1 }; placed.push(v); }
+    v.box = at(v, pinW(v.j) + 6, 48);
+    const hit = hits(v.box);
+    if (hit && k < PIN_SOLO) { hit.n++; continue; }
+    if (hit) {
+      v.dot = true;
+      const [dx, dy] = PIN_STEPS.find(([x, y]) => !hits(at(v, 38, 38, x, y))) || [0, 0];
+      v.box = at(v, 38, 38, dx, dy); v.sx += dx; v.sy += dy;
+    }
+    placed.push(v);
   }
   let html = '';
   const [mx, my] = scr(ME.lat, ME.lon);
@@ -2575,13 +2628,13 @@ function drawPins() {
     if (k > 22) continue;
     const [x, y] = proj(c.lat, c.lon), sx = x * k + M.tx, sy = y * k + M.ty + 16;
     if (sx < 0 || sx > W || sy < 0 || sy > Hh) continue;
-    if (placed.some(p => Math.abs(p.sx - sx) < 46 && sy - p.sy > -34 && sy - p.sy < 22)) continue;
+    if (placed.some(p => Math.abs(p.sx - sx) < 90 && Math.abs(p.sy - sy) < 30)) continue;
     html += `<div class="lbl" style="left:${sx.toFixed(0)}px;top:${sy.toFixed(0)}px">${esc(c.n)}</div>`;
   }
   if (!GL.on && k > 22 && ME.city === 'Köln') for (const [n, [la, lo]] of Object.entries(KD)) {
     const [x, y] = proj(la, lo), sx = x * k + M.tx, sy = y * k + M.ty;
     if (sx < 0 || sx > W || sy < 0 || sy > Hh) continue;
-    if (placed.some(p => Math.abs(p.sx - sx) < 60 && Math.abs(p.sy - 15 - sy) < 30)) continue;
+    if (placed.some(p => Math.abs(p.sx - sx) < (p.dot ? 40 : 90) && Math.abs(p.sy - sy) < 30)) continue;
     html += `<div class="lbl" style="left:${sx.toFixed(0)}px;top:${sy.toFixed(0)}px">${esc(n)}</div>`;
   }
   let labels = box.querySelector('.map-labels');
@@ -2594,10 +2647,8 @@ function drawPins() {
   const remaining = new Map(Array.from(box.querySelectorAll('[data-pin]'), pin => [pin.dataset.pin, pin]));
   let previous = labels;
   for (const p of placed.reverse()) {
-    const j = p.j, cls = 'pin k-' + (j.kind || 'private') + (j.express ? ' x' : '') + (free(j) <= 0 ? ' full' : '') + (j.id === S.sel ? ' sel' : '');
-    // Bündel: Symbol der häufigsten Kategorie (bei Gleichstand die des angezeigten Auftrags)
-    const sec = Object.entries(p.sc || { [j.sec]: 1 }).sort((a, b) => b[1] - a[1] || (b[0] === j.sec) - (a[0] === j.sec))[0][0];
-    const markup = `<button class="${cls}" data-pin="${j.id}" data-more="${p.n}" aria-label="${esc(j.title)}, ${esc(secName(sec))}${p.n ? ' (meist)' : ''}, ${j.express ? 'Express, ' : ''}${j.kind === 'company' ? 'Firma' : j.kind === 'org' ? 'Organisation' : 'Privat'}${j.group ? ', Gruppe' : ''}, ${eur(p.g)}${p.n ? `, und ${p.n} weitere` : ''}" title="${esc(secName(sec))}"><span class="pc">${ic(SEC_IC[sec] || 'grid')}</span>${eur(p.g)}${p.n ? `<em class="more">+${p.n}</em>` : ''}</button>`;
+    const j = p.j, cls = 'pin k-' + (j.kind || 'private') + (j.express ? ' x' : '') + (free(j) <= 0 ? ' full' : '') + (j.id === S.sel ? ' sel' : '') + (p.dot ? ' dot' : '');
+    const markup = `<button class="${cls}" data-pin="${j.id}" data-more="${p.n}" aria-label="${esc(j.title)}, ${esc(j.cat)}, ${j.express ? 'Express, ' : ''}${j.kind === 'company' ? 'Firma' : j.kind === 'org' ? 'Organisation' : 'Privat'}${j.group ? ', Gruppe' : ''}, ${eur(p.g)}${p.n ? `, und ${p.n} weitere` : ''}" title="${esc(j.cat)}">${pinArt(j.cat)}${p.dot ? '' : `<span class="pt"><span class="pn">${esc(j.cat)}</span><span class="ps">${pinSub(j)}</span></span>`}${j.express ? `<i class="px">${icf('bolt')}</i>` : ''}${p.n ? `<em class="more">+${p.n}</em>` : ''}</button>`;
     const id = String(j.id);
     let pin = remaining.get(id);
     remaining.delete(id);
