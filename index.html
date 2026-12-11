@@ -944,6 +944,32 @@ details.faq[open]>summary::after{transform:rotate(-135deg);margin-top:10px}
 .av-cam{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--money);color:var(--onMoney);border:2px solid var(--card)}
 .av-cam .ic{width:14px;height:14px}
 .av-acts{display:flex;gap:12px;align-items:center;margin-top:4px}
+/* Konto oben: eine Karte mit Foto, Name, Ort, Bewertung (Foto = ändern, Rest = Profil) */
+.me-card{padding:16px 12px 0 16px;margin-bottom:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--money) 10%,var(--card)),var(--card) 60%)}
+.me-top{display:flex;align-items:center;gap:16px}
+.av.av-xl{width:76px;height:76px;font-size:26px}
+.me-card .av-pick .av{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--money)}
+.me-card .av-pick .av:not(.av-img){background:var(--card2);color:var(--ink)}
+.me-card .av-cam{right:-4px;bottom:-4px;width:28px;height:28px}
+.me-go{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:76px;-webkit-tap-highlight-color:transparent}
+.me-go>.ic{flex:none;width:22px;height:22px;color:var(--mut)}
+.me-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.me-name{font-size:20px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-city{display:flex;align-items:center;gap:4px}.me-city .ic{width:14px;height:14px}
+.me-rate{display:inline-flex;align-items:center;gap:6px}
+.me-go:active .me-name{text-decoration:underline;text-underline-offset:3px}
+.me-bar{display:flex;margin:14px -12px 0 -16px;border-top:1px solid var(--line)}
+.me-bar>*{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.me-bar>*+*{border-left:1px solid var(--line)}
+.me-bar .ic{width:18px;height:18px}.me-ph .ic{color:var(--moneyInk)}
+/* Personen antippbar → öffentliches Profil */
+.who-av{flex:none;background:none;border:0;padding:0;margin:0;border-radius:50%;cursor:pointer;color:inherit;font:inherit}
+.who-av:focus-visible{outline:2px solid var(--money);outline-offset:2px}
+.who{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 3px;margin:6px 0 2px;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:36px}
+.who .av{width:28px;height:28px;font-size:11px}.who>span:not(.av){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who>.ic{width:16px;height:16px;color:var(--mut);flex:none}
+.avs .who-av{margin-left:-8px}.avs .who-av .av{margin-left:0}
+.pf-pick{cursor:pointer;display:block}.pf-pick .av-cam{right:-6px;bottom:-6px;width:36px;height:36px;border-width:3px}.pf-pick .av-cam .ic{width:18px;height:18px}
+.pf-avdel{display:block;margin:8px auto 0}
 .ph-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .ph{position:relative;width:84px;height:84px;border-radius:var(--r-m);overflow:hidden;border:1px solid var(--line);background:var(--bg2);flex:none;padding:0}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1754,7 +1780,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = false;
 const SB_CFG = {"url": "https://lxmynsgqtgumxhrqrkbc.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bXluc2dxdGd1bXhocnFya2JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODc5OTgsImV4cCI6MjExMTU2Mzk5OH0.RlK7doiZ1Vqkg2MuBRnhuqGJnIP8VSagLviQCIfYOLk"};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "11.12.2026 17:13";
+const BUILD_TIME = "11.12.2026 18:34";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -3062,7 +3088,7 @@ function openJob(id) {
   const requirements = j.skills.filter(Boolean).map(esc).join(', ') || (j.pre ? 'Vorkenntnisse erforderlich' : '');
   openSheet(`<div class="sh job-head"><h2>${esc(j.title)}</h2>
     <button class="iconbtn" data-act="fav" data-id="${j.id}" aria-label="Merken" aria-pressed="${fav}">${fav ? icf('heart') : ic('heart')}</button><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
-  <p class="small mut">${LIVE && j.owner && !j.mine ? `<button class="linkbtn" data-act="profile" data-u="${esc(j.owner)}">${esc(j.org)}${j.reviews ? ` · ★ ${fmt(j.rating, 1)} (${j.reviews})` : ''}</button>` : esc(j.org)} · ${kindTag(j)}${LIVE ? '' : ` · <span class="demo">${j.mine ? 'Demo-Auftrag' : 'Beispielauftrag'}</span>`}</p>
+  <p class="small mut">${hasProf(j.owner) && !j.mine ? `<button type="button" class="who" data-act="profile" data-u="${esc(j.owner)}">${avHtml(j.org, avatarOf(j.owner), 'av')}<span>${esc(j.org)}${j.reviews ? ` · ★ ${fmt(j.rating, 1)} (${j.reviews})` : ''}</span>${ic('chev')}</button>` : esc(j.org)} · ${kindTag(j)}${LIVE ? '' : ` · <span class="demo">${j.mine ? 'Demo-Auftrag' : 'Beispielauftrag'}</span>`}</p>
   ${jobPhotosHtml(j)}
   <div class="job-pay"><strong class="big num">${eur(e.gross)}</strong><span>brutto${spanOf(j) === 'multi' ? ' pro Tag' : ''}${e.hourly != null ? ` · ${eur(e.hourly, 2)}/h` : ' · Festbetrag'}</span></div>
   <div class="facts">
@@ -3765,8 +3791,8 @@ function prefsBody() {
   <div class="sec"><h2>Über VerdienstDu</h2><div class="list">${devRow()}${LIVE ? '' : moreRow(['status', 'Funktionsstatus', 'Was echt, simuliert oder geplant ist', 'info'])}${LIVE ? '' : moreRow(['start', 'Landingpage', 'So stellt sich VerdienstDu vor', 'globe'])}</div></div>`;
 }
 function V_einstellungen() {
-  if (innerWidth >= 900) return `<div class="page">${pageHead('Konto')}${(!LIVE || API.priv) ? avatarCard() : ''}${prefsBody()}</div>`;
-  return `<div class="page">${pageHead('Konto')}${suspCard()}${liveAccountCard()}${(!LIVE || API.priv) ? avatarCard() : ''}
+  if (innerWidth >= 900) return `<div class="page">${pageHead('Konto')}${liveAccountCard()}${prefsBody()}</div>`;
+  return `<div class="page">${pageHead('Konto')}${suspCard()}${liveAccountCard()}
   <div class="card" style="margin-top:12px"><span class="f" style="margin-top:0">Darstellung</span>${seg('theme', [['light', 'Hell'], ['dark', 'Dunkel']], S.theme, 'aria-label="Darstellung"')}</div>
   <div class="list">${[S.role !== 'admin' && ['sicherheit', 'Hilfe & Sicherheit', 'Fragen, Lia, Support, Recht', 'shield'], ['ideen', 'Ideen & Wünsche', LIVE ? 'Idee an das Team schicken' : 'Vorschlagen und abstimmen', 'bulb'], ['optionen', 'Einstellungen', LIVE ? 'Karte, Rechtliches, Konto' : 'Karte, Verifizierung, Rechtliches', 'gear']].filter(Boolean).map(moreRow).join('')}</div></div>`;
 }
@@ -4216,7 +4242,7 @@ function zusagenSheet(id) {
   const j = jobById(id); if (!j) return;
   const L = appsFor(j), open = L.filter(a => a.st === 'neu'), wait = L.filter(a => a.st === 'warte'), ok = L.filter(a => a.st === 'ok');
   const proof = j.skills.filter(s => !SOFT.has(s));
-  const row = a => `<div class="row zrow"><span class="av">${initials(a.n)}</span><span class="grow"><b>${a.worker ? `<button class="linkbtn" data-act="profile" data-u="${esc(a.worker)}">${esc(a.n)}</button>` : esc(a.n)}</b>${isRegular(a) ? ` <span class="tag g">${ic('star')}Stammhelfer · ${pct(SH.again)}</span>` : ''}${a.v ? ` <span class="money" title="Identität geprüft">${ic('check')}</span>` : ''}<br><span class="small mut">${LIVE ? `${a.r ? '★ ' + fmt(a.r, 1) : 'noch keine Bewertung'} · ${a.f} ${a.f === 1 ? 'Einsatz' : 'Einsätze'} erledigt` : `★ ${fmt(a.r, 1)} · ${a.f || 12} erschienen · ${a.l || 0} ${(a.l || 0) === 1 ? 'späte Absage' : 'späte Absagen'} · ${a.v ? 'verifiziert' : 'noch nicht verifiziert'}`}${proof.length ? ` · Nachweis: ${esc(proof.join(', '))}` : ''}</span>${a.st === 'ok' && a.attendance ? `<br><span class="small">${flowTxt(a.attendance)}</span>` : ''}</span>
+  const row = a => `<div class="row zrow">${whoAv(a.worker, a.n)}<span class="grow"><b>${whoName(a.worker, a.n)}</b>${isRegular(a) ? ` <span class="tag g">${ic('star')}Stammhelfer · ${pct(SH.again)}</span>` : ''}${a.v ? ` <span class="money" title="Identität geprüft">${ic('check')}</span>` : ''}<br><span class="small mut">${LIVE ? `${a.r ? '★ ' + fmt(a.r, 1) : 'noch keine Bewertung'} · ${a.f} ${a.f === 1 ? 'Einsatz' : 'Einsätze'} erledigt` : `★ ${fmt(a.r, 1)} · ${a.f || 12} erschienen · ${a.l || 0} ${(a.l || 0) === 1 ? 'späte Absage' : 'späte Absagen'} · ${a.v ? 'verifiziert' : 'noch nicht verifiziert'}`}${proof.length ? ` · Nachweis: ${esc(proof.join(', '))}` : ''}</span>${a.st === 'ok' && a.attendance ? `<br><span class="small">${flowTxt(a.attendance)}</span>` : ''}</span>
     ${a.st === 'ok' ? `<span class="acts" style="display:flex;gap:8px;align-items:center"><span class="tag g">${ic('check')}Bestätigt</span>${shChatBtn(j, a)}${canManageJob(j) && !j.completedAt && (a.attendance?.step ?? 5) < 7 ? `<button class="btn ghost sm" data-act="appno" data-id="${esc(j.id)}" data-a="${esc(a.id)}" aria-label="${esc(a.n)} absagen">Absagen</button>` : ''}</span>` : `<span class="acts" style="display:flex;gap:6px"><button class="btn ghost sm" data-act="appno" data-id="${j.id}" data-a="${a.id}">Ablehnen</button><button class="btn go sm" data-act="appok" data-id="${j.id}" data-a="${a.id}">${free(j) > 0 ? 'Bestätigen' : 'Warteliste'}</button></span>`}</div>`;
   openSheet(`<div class="sh"><h2>Zusagen</h2>${LIVE ? '' : '<span class="demo">Simuliert</span>'}<button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <p><b>${esc(j.title)}</b><br><span class="small mut">${when(j.t0)} · ${j.filled} von ${j.slots} besetzt · ${free(j)} frei</span></p>
@@ -5009,7 +5035,7 @@ async function regRemove(k) {
 function regularsCard() {
   const L = regulars(); if (!L.length) return '';
   return `<div class="card reg-card" style="margin-top:14px"><div class="shead"><h3>${ic('star')} Meine Stammhelfer</h3></div>
-  <div class="list" style="margin-top:4px">${L.map(r => `<div class="row"><span class="av">${initials(r.n)}</span><span class="grow"><b>${esc(r.n)}</b>${r.done ? `<br><span class="small mut">${r.done} ${r.done === 1 ? 'Einsatz' : 'Einsätze'} bei dir</span>` : ''}</span><span class="reg-acts">${LIVE ? '' : `<button class="btn ghost sm" data-act="regoffer" data-v="${esc(r.n)}">Anbieten</button>`}<button class="iconbtn" data-act="regdel" data-v="${esc(r.k)}" aria-label="${esc(r.n)} entfernen">${ic('x')}</button></span></div>`).join('')}</div>
+  <div class="list" style="margin-top:4px">${L.map(r => `<div class="row">${whoAv(r.k, r.n)}<span class="grow"><b>${whoName(r.k, r.n)}</b>${r.done ? `<br><span class="small mut">${r.done} ${r.done === 1 ? 'Einsatz' : 'Einsätze'} bei dir</span>` : ''}</span><span class="reg-acts">${LIVE ? '' : `<button class="btn ghost sm" data-act="regoffer" data-v="${esc(r.n)}">Anbieten</button>`}<button class="iconbtn" data-act="regdel" data-v="${esc(r.k)}" aria-label="${esc(r.n)} entfernen">${ic('x')}</button></span></div>`).join('')}</div>
   <p class="tiny mut" style="margin-top:8px">Stammhelfer sehen die Liste nicht und entscheiden bei jedem Auftrag frei.</p></div>`;
 }
 const SHIELD_ACT = {
@@ -5175,7 +5201,7 @@ function personCard(j, { key, name, x, b }) {
     if (key && x) foot += isRegular(x) ? `<p class="small reg-on">${ic('star')} <b>Stammhelfer.</b> ${n} steht in deiner Liste und lässt sich schnell wieder einladen.</p>` : `<div class="reg-ask"><button class="btn ghost sm" data-act="regadd" ${at}>${ic('star')}Als Stammhelfer merken</button><span class="tiny mut">Dann lädst du ${n} später mit einem Tipp wieder ein.</span></div>`;
     if (!LIVE && key && b.ownerReview) foot += `<button class="lnk" data-act="rebook" ${at}>Nochmal buchen</button>`;
   }
-  return `<div class="pers" data-pers="${esc(key)}"><div class="pers-h"><span class="av">${initials(name)}</span><span class="grow"><b>${esc(name)}</b><small>${flowTxt(b)}</small></span>${x ? shChatBtn(j, x) : ''}</div>${stepBar(j, b)}<div class="pers-b">${nextBox(kind, label, say, side + main)}${typeof hhTask === 'function' ? hhTask(j, x, b) : ''}${reviewText(b)}${(f => f ? `<div class="pers-f">${f}</div>` : '')(foot + extra + vtOwnerFoot(j, x, b))}</div></div>`;
+  return `<div class="pers" data-pers="${esc(key)}"><div class="pers-h">${whoAv(x && x.worker, name)}<span class="grow"><b>${whoName(x && x.worker, name)}</b><small>${flowTxt(b)}</small></span>${x ? shChatBtn(j, x) : ''}</div>${stepBar(j, b)}<div class="pers-b">${nextBox(kind, label, say, side + main)}${typeof hhTask === 'function' ? hhTask(j, x, b) : ''}${reviewText(b)}${(f => f ? `<div class="pers-f">${f}</div>` : '')(foot + extra + vtOwnerFoot(j, x, b))}</div></div>`;
 }
 function ownerControls(j) {
   if (!canManageJob(j)) return '';
@@ -5277,7 +5303,7 @@ function helperCard(b) {
   }
   const chat = b.step >= 3 && b.chat ? `<button class="iconbtn sh-cb" data-act="openchat" data-id="${esc(b.chat)}" aria-label="Nachricht an ${o}">${ic('chat')}</button>` : '';
   return `<div class="card hcard" data-booking="${esc(b.id)}"><div class="shead" style="margin-bottom:4px"><span class="tags">${kindTag(j)}${b.demo ? '<span class="tag">Beispiel</span>' : ''}<span class="tag ${b.prob ? 'w' : b.step >= 3 ? 'g' : 'w'}">${ic(b.prob ? 'flag' : b.step >= 3 ? 'check' : 'clock')}${flowTxt(b)}</span></span><b class="num">${eur(j.pay + (j.express ? j.bonus : 0))}</b></div>
-    <div class="pers-h"><span class="grow"><h3>${esc(j.title)}</h3><small>${when(j.t0)} · ${durTxt(j)} · ${esc(j.area || j.city)}${b.group ? ' · mit ' + esc(b.group) : ''}</small></span>${chat}</div>
+    <div class="pers-h"><span class="grow"><h3>${esc(j.title)}</h3><small>${when(j.t0)} · ${durTxt(j)} · ${esc(j.area || j.city)}${b.group ? ' · mit ' + esc(b.group) : ''}</small>${hasProf(j.owner) && !j.mine ? `<button type="button" class="who" data-act="profile" data-u="${esc(j.owner)}">${avHtml(j.org, avatarOf(j.owner), 'av')}<span>${esc(j.org)}</span>${ic('chev')}</button>` : ''}</span>${chat}</div>
     ${stepBar(j, b)}
     <div class="pers-b">${(tx => /task-must/.test(tx) ? tx + nextBox(kind, label, say, side + main) : nextBox(kind, label, say, side + main) + tx)(typeof taxTask === 'function' ? taxTask(b, j) : '')}
     ${b.step >= 3 && b.step < 8 ? `<p class="hc-addr">${ic('pin')}<span><b>Adresse:</b> ${addrOf(j)}</span></p>` : ''}${reviewText(b)}${extra}${vtHelperExtra(j, b)}
@@ -6875,8 +6901,7 @@ const AUTH_ACT = {
 function liveAccountCard() {
   if (LIVE && API.uid && API.profileError) return `<div class="card"><h3>Konto nicht erreichbar</h3><p>Du bist weiterhin angemeldet. Dein Profil konnte gerade nicht geladen werden.</p><button class="btn go" data-act="au_retry">Erneut laden</button></div>`;
   if (LIVE ? (!API.uid || !API.priv) : (!acct() && !S.demo)) return `<div class="card" style="margin-bottom:16px"><h3>Dein Konto</h3><p class="small mut" style="margin:4px 0 10px">Zum Buchen, Einstellen und Schreiben. Mit Apple, Google oder E-Mail, in 30 Sekunden.</p><button class="btn go" data-act="login">Anmelden oder registrieren</button></div>`;
-  const name = LIVE ? API.priv.full_name : (ME.name || 'Dein Profil'), P = LIVE ? (API.prof || {}) : { rating: ME.rating, reviews: ME.reviews };
-  return `<div class="list" style="margin-bottom:16px"><button class="row" data-act="go" data-to="profil">${avHtml(name, myAvatar())}<span class="grow"><b>${esc(name)}</b><br><span class="small mut">${P.reviews ? '★ ' + fmt(+P.rating, 1) + ' · ' + P.reviews + ' Bewertungen · ' : ''}Profil ansehen</span></span>${ic('chev')}</button></div>`;
+  return meCard();
 }
 // Unten im Konto-Tab: Abmelden, Konto löschen
 function accountActions() {
@@ -7512,7 +7537,7 @@ async function profLoad(uid, force) {
   if (rv.error) rv = await sel('id,stars,body,created_at,author'); // Server ohne profil.sql
   if (p.data) API.profiles.set(uid, p.data);
   await apiProfiles((rv.data || []).map(r => r.author));
-  const out = { reviews: (rv.data || []).map(r => ({ id: r.id, stars: r.stars, body: r.body, tags: r.tags || [], reply: r.reply || '', at: Date.parse(r.created_at), by: (API.profiles.get(r.author) || {}).display_name || 'Nutzer' })), jobs: jc.count || 0, stats: st && !st.error ? st.data : null, at: Date.now() };
+  const out = { reviews: (rv.data || []).map(r => ({ id: r.id, stars: r.stars, body: r.body, tags: r.tags || [], reply: r.reply || '', at: Date.parse(r.created_at), uid: r.author, by: (API.profiles.get(r.author) || {}).display_name || 'Nutzer' })), jobs: jc.count || 0, stats: st && !st.error ? st.data : null, at: Date.now() };
   PROF.set(uid, out); return out;
 }
 // Einheitliche Daten für die Anzeige, egal ob echt (LIVE) oder Demo
@@ -7563,7 +7588,7 @@ const starsHtml = (n, cls = '') => `<span class="pf-stars ${cls}" aria-hidden="t
 function profBody(d, all) {
   const kindLbl = d.kind === 'company' ? 'Firma' : d.kind === 'org' ? 'Organisation' : 'Privat';
   const rv = d.reviews, shown = rv ? (all ? rv : rv.slice(0, PROF_SHOW)) : [], s = d.stats || {}, first = esc((d.pub || d.name || '').split(' ')[0] || 'die Person');
-  const review = r => `<article class="pf-rv"><div class="pf-rvh">${avHtml(r.by, '', 'av')}<span class="grow"><b>${esc(r.by)}</b><span class="tiny mut">${r.job ? esc(r.job) + ' · ' : ''}${dateShort(r.at)}</span></span><span aria-label="${r.stars} von 5 Sternen">${starsHtml(r.stars, 'sm')}</span></div>
+  const review = r => `<article class="pf-rv"><div class="pf-rvh">${whoAv(r.uid, r.by)}<span class="grow"><b>${whoName(r.uid, r.by)}</b><span class="tiny mut">${r.job ? esc(r.job) + ' · ' : ''}${dateShort(r.at)}</span></span><span aria-label="${r.stars} von 5 Sternen">${starsHtml(r.stars, 'sm')}</span></div>
     ${r.tags && r.tags.length ? `<div class="pf-tags">${r.tags.map(t => `<span class="tag">${esc(RV_LBL[t] || t)}</span>`).join('')}</div>` : ''}${r.body ? `<p class="small">${esc(r.body)}</p>` : ''}
     ${r.reply ? `<p class="prof-reply small"><b>Antwort von ${first}:</b> ${esc(r.reply)}</p>` : d.me && (r.id || !LIVE) ? `<button class="lnk" data-act="rvreply" data-i="${esc(String(r.id ?? rv.indexOf(r)))}">Antworten</button>` : ''}</article>`;
   // Drei Kacheln: was jemand über VerdienstDu wirklich gemacht hat
@@ -7580,7 +7605,7 @@ function profBody(d, all) {
   const tagTop = Object.entries(s.tags || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
   return `<div class="pf${d.sheet ? ' pf-in-sheet' : ''}">
   <aside class="pf-card">
-    <div class="pf-photo">${d.avatar ? `<img src="${d.avatar}" alt="Profilbild von ${first}">` : `<span class="pf-ini">${initials(String(d.name || '?'))}</span>`}${LIVE || d.verified ? `<span class="pf-ok" title="${LIVE ? 'E-Mail bestätigt' : 'Verifiziert'}" aria-label="${LIVE ? 'E-Mail bestätigt' : 'Verifiziert'}">${ic('check')}</span>` : ''}</div>
+    ${(ph => d.me && !d.sheet ? `<label class="pf-photo pf-pick" for="avFile" aria-label="${d.avatar ? 'Profilbild ändern' : 'Profilbild hinzufügen'}">${ph}<span class="av-cam">${ic('camera')}</span></label><input type="file" id="avFile" accept="image/*" hidden>${d.avatar ? '<button class="lnk pf-avdel" data-act="avdel">Foto entfernen</button>' : ''}` : `<div class="pf-photo">${ph}${LIVE || d.verified ? `<span class="pf-ok" title="${LIVE ? 'E-Mail bestätigt' : 'Verifiziert'}" aria-label="${LIVE ? 'E-Mail bestätigt' : 'Verifiziert'}">${ic('check')}</span>` : ''}</div>`)(d.avatar ? `<img src="${d.avatar}" alt="Profilbild von ${first}">` : `<span class="pf-ini">${initials(String(d.name || '?'))}</span>`)}
     <h2 class="pf-name">${esc(d.me ? d.name : d.pub || d.name)}</h2>
     ${d.city ? `<p class="pf-city">${ic('pin')}${esc(d.city)}</p>` : ''}
     ${d.kind !== 'private' ? `<span class="tag">${kindLbl}${d.org ? ': ' + esc(d.org) : ''}</span>` : ''}
@@ -7611,7 +7636,7 @@ function V_profil() {
 // Öffentliches Profil einer anderen Person (aus Auftrag, Zusagen oder Chat)
 async function profileSheet(uid) {
   if (!LIVE || !uid) return;
-  if (uid === API.uid) return go('profil');
+  if (uid === API.uid) { closeSheet(true); return go('profil'); }
   const paint = all => { const d = profData(uid); d.uid = uid; d.sheet = true; openSheet(`<div class="sh"><h2>Profil</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${profBody(d, all)}
     <div class="pf-safe"><button class="lnk" data-act="report" data-user="${esc(uid)}">${ic('flag')}Als unangemessen melden</button><button class="lnk" data-act="report" data-user="${esc(uid)}">${ic('ban')}Blockieren</button></div>`); };
   S.profSheet = uid; paint(false);
@@ -7800,7 +7825,7 @@ function chatView(c) {
   if (!c.msgs.some(m => m[0] !== 'sys')) html += `<div class="cv-hint">${open ? 'Schreib die erste Nachricht. Kläre hier Treffpunkt, Ausrüstung und Ablauf.' : 'Stell eine kurze Frage zur Arbeit.'}</div>`;
   const j = c.jobId && jobById(c.jobId);
   return `<div class="page cv">
-    <div class="cv-top"><div class="cv-head">${navBtn('nachrichten')}${c.group ? `<span class="av">${ic('users')}</span>` : avHtml(c.with, avatarOf(c.other))}
+    <div class="cv-top"><div class="cv-head">${navBtn('nachrichten')}${c.group ? `<span class="av">${ic('users')}</span>` : whoAv(c.other, c.with)}
       <span class="cv-who">${LIVE && c.other ? `<button class="cv-name linkbtn" data-act="profile" data-u="${esc(c.other)}">${esc(c.with)}</button>` : `<b class="cv-name">${esc(c.with)}</b>`}
       ${j ? `<button class="cv-job" data-act="job" data-id="${esc(c.jobId)}">${esc(j.title)} · ${when(j.t0)} ${ic('chev')}</button>` : `<span class="cv-job">${esc(c.sub || '')}</span>`}</span>
       <button class="iconbtn" data-act="report" aria-label="Melden oder blockieren">${ic('flag')}</button></div>${shBar(c)}${matBar(c)}</div>
@@ -7852,14 +7877,21 @@ function imgShrink(file, max, square = false) {
 const myAvatar = () => LIVE ? ((API.prof || {}).avatar || '') : store.get('avatar', '') || '';
 const avatarOf = uid => !uid ? '' : LIVE ? (uid === API.uid ? myAvatar() : ((API.profiles.get(uid) || {}).avatar || '')) : '';
 const avHtml = (name, src, cls = 'av') => src ? `<span class="${cls} av-img"><img src="${src}" alt=""></span>` : `<span class="${cls}">${initials(String(name || '?'))}</span>`;
-// Karte im Konto und im Profil: freiwillig, empfohlen
-function avatarCard() {
-  const src = myAvatar();
-  return `<div class="card av-card"><label class="av-pick" for="avFile" aria-label="${src ? 'Profilbild ändern' : 'Profilbild hinzufügen'}">${avHtml(ME.name || (LIVE && API.priv?.full_name) || 'Du', src, 'av av-lg')}<span class="av-cam">${ic('camera')}</span></label>
-    <span class="grow"><b>Profilbild</b>${src ? '' : '<span class="tag g">Empfohlen</span>'}
-    <span class="av-acts"><label class="btn ${src ? 'ghost' : 'go'} sm" for="avFile">${src ? 'Ändern' : 'Foto hinzufügen'}</label>${src ? '<button class="lnk" data-act="avdel">Entfernen</button>' : ''}</span></span>
+// Konto oben: eine Karte für alles. Foto antippen = ändern, Rest antippen = eigenes Profil.
+function meCard() {
+  const name = LIVE ? API.priv.full_name : (ME.name || 'Dein Profil'), P = LIVE ? (API.prof || {}) : { rating: ME.rating, reviews: ME.reviews, city: ME.city };
+  const src = myAvatar(), rate = P.reviews ? `<span class="me-rate">${starsHtml(+P.rating, 'sm')}<b class="num">${fmt(+P.rating, 1)}</b><span class="mut">(${P.reviews})</span></span>` : '<span class="mut">Noch keine Bewertungen</span>';
+  return `<div class="card me-card"><div class="me-top">
+    <label class="av-pick" for="avFile" aria-label="${src ? 'Profilbild ändern' : 'Profilbild hinzufügen'}">${avHtml(name, src, 'av av-xl')}<span class="av-cam">${ic('camera')}</span></label>
+    <button class="me-go" data-act="go" data-to="profil" aria-label="Mein Profil ansehen"><span class="me-txt"><b class="me-name">${esc(name)}</b>${P.city ? `<span class="small mut me-city">${ic('pin')}${esc(P.city)}</span>` : ''}<span class="small">${rate}</span></span>${ic('chev')}</button></div>
+    <div class="me-bar">${src ? '' : `<label class="me-ph" for="avFile">${ic('camera')}Foto hinzufügen</label>`}<button class="me-pf" data-act="go" data-to="profil">${ic('user')}Profil ansehen</button></div>
     <input type="file" id="avFile" accept="image/*" hidden></div>`;
 }
+// Personen antippbar: öffnet das öffentliche Profil (eigenes → Profilseite). Nur mit echter Kennung;
+// Demo und Beispiele haben kein Profil, dort bleibt es reine Anzeige.
+const hasProf = uid => LIVE && !!uid;
+const whoAv = (uid, name, cls = 'av') => hasProf(uid) ? `<button type="button" class="who-av" data-act="profile" data-u="${esc(uid)}" aria-label="Profil von ${esc(name)} ansehen">${avHtml(name, avatarOf(uid), cls)}</button>` : avHtml(name, avatarOf(uid), cls);
+const whoName = (uid, name) => hasProf(uid) ? `<button type="button" class="linkbtn who-n" data-act="profile" data-u="${esc(uid)}">${esc(name)}</button>` : esc(name);
 async function avatarSave(data) {
   if (LIVE) {
     if (!API.priv) return authFlow(null);
@@ -7976,8 +8008,8 @@ function V_gruppen() {
   const join = S.joinCode || '';
   if (!LIVE) GROUPS.forEach(g => { if (!g.code) g.code = grpCode(); }); // Demo: Code auf dem Gerät
   const card = g => `<div class="card grp" data-grp="${esc(g.id)}"><div class="shead"><h3>${esc(g.name)}</h3><span class="tag">${grpSize(g)} ${grpSize(g) === 1 ? 'Person' : 'Personen'}</span></div>
-    <div class="avs">${[ME.name || 'Du'].concat(g.members || []).map((n, i) => avHtml(n, i ? '' : myAvatar(), 'av' + (i ? '' : ' me2'))).join('')}</div>
-    <p class="small mut" style="margin-top:8px">${(g.members || []).length ? esc((g.members || []).join(', ')) : 'Noch niemand eingeladen.'}</p>
+    <div class="avs">${avHtml(ME.name || 'Du', myAvatar(), 'av me2')}${(g.members || []).map((n, i) => whoAv((g.uids || [])[i], n)).join('')}</div>
+    <p class="small mut" style="margin-top:8px">${(g.members || []).length ? (g.members || []).map((n, i) => whoName((g.uids || [])[i], n)).join(', ') : 'Noch niemand eingeladen.'}</p>
     <div class="grp-code"><span class="mut small">Einladungscode</span><b class="num">${esc(g.code || '')}</b></div>
     <div class="row2" style="margin-top:10px"><button class="btn go sm" data-act="grpinvite" data-id="${esc(g.id)}">${ic('userplus')}Einladen</button><button class="btn ghost sm" data-act="grpchat" data-id="${esc(g.id)}">${ic('chat')}Gruppenchat</button></div>
     <button class="lnk" data-act="grpleave" data-id="${esc(g.id)}">Gruppe verlassen</button></div>`;
@@ -8020,7 +8052,7 @@ async function apiLoadGroups() {
   const nm = u => (API.profiles.get(u) || {}).display_name || 'Jemand';
   GROUPS.length = 0;
   const mine = new Set((ms.data || []).filter(m => m.user_id === API.uid).map(m => m.group_id)); // nur eigene Gruppen (der Server zeigt ohnehin nur diese)
-  for (const g of (gs.data || []).filter(x => mine.has(x.id))) GROUPS.push({ id: g.id, name: g.name, code: g.code, mine: g.owner === API.uid, members: (ms.data || []).filter(m => m.group_id === g.id && m.user_id !== API.uid).map(m => nm(m.user_id)) });
+  for (const g of (gs.data || []).filter(x => mine.has(x.id))) GROUPS.push({ id: g.id, name: g.name, code: g.code, mine: g.owner === API.uid, members: (ms.data || []).filter(m => m.group_id === g.id && m.user_id !== API.uid).map(m => nm(m.user_id)), uids: (ms.data || []).filter(m => m.group_id === g.id && m.user_id !== API.uid).map(m => m.user_id) });
   for (const g of GROUPS) {
     let c = CHATS.find(x => x.gid === g.id);
     if (!c) { c = { id: 'g-' + g.id, gid: g.id, group: true, open: true, with: g.name, sub: `Gruppe · ${grpSize(g)} Personen`, msgs: [], last: 0 }; CHATS.push(c); }
