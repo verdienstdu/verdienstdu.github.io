@@ -998,6 +998,11 @@ details.faq[open]>summary::after{transform:rotate(-135deg);margin-top:10px}
 .pf-safe{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px}
 .pf-safe .lnk{display:inline-flex;align-items:center;gap:6px;color:var(--err);min-height:44px}.pf-safe .ic{width:18px;height:18px}
 @media (max-width:380px){.pf-photo{width:124px;height:124px}.pf-name{font-size:24px}.pf-tile b{font-size:18px}}
+/* Vertragsübersicht (vertrag.js): lange Werte umbrechen, Beschriftung links */
+.vt-box{border:1px solid var(--line2);border-radius:14px;padding:12px 14px;margin-top:14px}
+.vt-brk{grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14px;line-height:1.4;margin-top:8px}
+.vt-brk span:nth-child(even){text-align:left;white-space:normal;font-weight:500;overflow-wrap:anywhere}
+.sfoot .btn[data-act=confirmok]{white-space:normal;line-height:1.2}
 
 /* ===== Landingpage (#start) · nutzt nur Tokens aus style.css, Feinschliff gern durch die Design-Session ===== */
 body.lp-on #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -1066,7 +1071,7 @@ body.lp-on .side,body.lp-on .tabbar{display:none}
 .wel{position:fixed;inset:0;z-index:48;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:flex;justify-content:center}
 body.wel-on{overflow:hidden}
 body.wel-on .as-fab,body.wel-on #bkedge,body.wel-on .tabbar{visibility:hidden}
-.wel-in{position:relative;width:100%;max-width:480px;min-height:100%;display:flex;flex-direction:column;padding:calc(16px + var(--sat,env(safe-area-inset-top))) 20px calc(20px + var(--sab,env(safe-area-inset-bottom)));overflow:hidden}
+.wel-in{position:relative;width:100%;max-width:480px;min-height:100%;align-self:flex-start;display:flex;flex-direction:column;padding:calc(16px + var(--sat,env(safe-area-inset-top))) 20px calc(20px + var(--sab,env(safe-area-inset-bottom)));overflow:hidden}
 .wel h1{font-size:clamp(30px,8.4vw,40px);line-height:1.06;letter-spacing:-.02em;margin:0 0 10px}
 .wel h1 span{color:var(--moneyInk)}
 .wel-body{display:flex;flex-direction:column}
@@ -1101,6 +1106,7 @@ body.wel-on .as-fab,body.wel-on #bkedge,body.wel-on .tabbar{visibility:hidden}
 :root[data-theme=dark] .wel-apple{background:#fff;color:#000}
 @keyframes welpeek{from{transform:translateX(42%) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.wel-lia{animation:none}}
+@media (max-height:880px){.wel-hero{min-height:min(44vh,430px)}}
 @media (max-height:700px){.wel-hero{min-height:38vh}.wel h1{font-size:28px}}
 @media (min-width:700px){.wel{background:var(--bg2);padding:24px}.wel-in{margin:auto 0;min-height:0;height:auto;background:var(--bg);border-radius:28px;box-shadow:var(--shadow);padding-top:20px;padding-bottom:24px}.wel-in[data-step=start]{padding-top:0}}
 
@@ -1760,7 +1766,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = true;
 const SB_CFG = {"url": "", "key": ""};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "11.12.2026 00:37";
+const BUILD_TIME = "11.12.2026 16:45";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1999,7 +2005,7 @@ function useCity(name) {
   ME.lon = c.n === 'Köln' ? 6.9365 : c.lon;
   return true;
 }
-useCity(store.get('city', 'Köln'));
+useCity(store.get('city', LIVE ? 'Dortmund' : 'Köln')); // echte App: Pilot in Dortmund, Demo: Beispieldaten in Köln
 Object.assign(ME, store.get('trv', {})); // früher Fahrtkosten-Einstellungen; heute nur noch das Minimum pro Stunde
 { const l = store.get('loc', null); if (l && l.lat != null) Object.assign(ME, { city: l.n, lat: l.lat, lon: l.lon }); } // beliebiger Ort in Deutschland (geo.js)
 const PAST = [];
@@ -3940,7 +3946,7 @@ function histSection(items) {
 function roleSwitch() {
   // Store-Version: kein Ansicht-Wechsel. Die Ansicht ergibt sich aus dem Profil (Privat → Helfer, Firma/Verein → Auftraggeber); nur Betreiber sehen einen Zugang.
   if (LIVE) return API.admin ? `<div class="sec list"><button class="row" data-act="adminview">${ic('shield', 'lead')}<span class="grow"><b>${S.role === 'admin' ? 'Zurück zur App' : 'Betreiber-Bereich'}</b><br><span class="small mut">${S.role === 'admin' ? 'Normale Ansicht' : 'Meldungen prüfen'}</span></span>${ic('chev')}</button></div>` : '';
-  return `<div class="sec card flat"><h3>Ansicht wechseln (Demo)</h3><p class="small mut" style="margin:4px 0 10px">Dieselbe App aus Sicht von Auftragnehmerin, Unternehmen oder Betreiber.</p>${seg('role', [['worker', 'Auftragnehmer', 'user'], ['company', 'Unternehmen', 'building'], ['admin', 'Betreiber', 'shield']], S.role)}</div>`;
+  return `<div class="sec card flat"><h3>Ansicht wechseln (Demo)</h3><p class="small mut" style="margin:4px 0 10px">Dieselbe App aus Sicht von Helfer, Unternehmen oder Betreiber.</p>${seg('role', [['worker', 'Helfer', 'user'], ['company', 'Unternehmen', 'building'], ['admin', 'Betreiber', 'shield']], S.role)}</div>`;
 }
 function V_sicherheit() {
   return `<div class="page">${pageHead('Hilfe & Sicherheit')}${assistHelpCard()}
@@ -3971,7 +3977,7 @@ function V_recht() {
     <div class="kpi"><span>Kurzfristige Beschäftigung</span><b class="num">70 Tage</b><span>oder 3 Monate pro Jahr</span></div>
     <div class="kpi"><span>EU-Plattformrichtlinie</span><b class="num">2.12.2026</b><span>Frist zur Umsetzung in deutsches Recht</span></div></div></div>
   <div class="sec g2"><div class="card"><h3>Auftraggeber</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Wahre Angaben zu Tätigkeit, Ort und Risiken</li><li>Anmeldung als Arbeitgeber, wo nötig (Haushaltsscheck, Lohnabrechnung)</li><li>Mindestlohn und Arbeitszeitgesetz einhalten</li><li>Arbeitsschutz und sichere Arbeitsmittel</li></ul></div>
-  <div class="card"><h3>Auftragnehmer</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Nur Aufträge, für die Voraussetzungen erfüllt sind</li><li>Grenzen beachten (Minijob, 70 Tage)</li><li>Selbstständige: Gewerbe, Rechnung, Steuer</li><li>Arbeitszeit ehrlich melden</li></ul></div>
+  <div class="card"><h3>Helfer</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Nur Aufträge, für die Voraussetzungen erfüllt sind</li><li>Grenzen beachten (Minijob, 70 Tage)</li><li>Selbstständige: Gewerbe, Rechnung, Steuer</li><li>Arbeitszeit ehrlich melden</li></ul></div>
   <div class="card"><h3>Plattform</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Nur Vermittler, kein Arbeitgeber und nicht Vertragspartner des Einsatzes</li>${LIVE ? '<li>Datenschutz nach DSGVO, Impressum, Nutzungsbedingungen</li><li>Reihenfolge der Aufträge wird erklärt, keine verdeckte Steuerung</li><li>Sperren nur mit Begründung und nach Prüfung durch einen Menschen, Widerspruch möglich</li><li>Nimmt kein Geld entgegen und zahlt nichts aus</li><li>Beginn und bestätigte Stunden werden festgehalten</li>' : '<li>DSGVO, Impressum, Nutzungsbedingungen</li><li>Meldungen nach PStTG an das BZSt</li><li>Transparente Algorithmen, menschliche Prüfung (EU-Richtlinie 2024/2831)</li><li>Nimmt kein Geld entgegen und zahlt nichts aus: Auftraggeber und Helfer bezahlen sich direkt</li><li>Dokumentation von Arbeitszeiten</li>'}</ul></div></div>
   <p class="tiny mut" style="margin-top:16px">Eine einmalige Registrierung ersetzt keine gesetzlich nötige Anmeldung.${LIVE ? '' : ' Die Demo täuscht keine Rechtskonformität vor.'}</p></div>`;
 }
@@ -3982,7 +3988,7 @@ function prefsBody() {
   return `${innerWidth >= 900 ? suspCard() : ''}<div class="list" style="margin-bottom:16px">${LIVE ? '' : `<button class="row" data-act="go" data-to="meinedaten">${ic('shield', 'lead')}<span class="grow"><b>Meine Daten & Verifizierung</b><br><span class="small mut">${ME.verified ? (idData() ? 'Verifiziert, Daten hinterlegt' : 'Verifiziert') : 'Noch nicht verifiziert'}</span></span>${ic('chev')}</button>`}</div>
   <div class="card mob-only"><h3>Karte</h3><div class="list" style="margin-top:4px"><button class="row" data-act="mapde">${ic('globe', 'lead')}<span class="grow"><b>Ganz Deutschland zeigen</b><br><span class="small mut">Karte auf ganz Deutschland, zoomen mit zwei Fingern</span></span>${ic('chev')}</button></div></div>
   ${roleSwitch()}
-  <div class="sec"><h2>Rechtliches</h2><div class="list">${legalRows()}</div></div>${LIVE && !API.uid ? '' : vtAccountRows()}${accountActions()}
+  <div class="sec"><h2>Rechtliches</h2>${legalNextHtml()}<div class="list">${legalRows()}</div></div>${LIVE && !API.uid ? '' : vtAccountRows()}${accountActions()}
   <div class="sec"><h2>Über VerdienstDu</h2><div class="list">${devRow()}${LIVE ? '' : moreRow(['status', 'Funktionsstatus', 'Was echt, simuliert oder geplant ist', 'info'])}${LIVE ? '' : moreRow(['start', 'Landingpage', 'So stellt sich VerdienstDu vor', 'globe'])}</div></div>`;
 }
 function V_einstellungen() {
@@ -4046,7 +4052,7 @@ function V_admin() {
   const mx = Math.max(...days);
   return `<div class="page">${pageHead('Betreiber-Dashboard', { right: '<span class="demo">Beispieldaten</span>' })}
   ${(() => { const w = store.get('waitlist', []), l = store.get('leads', []); return `<div class="card" style="margin-bottom:16px"><div class="shead"><h3>Landingpage: Warteliste und Firmenanfragen</h3><span class="demo">Nur in diesem Browser</span></div><p class="small mut">${w.length} auf der Warteliste · ${l.length} Firmenanfragen. Wird noch nicht übertragen.</p>${w.length || l.length ? `<div class="list" style="margin-top:6px">${l.map(x => `<div class="row">${ic('building', 'lead')}<span class="grow"><b>${esc(x.company)}</b> · ${esc(x.person)}<br><span class="small mut">${esc(x.contact)} · ${esc(x.need)}</span></span></div>`).join('')}${w.map(x => `<div class="row">${ic('user', 'lead')}<span class="grow"><b>${esc(x.name || 'Ohne Namen')}</b><br><span class="small mut">${esc(x.contact)} · ${esc(x.city)}</span></span></div>`).join('')}</div><button class="btn ghost sm" data-act="lpclear" style="margin-top:10px">Lokale Einträge löschen</button>` : ''}</div>`; })()}
-  <div class="kpis"><div class="kpi"><span>Vermittelt, 7 Tage</span><b class="num">412.380 €</b><span>+9 % zur Vorwoche</span></div><div class="kpi"><span>Aktive Aufträge</span><b class="num">${fmt(1284)}</b><span>davon 96 Eilaufträge</span></div><div class="kpi"><span>Neue Nutzer, 7 Tage</span><b class="num">${fmt(3912)}</b><span>61 % Auftragnehmer</span></div><div class="kpi"><span>Offene Fälle</span><b class="num">23</b><span>5 mit hohem Risiko</span></div></div>
+  <div class="kpis"><div class="kpi"><span>Vermittelt, 7 Tage</span><b class="num">412.380 €</b><span>+9 % zur Vorwoche</span></div><div class="kpi"><span>Aktive Aufträge</span><b class="num">${fmt(1284)}</b><span>davon 96 Eilaufträge</span></div><div class="kpi"><span>Neue Nutzer, 7 Tage</span><b class="num">${fmt(3912)}</b><span>61 % Helfer</span></div><div class="kpi"><span>Offene Fälle</span><b class="num">23</b><span>5 mit hohem Risiko</span></div></div>
   <div class="sec card"><div class="shead"><h3>Vermitteltes Volumen pro Tag (Tsd. €)</h3></div><div class="bars" style="height:140px">${days.map((v, i) => `<div><small class="num">${v}</small><i class="${i === days.length - 1 ? 'on' : ''}" style="height:${v / mx * 100}%"></i><small>${i % 2 ? '&nbsp;' : dateDE(DAY0 - (13 - i) * 24 * H).split(' ')[0]}</small></div>`).join('')}</div></div>
   ${healthCard()}${VORAB ? ledgerCard() : ""}
   <div class="sec"><div class="shead"><h2>Moderation</h2><span class="tag h">${MOD.filter(m => !m.done).length} offen</span></div>
@@ -4114,7 +4120,7 @@ function V_nachfrage() {
 const STATUS = {
   real: ['Vertragsart je Auftrag: Anstellung oder selbstständig mit drei Fragen, Haushaltsscheck nur laut Tätigkeitskatalog der Minijob-Zentrale (auch auf dem Server geprüft)', 'Selbstständige Helfer geben vor der Bestätigung an: Unternehmer oder privat', 'Vertragsübersicht beim Bestätigen, danach unveränderlich', '„Vertrag widerrufen“ mit Eingangsbestätigung (Datum, Uhrzeit), auch bei gesperrtem Konto', 'Melden ohne Konto, Entscheidung mit Begründung, Einspruch in der App', 'Eigene Daten herunterladen (JSON)', 'Karte mit Aufträgen in ganz Deutschland (OpenStreetMap, hell und dunkel), Pins mit Tätigkeit, Betrag und Dauer, Bündel zum Hineinzoomen', 'Filter: Zeit, Kategorien, Vorkenntnisse, Arbeitsort, Dauer, Auftraggeber-Art, Mindestbetrag; Sortierung erklärt', 'Auftragsdetail: Betrag, Beginn, Dauer, Ort und Entfernung auf einen Blick, Regeln aufklappbar', 'Annehmen ohne Formular; Verifizierung einmal vor der ersten Buchung', 'Ablauf in drei Schritten: Bestätigt, „Ich bin da“ (Auftraggeber bestätigt), „Fertig melden“. Immer nur der Knopf, der dran ist', 'Probleme melden (nicht erschienen, niemand da, nicht in Ordnung) mit Grund; Zustimmung oder Widerspruch, Schweigen 48 Std. = Zustimmung, Streitfall mit fester Regel nach 14 Tagen', 'Fester Betrag pro Person, Dauer freiwillig, Mindestlohn-Ausgleich je gearbeitete Stunde bei Anstellung', 'Auftrag erstellen per Satz oder Formular, Prüfung von Mindestlohn, Pflichtangaben und Schwarzarbeit-Mustern', 'Stammhelfer merken nach einem abgeschlossenen Einsatz, Auftrag direkt anbieten', 'VerdienstDu ist kostenlos: keine Gebühr, den Lohn zahlt der Auftraggeber direkt', 'Bewertungen mit Stichworten, verdeckt bis beide bewertet haben, eine Antwort; Abzeichen nur aus abgeschlossenen Einsätzen', 'Schutz vor Abzocke: vor der Bestätigung kurze Fragen ohne Kontaktdaten, danach freier Chat', 'Verdienst mit Verlauf, Grenzen für Minijob und kurzfristige Beschäftigung, Jahresübersicht für die Steuer', 'Gruppen: gemeinsam einen Auftrag annehmen, jede Person stimmt selbst zu', 'Lia beantwortet Fragen zur App nach festen Regeln und übergibt an den Support', 'Ideen & Wünsche mit Abstimmung (nur in diesem Browser)', 'Unterste Leiste mit fünf Bereichen, überall gleiche Namen; am Handy Lia nur auf Karte, Hilfe und Konto'],
   sim: ['Alle Aufträge, Personen, Firmen und Bewertungen sind Beispiele', 'Zusagen, Antworten im Chat und Mitteilungen (Job-Alarm, Verdienst-Alarm)', 'Weitergabe der Daten für die Anmeldung an den Auftraggeber', 'Verifizierung (Daten bleiben in diesem Browser, keine Fotos)', 'Support-Chat'],
-  plan: ['E-Mail-Versand von Vertragsübersicht, Widerrufsbestätigung und Meldungsbestätigung (in der echten App vorgemerkt, Versand noch nicht eingerichtet)', 'DAC7-Meldung an das Bundeszentralamt für Steuern (nur Übersicht für Betreiber vorbereitet)', 'Premium für Auftraggeber (freiwillig): Auftrag hervorheben, Stammhelfer zuerst, wiederkehrende Aufträge, Belege für die Steuer', '„Geld gesichert“: Bezahlung vorab, später als Premium', 'Geschützte Weitergabe der Anmeldedaten (Ende-zu-Ende verschlüsselt)', 'Identitätsprüfung über einen Dienstleister (Ausweis, Selfie)', 'Stammhelfer zuerst fragen, bevor ein Auftrag öffentlich wird', 'Firmenkonto mit Team, Standorten und Rechnungen', 'Fest anstellen über die App (Vermittlung, erst nach Prüfung durch einen Anwalt)', 'Schnittstellen zu Lohnabrechnung und Zeiterfassung (z. B. DATEV)', 'Mehrsprachigkeit']
+  plan: ['E-Mail-Versand von Vertragsübersicht, Widerrufsbestätigung und Meldungsbestätigung (Server-Funktion fertig, verschickt erst, wenn der Schlüssel des Mail-Dienstes eingetragen ist)', 'DAC7-Meldung an das Bundeszentralamt für Steuern (nur Übersicht für Betreiber vorbereitet)', 'Premium für Auftraggeber (freiwillig): Auftrag hervorheben, Stammhelfer zuerst, wiederkehrende Aufträge, Belege für die Steuer', '„Geld gesichert“: Bezahlung vorab, später als Premium', 'Geschützte Weitergabe der Anmeldedaten (Ende-zu-Ende verschlüsselt)', 'Identitätsprüfung über einen Dienstleister (Ausweis, Selfie)', 'Stammhelfer zuerst fragen, bevor ein Auftrag öffentlich wird', 'Firmenkonto mit Team, Standorten und Rechnungen', 'Fest anstellen über die App (Vermittlung, erst nach Prüfung durch einen Anwalt)', 'Schnittstellen zu Lohnabrechnung und Zeiterfassung (z. B. DATEV)', 'Mehrsprachigkeit']
 };
 // Store-Version: ehrlicher Stand der echten App (Leitplanke 3)
 if (LIVE) Object.assign(STATUS, {
@@ -6797,8 +6803,24 @@ function bkPassTap(e) {
 // ================= Rechtstexte: Impressum, Nutzungsbedingungen (AGB), Datenschutz =================
 // ENTWURF – vor dem Start anwaltlich prüfen lassen. Platzhalter in OPERATOR ausfüllen (build.py warnt, solange „[“ drin steht).
 // Bei jeder inhaltlichen Änderung LEGAL_VERSION hochsetzen: Nutzer bestätigen dann beim nächsten Öffnen neu (ein Klick).
-const LEGAL_VERSION = '2026-12-10.3';
-const LEGAL_DATE = '10.12.2026'; // angezeigtes Datum der Fassung // 10.12. (3): Vertragsart je Auftrag, Unternehmer oder privat, Vertragsübersicht, Widerruf in der App, Melden ohne Konto, Einspruch, Datenexport // 10.12. (2): Arbeitserlaubnis, Versicherung, Nachweis bei Rechnung, Abzeichen keine Garantie // 10.12.: kostenlos, keine Bezahlung über die App, Anmelde-Zusage, Bilder, Gruppen // geändert: Ablauf eines Einsatzes (3b), fester Betrag und Mindestlohn-Ausgleich, Stammhelfer, Bewertungen (8), Profil-Zahlen // muss zu public.legal_version() passen (zuletzt gesetzt in supabase/profil.sql)
+const LEGAL_VERSION = '2026-12-11';
+const LEGAL_DATE = '11.12.2026'; // angezeigtes Datum der Fassung // 11.12.: Änderungen 15 Tage vorher, Löschfristen, E-Mails über Brevo. // 10.12. (3): Vertragsart je Auftrag, Unternehmer oder privat, Vertragsübersicht, Widerruf in der App, Melden ohne Konto, Einspruch, Datenexport // 10.12. (2): Arbeitserlaubnis, Versicherung, Nachweis bei Rechnung, Abzeichen keine Garantie // 10.12.: kostenlos, keine Bezahlung über die App, Anmelde-Zusage, Bilder, Gruppen // geändert: Ablauf eines Einsatzes (3b), fester Betrag und Mindestlohn-Ausgleich, Stammhelfer, Bewertungen (8), Profil-Zahlen // muss zu public.legal_version() passen (zuletzt gesetzt in supabase/profil.sql)
+// Geplante Änderung der Nutzungsbedingungen (P2B-Verordnung Art. 3, Regel R38): mindestens 15 Tage vorher ankündigen.
+// Bis zum Tag „ab“ gilt die bisherige Fassung. Erst ab diesem Tag die neuen Texte, LEGAL_VERSION und legal_version() einspielen.
+// Beispiel: { angekuendigt: '2027-01-02', ab: '2027-01-20', was: ['Neue Regel für …', 'Geänderte Frist für …'] }
+// Ohne Vorlauf nur, wenn ein Gesetz oder eine Behörde es verlangt oder um akute Gefahr (z. B. Betrug) abzuwehren.
+const LEGAL_NEXT = null;
+const legalNextOn = () => !!LEGAL_NEXT && Date.now() < Date.parse(LEGAL_NEXT.ab + 'T00:00:00');
+const legalNextDate = () => new Date(LEGAL_NEXT.ab + 'T12:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+function legalNextHtml() {
+  if (!legalNextOn()) return '';
+  return `<div class="card" style="margin-bottom:12px"><b>Neue Nutzungsbedingungen ab ${legalNextDate()}</b><ul class="small" style="margin:8px 0 0 18px">${LEGAL_NEXT.was.map(w => `<li>${esc(w)}</li>`).join('')}</ul><p class="small mut">Bis dahin gilt die jetzige Fassung. Bist du nicht einverstanden, kannst du jederzeit kostenlos kündigen, indem du dein Konto löschst.</p></div>`;
+}
+function legalNextCheck() {
+  if (!legalNextOn() || $('.scrim') || $('.wel') || (LIVE && !API.uid)) return;
+  const k = 'legalnext:' + LEGAL_NEXT.ab; if (store.get(k)) return; store.set(k, true);
+  openSheet(`<div class="sh"><h2>Änderung angekündigt</h2></div>${legalNextHtml()}<div class="sfoot"><button class="btn go" data-act="close">Verstanden</button></div>`);
+}
 const OPERATOR = {
   name: 'Sami Soultana',
   street: 'Voerderstraße 84a',
@@ -6882,7 +6904,7 @@ function legalBody(k) {
       'Abzeichen im Profil (zum Beispiel Zahl der Einsätze je Tätigkeit, Pünktlichkeit, Wiederbuchungen) entstehen nur aus abgeschlossenen Einsätzen. Niemand kann sie selbst eintragen.', 'Sterne, Abzeichen und Häkchen wie „E-Mail bestätigt“ oder „verifiziert“ helfen bei der Entscheidung, sind aber keine Garantie für Zuverlässigkeit oder Eignung. Wen du beauftragst und bei wem du arbeitest, entscheidest du selbst.',
       'Auftraggeber können Helfer nach einem abgeschlossenen Einsatz als Stammhelfer merken. Die Liste sieht nur der Auftraggeber. Stammhelfer werden nicht bevorzugt angezeigt und entscheiden bei jedem Auftrag frei.'])
     + lgH('9. Haftung') + lgP('Für die Einsätze selbst, ihre Durchführung und Bezahlung haften Auftraggeber und Helfer untereinander. Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit sowie für Schäden an Leben, Körper und Gesundheit. Bei leichter Fahrlässigkeit haften wir nur für die Verletzung wesentlicher Pflichten, begrenzt auf den vorhersehbaren, typischen Schaden. Eine ständige Verfügbarkeit der App schulden wir nicht.')
-    + lgH('10. Änderungen und Kündigung') + lgP('Ändern wir diese Bedingungen, zeigen wir dir die neue Fassung in der App, und du stimmst mit einem Klick zu oder löschst dein Konto. Du kannst jederzeit kündigen, indem du dein Konto löschst. Wir können mit zwei Wochen Frist kündigen, aus wichtigem Grund sofort.')
+    + lgH('10. Änderungen und Kündigung') + lgP('Ändern wir diese Bedingungen, kündigen wir das mindestens 15 Tage vorher in der App an, mit den Änderungen und dem Tag, ab dem sie gelten. Bis dahin gilt die bisherige Fassung. Ab dem Stichtag stimmst du der neuen Fassung mit einem Klick zu oder löschst dein Konto. Ohne Vorlauf ändern wir nur, wenn ein Gesetz oder eine Behörde es verlangt oder um eine akute Gefahr wie Betrug abzuwehren. Du kannst jederzeit kostenlos kündigen, indem du dein Konto löschst. Wir können mit 30 Tagen Frist kündigen, aus wichtigem Grund sofort; den Grund nennen wir dir.')
     + lgH('11. Schluss') + lgP('Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften deines Wohnsitzstaates bleiben unberührt.');
   if (k === 'datenschutz') return lgP(`Stand: ${LEGAL_DATE}. Wir verarbeiten nur, was für die Vermittlung nötig ist. Keine Werbung, kein Tracking, kein Verkauf von Daten.`)
     + lgH('Verantwortlicher') + lgP(`${opAddr()}<br>E-Mail: ${esc(O.email)}`)
@@ -6909,14 +6931,14 @@ function legalBody(k) {
     + lgH('Empfänger') + lgL([
       '<b>Supabase</b> (Supabase Inc., USA) betreibt Datenbank und Anmeldung für uns als Auftragsverarbeiter. Server-Standort: Frankfurt am Main (EU). Für mögliche Zugriffe aus den USA gelten EU-Standardvertragsklauseln.',
       ...(VORAB ? ['<b>Zahlungsdienst</b> (Anbieter steht noch nicht fest): bekommt, was er zum Einziehen, Halten und Auszahlen braucht, etwa Name, Betrag und Auszahlungskonto. Er ist dafür selbst verantwortlich. Karten- und Kontodaten sehen wir nicht.'] : []),
-      '<b>E-Mail-Versand</b> der Anmeldecodes über Brevo (Sendinblue SAS, Paris, Frankreich) als Auftragsverarbeiter. Dabei werden deine E-Mail-Adresse und der Code übertragen.',
+      '<b>E-Mail-Versand</b> der Anmeldecodes und der E-Mails zu Verträgen und Meldungen über Brevo (Sendinblue SAS, Paris, Frankreich) als Auftragsverarbeiter. Dabei werden deine E-Mail-Adresse und der Inhalt der E-Mail übertragen.',
       '<b>Webseite:</b> Die Web-Version der App liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf wird deine IP-Adresse an GitHub übertragen und dort kurz für Sicherheit und Betrieb gespeichert (lit. f). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert.',
       '<b>Kartendarstellung:</b> Beim Laden der Karte ruft dein Gerät Kartenkacheln von OpenFreeMap ab; dabei wird deine IP-Adresse übertragen. Alle Programmbibliotheken liefern wir selbst mit aus; dafür wird kein fremder Dienst aufgerufen.',
       '<b>Wegbeschreibung:</b> Tippst du auf „Route“, öffnet sich Google Maps mit der Zieladresse. Dann gelten die Datenschutzhinweise von Google.',
       '<b>Orts- und Adresssuche:</b> Was du in die Suche nach Ort oder Adresse tippst, geht an den Dienst Photon (komoot GmbH, Deutschland), bei kleineren Orten auch der gewählte Ort, um seine Stadtteile zu laden; übernimmst du eine Adresse direkt, zusätzlich an Nominatim (OpenStreetMap Foundation, Vereinigtes Königreich, Angemessenheitsbeschluss der EU). Beide nutzen OpenStreetMap; dabei wird deine IP-Adresse übertragen.',
       '<b>Push-Mitteilungen</b> (nur wenn du sie einschaltest): Wir speichern die Geräte-Kennung für Mitteilungen und für den Job-Alarm deinen gewählten Ort und Umkreis. Zugestellt werden sie über den Mitteilungsdienst deines Geräts bzw. Browsers (z. B. Apple, Google, Mozilla); dieser erhält dabei den Inhalt der Mitteilung, etwa Auftragstitel oder die ersten Worte einer Nachricht. Ausschalten kannst du sie jederzeit unter Nachrichten.',
       '<b>Andere Nutzer</b> sehen dein öffentliches Profil; Auftraggeber und gebuchte Helfer sehen zusätzlich, was für den Einsatz nötig ist.'])
-    + lgH('Speicherdauer') + lgP('Bis du dein Konto löschst. Dann löschen wir dein Konto und deine privaten Profildaten und sagen laufende Zusagen ab. Buchungs- und Bewertungsvorgänge bleiben für die andere Vertragspartei ohne Verknüpfung zu deinem Konto erhalten. Soweit es Sicherungskopien gibt, werden sie nach Ablauf ihrer Aufbewahrungszeit automatisch überschrieben. Eine Kontosperre wird mit dem Konto gelöscht. Meldungen bewahren wir bis zum Abschluss der Prüfung auf, längstens 6 Monate, soweit kein Gesetz längere Fristen verlangt.')
+    + lgH('Speicherdauer') + lgP('Bis du dein Konto löschst. Dann löschen wir dein Konto und deine privaten Profildaten und sagen laufende Zusagen ab. Buchungs- und Bewertungsvorgänge bleiben für die andere Vertragspartei ohne Verknüpfung zu deinem Konto erhalten. Soweit es Sicherungskopien gibt, werden sie nach Ablauf ihrer Aufbewahrungszeit automatisch überschrieben. Eine Kontosperre wird mit dem Konto gelöscht. Meldungen und erledigte Einsprüche löschen wir nach 6 Monaten automatisch, soweit kein Gesetz längere Fristen verlangt. Vertragsübersichten, Angaben als Unternehmer und Widerrufe bewahren wir als Nachweis 3 Jahre ab Ende des Jahres auf (regelmäßige Verjährung), danach löschen wir sie automatisch. E-Mails aus der Versandliste löschen wir 30 Tage nach dem Versand.')
     + lgH('Deine Rechte') + lgP(`Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Schreib an ${esc(O.email)}. Deine Daten kannst du in der App selbst herunterladen (Konto › Verträge & Daten › Meine Daten herunterladen), dein Konto dort auch löschen. Du kannst dich bei einer Aufsichtsbehörde beschweren, z. B. bei der ${esc(O.authority)}.`)
     + lgH('Pflicht zur Angabe') + lgP('Ohne E-Mail, Name und Geburtsdatum kannst du kein Konto anlegen und die App nicht nutzen. Impressum, Nutzungsbedingungen und diese Datenschutzhinweise kannst du jederzeit ohne Konto lesen.');
   return '';
@@ -9420,6 +9442,7 @@ if (!LIVE) acctApply();
 route();
 welBoot();
 if (LIVE) apiInit();
+setTimeout(legalNextCheck, 2500); // angekündigte Änderung der Nutzungsbedingungen (R38)
 setInterval(() => { if (S.tab === 'sofort' && !$('.scrim') && !document.activeElement.matches('input')) render(); }, 60000);
 
 })();

@@ -1071,7 +1071,7 @@ body.lp-on .side,body.lp-on .tabbar{display:none}
 .wel{position:fixed;inset:0;z-index:48;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:flex;justify-content:center}
 body.wel-on{overflow:hidden}
 body.wel-on .as-fab,body.wel-on #bkedge,body.wel-on .tabbar{visibility:hidden}
-.wel-in{position:relative;width:100%;max-width:480px;min-height:100%;display:flex;flex-direction:column;padding:calc(16px + var(--sat,env(safe-area-inset-top))) 20px calc(20px + var(--sab,env(safe-area-inset-bottom)));overflow:hidden}
+.wel-in{position:relative;width:100%;max-width:480px;min-height:100%;align-self:flex-start;display:flex;flex-direction:column;padding:calc(16px + var(--sat,env(safe-area-inset-top))) 20px calc(20px + var(--sab,env(safe-area-inset-bottom)));overflow:hidden}
 .wel h1{font-size:clamp(30px,8.4vw,40px);line-height:1.06;letter-spacing:-.02em;margin:0 0 10px}
 .wel h1 span{color:var(--moneyInk)}
 .wel-body{display:flex;flex-direction:column}
@@ -1106,6 +1106,7 @@ body.wel-on .as-fab,body.wel-on #bkedge,body.wel-on .tabbar{visibility:hidden}
 :root[data-theme=dark] .wel-apple{background:#fff;color:#000}
 @keyframes welpeek{from{transform:translateX(42%) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.wel-lia{animation:none}}
+@media (max-height:880px){.wel-hero{min-height:min(44vh,430px)}}
 @media (max-height:700px){.wel-hero{min-height:38vh}.wel h1{font-size:28px}}
 @media (min-width:700px){.wel{background:var(--bg2);padding:24px}.wel-in{margin:auto 0;min-height:0;height:auto;background:var(--bg);border-radius:28px;box-shadow:var(--shadow);padding-top:20px;padding-bottom:24px}.wel-in[data-step=start]{padding-top:0}}
 
@@ -1753,7 +1754,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = true;
 const SB_CFG = {"url": "", "key": ""};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "11.12.2026 15:43";
+const BUILD_TIME = "11.12.2026 16:45";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1992,7 +1993,7 @@ function useCity(name) {
   ME.lon = c.n === 'Köln' ? 6.9365 : c.lon;
   return true;
 }
-useCity(store.get('city', 'Köln'));
+useCity(store.get('city', LIVE ? 'Dortmund' : 'Köln')); // echte App: Pilot in Dortmund, Demo: Beispieldaten in Köln
 Object.assign(ME, store.get('trv', {})); // früher Fahrtkosten-Einstellungen; heute nur noch das Minimum pro Stunde
 { const l = store.get('loc', null); if (l && l.lat != null) Object.assign(ME, { city: l.n, lat: l.lat, lon: l.lon }); } // beliebiger Ort in Deutschland (geo.js)
 const PAST = [];
@@ -3933,7 +3934,7 @@ function histSection(items) {
 function roleSwitch() {
   // Store-Version: kein Ansicht-Wechsel. Die Ansicht ergibt sich aus dem Profil (Privat → Helfer, Firma/Verein → Auftraggeber); nur Betreiber sehen einen Zugang.
   if (LIVE) return API.admin ? `<div class="sec list"><button class="row" data-act="adminview">${ic('shield', 'lead')}<span class="grow"><b>${S.role === 'admin' ? 'Zurück zur App' : 'Betreiber-Bereich'}</b><br><span class="small mut">${S.role === 'admin' ? 'Normale Ansicht' : 'Meldungen prüfen'}</span></span>${ic('chev')}</button></div>` : '';
-  return `<div class="sec card flat"><h3>Ansicht wechseln (Demo)</h3><p class="small mut" style="margin:4px 0 10px">Dieselbe App aus Sicht von Auftragnehmerin, Unternehmen oder Betreiber.</p>${seg('role', [['worker', 'Auftragnehmer', 'user'], ['company', 'Unternehmen', 'building'], ['admin', 'Betreiber', 'shield']], S.role)}</div>`;
+  return `<div class="sec card flat"><h3>Ansicht wechseln (Demo)</h3><p class="small mut" style="margin:4px 0 10px">Dieselbe App aus Sicht von Helfer, Unternehmen oder Betreiber.</p>${seg('role', [['worker', 'Helfer', 'user'], ['company', 'Unternehmen', 'building'], ['admin', 'Betreiber', 'shield']], S.role)}</div>`;
 }
 function V_sicherheit() {
   return `<div class="page">${pageHead('Hilfe & Sicherheit')}${assistHelpCard()}
@@ -3964,7 +3965,7 @@ function V_recht() {
     <div class="kpi"><span>Kurzfristige Beschäftigung</span><b class="num">70 Tage</b><span>oder 3 Monate pro Jahr</span></div>
     <div class="kpi"><span>EU-Plattformrichtlinie</span><b class="num">2.12.2026</b><span>Frist zur Umsetzung in deutsches Recht</span></div></div></div>
   <div class="sec g2"><div class="card"><h3>Auftraggeber</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Wahre Angaben zu Tätigkeit, Ort und Risiken</li><li>Anmeldung als Arbeitgeber, wo nötig (Haushaltsscheck, Lohnabrechnung)</li><li>Mindestlohn und Arbeitszeitgesetz einhalten</li><li>Arbeitsschutz und sichere Arbeitsmittel</li></ul></div>
-  <div class="card"><h3>Auftragnehmer</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Nur Aufträge, für die Voraussetzungen erfüllt sind</li><li>Grenzen beachten (Minijob, 70 Tage)</li><li>Selbstständige: Gewerbe, Rechnung, Steuer</li><li>Arbeitszeit ehrlich melden</li></ul></div>
+  <div class="card"><h3>Helfer</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Nur Aufträge, für die Voraussetzungen erfüllt sind</li><li>Grenzen beachten (Minijob, 70 Tage)</li><li>Selbstständige: Gewerbe, Rechnung, Steuer</li><li>Arbeitszeit ehrlich melden</li></ul></div>
   <div class="card"><h3>Plattform</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Nur Vermittler, kein Arbeitgeber und nicht Vertragspartner des Einsatzes</li>${LIVE ? '<li>Datenschutz nach DSGVO, Impressum, Nutzungsbedingungen</li><li>Reihenfolge der Aufträge wird erklärt, keine verdeckte Steuerung</li><li>Sperren nur mit Begründung und nach Prüfung durch einen Menschen, Widerspruch möglich</li><li>Nimmt kein Geld entgegen und zahlt nichts aus</li><li>Beginn und bestätigte Stunden werden festgehalten</li>' : '<li>DSGVO, Impressum, Nutzungsbedingungen</li><li>Meldungen nach PStTG an das BZSt</li><li>Transparente Algorithmen, menschliche Prüfung (EU-Richtlinie 2024/2831)</li><li>Nimmt kein Geld entgegen und zahlt nichts aus: Auftraggeber und Helfer bezahlen sich direkt</li><li>Dokumentation von Arbeitszeiten</li>'}</ul></div></div>
   <p class="tiny mut" style="margin-top:16px">Eine einmalige Registrierung ersetzt keine gesetzlich nötige Anmeldung.${LIVE ? '' : ' Die Demo täuscht keine Rechtskonformität vor.'}</p></div>`;
 }
@@ -4039,7 +4040,7 @@ function V_admin() {
   const mx = Math.max(...days);
   return `<div class="page">${pageHead('Betreiber-Dashboard', { right: '<span class="demo">Beispieldaten</span>' })}
   ${(() => { const w = store.get('waitlist', []), l = store.get('leads', []); return `<div class="card" style="margin-bottom:16px"><div class="shead"><h3>Landingpage: Warteliste und Firmenanfragen</h3><span class="demo">Nur in diesem Browser</span></div><p class="small mut">${w.length} auf der Warteliste · ${l.length} Firmenanfragen. Wird noch nicht übertragen.</p>${w.length || l.length ? `<div class="list" style="margin-top:6px">${l.map(x => `<div class="row">${ic('building', 'lead')}<span class="grow"><b>${esc(x.company)}</b> · ${esc(x.person)}<br><span class="small mut">${esc(x.contact)} · ${esc(x.need)}</span></span></div>`).join('')}${w.map(x => `<div class="row">${ic('user', 'lead')}<span class="grow"><b>${esc(x.name || 'Ohne Namen')}</b><br><span class="small mut">${esc(x.contact)} · ${esc(x.city)}</span></span></div>`).join('')}</div><button class="btn ghost sm" data-act="lpclear" style="margin-top:10px">Lokale Einträge löschen</button>` : ''}</div>`; })()}
-  <div class="kpis"><div class="kpi"><span>Vermittelt, 7 Tage</span><b class="num">412.380 €</b><span>+9 % zur Vorwoche</span></div><div class="kpi"><span>Aktive Aufträge</span><b class="num">${fmt(1284)}</b><span>davon 96 Eilaufträge</span></div><div class="kpi"><span>Neue Nutzer, 7 Tage</span><b class="num">${fmt(3912)}</b><span>61 % Auftragnehmer</span></div><div class="kpi"><span>Offene Fälle</span><b class="num">23</b><span>5 mit hohem Risiko</span></div></div>
+  <div class="kpis"><div class="kpi"><span>Vermittelt, 7 Tage</span><b class="num">412.380 €</b><span>+9 % zur Vorwoche</span></div><div class="kpi"><span>Aktive Aufträge</span><b class="num">${fmt(1284)}</b><span>davon 96 Eilaufträge</span></div><div class="kpi"><span>Neue Nutzer, 7 Tage</span><b class="num">${fmt(3912)}</b><span>61 % Helfer</span></div><div class="kpi"><span>Offene Fälle</span><b class="num">23</b><span>5 mit hohem Risiko</span></div></div>
   <div class="sec card"><div class="shead"><h3>Vermitteltes Volumen pro Tag (Tsd. €)</h3></div><div class="bars" style="height:140px">${days.map((v, i) => `<div><small class="num">${v}</small><i class="${i === days.length - 1 ? 'on' : ''}" style="height:${v / mx * 100}%"></i><small>${i % 2 ? '&nbsp;' : dateDE(DAY0 - (13 - i) * 24 * H).split(' ')[0]}</small></div>`).join('')}</div></div>
   ${healthCard()}${VORAB ? ledgerCard() : ""}
   <div class="sec"><div class="shead"><h2>Moderation</h2><span class="tag h">${MOD.filter(m => !m.done).length} offen</span></div>
