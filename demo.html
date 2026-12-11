@@ -946,23 +946,14 @@ details.faq[open]>summary::after{transform:rotate(-135deg);margin-top:10px}
 .av-cam .ic{width:14px;height:14px}
 .av-acts{display:flex;gap:12px;align-items:center;margin-top:4px}
 /* Konto oben: eine Karte mit Foto, Name, Ort, Bewertung (Foto = ändern, Rest = Profil) */
-.me-card{padding:16px 12px 0 16px;margin-bottom:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--money) 10%,var(--card)),var(--card) 60%)}
-.me-top{display:flex;align-items:center;gap:16px}
-.av.av-xl{width:76px;height:76px;font-size:26px}
-.me-card .av-pick .av{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--money)}
-.me-card .av-pick .av:not(.av-img){background:var(--card2);color:var(--ink)}
-.me-card .av-cam{right:-4px;bottom:-4px;width:28px;height:28px}
-.me-go{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:76px;-webkit-tap-highlight-color:transparent}
-.me-go>.ic{flex:none;width:22px;height:22px;color:var(--mut)}
-.me-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.me-name{font-size:20px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-card{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 12px 14px 14px;text-align:left;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.me-card:active{background:var(--card2)}
+.av.av-xl{width:60px;height:60px;font-size:21px}
+.me-card>.ic{flex:none;width:20px;height:20px;color:var(--mut)}
+.me-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.me-name{font-size:18px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .me-city{display:flex;align-items:center;gap:4px}.me-city .ic{width:14px;height:14px}
 .me-rate{display:inline-flex;align-items:center;gap:6px}
-.me-go:active .me-name{text-decoration:underline;text-underline-offset:3px}
-.me-bar{display:flex;margin:14px -12px 0 -16px;border-top:1px solid var(--line)}
-.me-bar>*{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.me-bar>*+*{border-left:1px solid var(--line)}
-.me-bar .ic{width:18px;height:18px}.me-ph .ic{color:var(--moneyInk)}
 /* Personen antippbar → öffentliches Profil */
 .who-av{flex:none;background:none;border:0;padding:0;margin:0;border-radius:50%;cursor:pointer;color:inherit;font:inherit}
 .who-av:focus-visible{outline:2px solid var(--money);outline-offset:2px}
@@ -1783,7 +1774,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = true;
 const SB_CFG = {"url": "", "key": ""};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "11.12.2026 19:24";
+const BUILD_TIME = "11.12.2026 19:27";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -8095,15 +8086,11 @@ function imgShrink(file, max, square = false) {
 const myAvatar = () => LIVE ? ((API.prof || {}).avatar || '') : store.get('avatar', '') || '';
 const avatarOf = uid => !uid ? '' : LIVE ? (uid === API.uid ? myAvatar() : ((API.profiles.get(uid) || {}).avatar || '')) : '';
 const avHtml = (name, src, cls = 'av') => src ? `<span class="${cls} av-img"><img src="${src}" alt=""></span>` : `<span class="${cls}">${initials(String(name || '?'))}</span>`;
-// Konto oben: eine Karte für alles. Foto antippen = ändern, Rest antippen = eigenes Profil.
+// Konto oben: eine schlichte Karte, die ganze Fläche öffnet das eigene Profil (Foto ändern dort)
 function meCard() {
   const name = LIVE ? API.priv.full_name : (ME.name || 'Dein Profil'), P = LIVE ? (API.prof || {}) : { rating: ME.rating, reviews: ME.reviews, city: ME.city };
-  const src = myAvatar(), rate = P.reviews ? `<span class="me-rate">${starsHtml(+P.rating, 'sm')}<b class="num">${fmt(+P.rating, 1)}</b><span class="mut">(${P.reviews})</span></span>` : '<span class="mut">Noch keine Bewertungen</span>';
-  return `<div class="card me-card"><div class="me-top">
-    <label class="av-pick" for="avFile" aria-label="${src ? 'Profilbild ändern' : 'Profilbild hinzufügen'}">${avHtml(name, src, 'av av-xl')}<span class="av-cam">${ic('camera')}</span></label>
-    <button class="me-go" data-act="go" data-to="profil" aria-label="Mein Profil ansehen"><span class="me-txt"><b class="me-name">${esc(name)}</b>${P.city ? `<span class="small mut me-city">${ic('pin')}${esc(P.city)}</span>` : ''}<span class="small">${rate}</span></span>${ic('chev')}</button></div>
-    <div class="me-bar">${src ? '' : `<label class="me-ph" for="avFile">${ic('camera')}Foto hinzufügen</label>`}<button class="me-pf" data-act="go" data-to="profil">${ic('user')}Profil ansehen</button></div>
-    <input type="file" id="avFile" accept="image/*" hidden></div>`;
+  const rate = P.reviews ? `<span class="me-rate">${starsHtml(+P.rating, 'sm')}<b class="num">${fmt(+P.rating, 1)}</b><span class="mut">(${P.reviews})</span></span>` : '<span class="mut">Noch keine Bewertungen</span>';
+  return `<button class="card me-card" data-act="go" data-to="profil" aria-label="Mein Profil ansehen">${avHtml(name, myAvatar(), 'av av-xl')}<span class="me-txt"><b class="me-name">${esc(name)}</b>${P.city ? `<span class="small mut me-city">${ic('pin')}${esc(P.city)}</span>` : ''}<span class="small">${rate}</span></span>${ic('chev')}</button>`;
 }
 // Personen antippbar: öffnet das öffentliche Profil (eigenes → Profilseite). Nur mit echter Kennung;
 // Demo und Beispiele haben kein Profil, dort bleibt es reine Anzeige.
