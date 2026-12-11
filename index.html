@@ -1094,7 +1094,7 @@ body.wel-on .as-fab,body.wel-on #bkedge,body.wel-on .tabbar{visibility:hidden}
 .wel-in[data-step=start]{padding-top:0}
 .wel-hero{position:relative;flex:1 0 auto;min-height:min(50vh,430px);margin:0 -20px}
 .wel-hero::before{content:"";position:absolute;right:-60px;top:6%;width:120%;aspect-ratio:1;background:radial-gradient(closest-side,color-mix(in srgb,var(--money) 22%,transparent),transparent);pointer-events:none}
-.wel-lia{position:absolute;right:0;top:calc(46px + var(--sat,env(safe-area-inset-top)));height:calc(100% - 46px);max-height:420px;width:auto;max-width:76%;object-fit:contain;object-position:right top;transform-origin:100% 60%;animation:welpeek .7s cubic-bezier(.2,.9,.25,1.15) .15s both;-webkit-user-select:none;user-select:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.18))}
+.wel-lia{position:absolute;right:0;top:calc(46px + var(--sat,env(safe-area-inset-top)));height:calc(100% - 46px - var(--sat,env(safe-area-inset-top)));max-height:420px;width:auto;max-width:76%;object-fit:contain;object-position:right top;transform-origin:100% 60%;animation:welpeek .7s cubic-bezier(.2,.9,.25,1.15) .15s both;-webkit-user-select:none;user-select:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.18))}
 .wel-brand{position:absolute;left:20px;top:calc(18px + var(--sat,env(safe-area-inset-top)))}
 .wel-start{margin-top:-8px}
 .wel-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:999px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:transform var(--t-fast,.12s) ease,filter var(--t-fast,.12s) ease}
@@ -1754,7 +1754,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = false;
 const SB_CFG = {"url": "https://lxmynsgqtgumxhrqrkbc.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bXluc2dxdGd1bXhocnFya2JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODc5OTgsImV4cCI6MjExMTU2Mzk5OH0.RlK7doiZ1Vqkg2MuBRnhuqGJnIP8VSagLviQCIfYOLk"};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "11.12.2026 16:45";
+const BUILD_TIME = "11.12.2026 17:13";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
