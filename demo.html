@@ -1774,7 +1774,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = true;
 const SB_CFG = {"url": "", "key": ""};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "11.12.2026 23:37";
+const BUILD_TIME = "12.12.2026 01:35";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -3599,7 +3599,8 @@ function wwSummary(d) {
   const where = d.geo ? d.geo.label + (d.area ? ` (${d.area})` : '') : [d.addr, d.area, d.city].filter(Boolean).join(', ');
   const pay = d.pay > 0 ? `${eur2(d.pay)} pro Person${draftDays(d) > 1 ? ' und Tag' : ''}` : 'Vergütung fehlt';
   const rest = [d.dur > 0 ? hrs(d.dur).replace(/\s*h$/, ' Std.') : 'Dauer offen', d.people > 0 ? d.people + (d.people === 1 ? ' Person' : ' Personen') : '', !d.city ? 'Ort fehlt' : LIVE && !d.geo ? 'Adresse fehlt' : where, pay].filter(Boolean);
-  return `${ic(rest.some(x => x.endsWith('fehlt')) ? 'info' : 'check')}<span>${d.title ? `<b>${esc(d.title)}</b><br>` : ''}<b>${esc(day)}${time ? ' · ' + esc(time) : ''}</b><br>${esc(rest.join(' · '))}</span>`;
+  const tt = (d.title || '').trim() || autoTitle(d);
+  return `${ic(rest.some(x => x.endsWith('fehlt')) ? 'info' : 'check')}<span>${tt ? `<b>${esc(tt)}</b><br>` : ''}<b>${esc(day)}${time ? ' · ' + esc(time) : ''}</b><br>${esc(rest.join(' · '))}</span>`;
 }
 function wwRemember(d) {
   const a = d.geo ? { label: d.geo.label, city: d.city, area: d.area || '', lat: d.geo.lat, lon: d.geo.lon, street: d.geo.street || '', approx: d.geo.approx || '' }
@@ -5028,7 +5029,9 @@ function hhTask(j, x, b) {
 function hhSheet(j, x) {
   const d = taxIn(j, x); if (!d) return;
   const n = firstOf(x.n), start = new Date(j.t0).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  const kv = (k, v, copy = true) => v ? `<div class="hh-kv"><span class="mut">${k}</span><span>${esc(v)}</span>${copy ? `<button type="button" class="hh-copy" data-act="hhcopy" data-v="${esc(v)}" aria-label="${k} kopieren">${ic('copy')}</button>` : '<span></span>'}</div>` : '';
+  // Rentenversicherungsnr. lesbar wie auf dem Brief (12 150385 M 123), kopiert wird sie ohne Abstände
+  const show = (k, v) => k.startsWith('Rentenversicherung') && /^\d{8}[A-Z]\d{3}$/.test(v) ? `${v.slice(0, 2)} ${v.slice(2, 8)} ${v[8]} ${v.slice(9)}` : v;
+  const kv = (k, v, copy = true) => v ? `<div class="hh-kv"><span class="mut">${k}</span><span class="${k.startsWith('Rentenversicherung') ? 'num' : ''}" style="${k.startsWith('Rentenversicherung') ? 'white-space:nowrap' : ''}">${esc(show(k, v))}</span>${copy ? `<button type="button" class="hh-copy" data-act="hhcopy" data-v="${esc(v)}" aria-label="${k} kopieren">${ic('copy')}</button>` : '<span></span>'}</div>` : '';
   openSheet(`<div class="sh"><h2>${n} anmelden</h2>${LIVE ? '' : '<span class="demo">Demo</span>'}<button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <p class="small mut">Haushaltsscheck bei der Minijob-Zentrale · einmalig · spätestens bis ${whenD(regDue(j))}</p>
   <ol class="hh-do">
@@ -5558,7 +5561,7 @@ function showReview(id, person, side) {
   const b = person ? appsFor(j).find(p => p.id === person)?.attendance : S.bookings.find(p => p.id === id);
   if (!b || b.step < 10 || b[side]) return;
   openSheet(`<div class="sh"><h2>${side === 'helperReview' ? 'Auftraggeber bewerten' : 'Helfer bewerten'}</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><p>${esc(j.title)}</p>
-    <div class="stars" id="stars">${[1, 2, 3, 4, 5].map(i => `<button data-act="star" data-v="${i}" aria-pressed="false" aria-label="${i} Sterne">${icf('star')}</button>`).join('')}</div>
+    <div class="stars" id="stars">${[1, 2, 3, 4, 5].map(i => `<button data-act="star" data-v="${i}" aria-pressed="false" aria-label="${i} ${i === 1 ? 'Stern' : 'Sterne'}">${icf('star')}</button>`).join('')}</div>
     <span class="f">Was passt? <i class="cr-free">(antippen, höchstens 4)</i></span><div class="chips rv-tags" style="flex-wrap:wrap">${RV_TAGS[side === 'helperReview' ? 'owner' : 'helper'].map(([k, l]) => `<button type="button" class="chip" data-act="rvtag" data-v="${k}" aria-pressed="false">${l}</button>`).join('')}</div>
     <label class="f" for="reviewComment">Kommentar (optional)</label><textarea class="inp" id="reviewComment" maxlength="500"></textarea>
     <p class="small sh-err" id="rvErr" role="alert"></p><p class="tiny mut">Bewertungen beschreiben die Zusammenarbeit und sind keine Strafe. Sichtbar werden sie, wenn ihr beide bewertet habt, spätestens nach 14 Tagen.</p>
@@ -5798,7 +5801,7 @@ function vtTermsHtml(j, x) {
   const wtxt = wr ? 'Du hast 14 Tage Widerrufsrecht. Widerrufen kannst du in der App mit „Vertrag widerrufen“ (bei der Person oder unter Konto › Verträge & Widerruf). <button type="button" class="linkbtn" data-act="vtbelehrung" data-id="' + esc(j.id) + '" data-a="' + esc(x.id || '') + '">Widerrufsbelehrung</button>'
     : j.legal === 'selbst' ? (j.kind !== 'private' ? 'Kein Verbraucher-Widerrufsrecht: Du beauftragst als Firma oder Verein.' : 'Kein gesetzliches Widerrufsrecht, weil die Person privat handelt.') : 'Arbeitsvertrag, kein Widerrufsrecht.';
   return `<div class="vt-box"><b>Vertragsübersicht</b><div class="brk vt-brk">
-    ${vtRowHtml('Vertrag', `zwischen dir und ${esc(x.n)}. VerdienstDU vermittelt nur und ist nicht Vertragspartner.`)}
+    ${vtRowHtml('Vertrag', `zwischen dir und ${esc(x.n)}${/\.$/.test(x.n || '') ? '' : '.'} VerdienstDU vermittelt nur und ist nicht Vertragspartner.`)}
     ${vtRowHtml('Art', esc(c.n) + (c.emp ? `. Arbeitgeber: du (${esc(c.emp)})` : ''))}
     ${who}
     ${vtRowHtml('Leistung', `${esc(j.title)}, ${when(j.t0)}, ${durTxt(j)}`)}
@@ -7646,7 +7649,7 @@ function liveWire(ACT) {
     const { error } = await API.sb.rpc('confirm_hours', { p_booking: a.dataset.bid, p_hours: Number(a.dataset.hours) }); if (error) return toast(dbErr(error));
     const j = jobById(a.dataset.id), n = assignmentFor(a).name;
     await apiLoadJobs(true); await apiLoadBookings(); await closeIfDone(a.dataset.id);
-    closeSheet(true); render(); toast(`<b>Freigegeben.</b> ${j ? eur2(payFor(j, Number(a.dataset.hours))) : 'Das Geld'} ${j ? 'gehen' : 'geht'} automatisch an ${firstOf(n)}.`);
+    closeSheet(true); render(); toast(VORAB ? `<b>Freigegeben.</b> ${j ? eur2(payFor(j, Number(a.dataset.hours))) : 'Das Geld'} ${j ? 'gehen' : 'geht'} automatisch an ${firstOf(n)}.` : `<b>Bestätigt.</b> Bezahle ${j ? eur2(payFor(j, Number(a.dataset.hours))) : 'den vereinbarten Betrag'} direkt an ${firstOf(n)}.`); // wie in einsatz.js: ohne Bezahlung vorab fließt kein Geld über die App
   });
   ACT.finishjob = async a => { const j = jobById(a.dataset.id); if (!canManageJob(j) || !canFinishJob(j)) return; if (await apiSetJobStatus(j.id, 'done')) { closeSheet(true); toast('Auftrag abgeschlossen.'); render(); } };
   ACT.ownwithdrawok = async a => { const j = jobById(a.dataset.id); if (!j?.mine || !canWithdrawJob(j)) return; if (await apiSetJobStatus(j.id, 'cancelled')) { closeSheet(true); toast(`„${esc(j.title)}“ zurückgezogen.`); render(); } };
@@ -7801,10 +7804,10 @@ function profBody(d, all) {
   const review = r => `<article class="pf-rv"><div class="pf-rvh">${whoAv(r.uid, r.by)}<span class="grow"><b>${whoName(r.uid, r.by)}</b><span class="tiny mut">${r.job ? esc(r.job) + ' · ' : ''}${dateShort(r.at)}</span></span><span aria-label="${r.stars} von 5 Sternen">${starsHtml(r.stars, 'sm')}</span></div>
     ${r.tags && r.tags.length ? `<div class="pf-tags">${r.tags.map(t => `<span class="tag">${esc(RV_LBL[t] || t)}</span>`).join('')}</div>` : ''}${r.body ? `<p class="small">${esc(r.body)}</p>` : ''}
     ${r.reply ? `<p class="prof-reply small"><b>Antwort von ${first}:</b> ${esc(r.reply)}</p>` : d.me && (r.id || !LIVE) ? `<button class="lnk" data-act="rvreply" data-i="${esc(String(r.id ?? rv.indexOf(r)))}">Antworten</button>` : ''}</article>`;
-  // Drei Kacheln: was jemand über VerdienstDU wirklich gemacht hat
+  // Drei Kacheln: was jemand über VerdienstDU wirklich gemacht hat. „pünktlich“ erst ab 3 Ankünften (wie das Abzeichen, R27)
   const tile = (v, l) => `<div class="pf-tile"><b class="num">${v}</b><span>${l}</span></div>`;
   const tiles = [tile(d.done || 0, d.done === 1 ? 'Einsatz' : 'Einsätze'),
-    s.arrived ? tile(`${Math.round(s.punctual / s.arrived * 100)} %`, 'pünktlich') : d.jobs ? tile(d.jobs, d.jobs === 1 ? 'Auftrag' : 'Aufträge') : tile(d.count ? fmt(d.rating, 1) : '–', 'Bewertung'),
+    s.arrived >= 3 ? tile(`${Math.round(s.punctual / s.arrived * 100)} %`, 'pünktlich') : d.jobs ? tile(d.jobs, d.jobs === 1 ? 'Auftrag' : 'Aufträge') : tile(d.count ? fmt(d.rating, 1) : '–', 'Bewertung'),
     tile(d.since ? esc((d.since.match(/\d{4}/) || [d.since])[0]) : '–', 'dabei seit')].join('');
   const veh = VEH[d.vehicle];
   const fact = (i, l, v) => `<div class="pf-fact">${ic(i)}<div><span class="small mut">${l}</span><div>${v}</div></div></div>`;
@@ -9023,7 +9026,7 @@ function bookedSheet(id) {
   const ok = b.step >= 3, o = esc(j.org), amount = eur(j.pay + (j.express ? j.bonus : 0)), [pw] = payInfo(j);
   const row = (i, t, s) => `<div class="row">${ic(i, 'lead')}<span class="grow"><b>${t}</b><br><span class="small mut">${s}</span></span></div>`;
   openSheet(`<div class="sh"><span class="grow"></span><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
-  <div class="bk-hero"><span class="bk-ic ${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'clock')}</span><h2 data-bk="${esc(id)}">${ok ? 'Gebucht' : 'Angefragt'}</h2><p class="mut">${ok ? `Adresse und Chat sind frei.` : VORAB ? `${o} bestätigt und bezahlt. Du bekommst eine Mitteilung.` : `${o} bestätigt dich. Du bekommst eine Mitteilung.`}</p></div>
+  <div class="bk-hero"><span class="bk-ic ${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'clock')}</span><h2 data-bk="${esc(id)}">${ok ? 'Gebucht' : 'Angefragt'}</h2><p class="mut">${ok ? `Adresse und Chat sind frei.` : VORAB ? `${o} bestätigt und bezahlt. Du bekommst eine Mitteilung.` : `${o} entscheidet jetzt. Du bekommst eine Mitteilung, sobald du bestätigt bist.`}</p></div>
   <div class="bk-job"><span class="grow"><b>${esc(j.title)}</b><small>${when(j.t0)} · ${durTxt(j)} · ${esc(j.area || j.city)}</small></span><b class="num">${amount}</b></div>
   ${stepBar(j, b)}${idSavedNote()}
   <div class="list bk-rows">
@@ -9242,7 +9245,8 @@ const ACT = {
     const take = (k, x, leer) => x != null && x !== '' ? x : own[k] ? prev[k] : leer;
     // Auftraggeber-Art: bewusst gewählte Art nie still überschreiben, bei Widerspruch nachfragen
     const kind = prev.kind; // Art kommt aus dem Konto, nicht aus dem Satz
-    Object.assign(d, { kind, title: own.title && prev.title ? prev.title : r.title, desc: own.desc && prev.desc ? prev.desc : t.trim(), cat: take('cat', f.cat, ''), time: take('time', f.time, prev.time || '10:00'),
+    // Titel „Tätigkeit in Ort“ nicht fest eintragen: autoTitle() bleibt aktuell, wenn später ein Stadtteil gewählt wird
+    Object.assign(d, { kind, title: own.title && prev.title ? prev.title : (f.people || 0) > 1 ? r.title : '', desc: own.desc && prev.desc ? prev.desc : t.trim(), cat: take('cat', f.cat, ''), time: take('time', f.time, prev.time || '10:00'),
       dur: take('dur', f.dur, null), people: take('people', f.people, 1), express: !!f.express || !!own.express && prev.express, legal: own.legal && kind === prev.kind ? prev.legal : defLegal(kind, take('cat', f.cat, '')), phys: own.phys ? prev.phys : r.sug.phys, tools: take('tools', f.tools, ''), skills: take('skills', f.skills, ''), pre: own.pre ? prev.pre : !!f.skills });
     const town = f.city ? ortBy(f.city) : null; // Ort im Satz gilt; bei einem anderen Ort als bisher werden Stadtteil und Straße leer
     if (town) ortSet(d, town, f.area); else if (!d.city) Object.assign(d, ortMine());
