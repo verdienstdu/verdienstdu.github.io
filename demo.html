@@ -599,8 +599,8 @@ h1{font-weight:700}h2,h3{font-weight:700}
 .sc small{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--ink2)}.sc small .ic{width:15px;height:15px;flex:none}
 .sc-in{font-size:34px;text-align:center;letter-spacing:.3em;height:68px;margin-top:12px}
 .sc-help{margin-top:10px}.sfoot.sc-two{flex-direction:column-reverse}.sfoot.sc-two .btn{flex:none;width:100%}
-.hstep{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 6px}.hstep .iconbtn{width:52px;height:52px;font-size:26px}
-.hstep label{display:flex;align-items:center;gap:8px;font-weight:700}.hstep input{width:110px;text-align:center;font-size:26px;appearance:textfield;-moz-appearance:textfield}.hstep input::-webkit-inner-spin-button{display:none}
+.hstep{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 6px}.hstep .iconbtn{width:46px;height:46px;font-size:24px;flex:none}
+.hstep label{display:flex;align-items:center;gap:8px;font-weight:700}.hstep label{gap:6px}.hstep input{width:64px;padding-left:4px;padding-right:4px;text-align:center;font-size:24px;appearance:textfield;-moz-appearance:textfield}.hstep input::-webkit-inner-spin-button{display:none}
 .more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}.more summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none}.more summary::-webkit-details-marker{display:none}.more summary .ic{width:18px;height:18px}.more[open] summary .ic{transform:rotate(180deg)}
 .own-done{display:flex;align-items:center;gap:6px;margin-top:10px;font-weight:700;color:var(--moneyInk)}.own-done .ic{width:18px;height:18px}
 /* timeline days */
@@ -1775,7 +1775,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = true;
 const SB_CFG = {"url": "", "key": ""};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "12.12.2026 02:16";
+const BUILD_TIME = "12.12.2026 13:11";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -3132,8 +3132,8 @@ const sw = (id, on, extra = '') => `<label class="sw"><input type="checkbox" id=
 const rng = (id, min, max, step, val, extra = '') => `<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" style="--p:${(val - min) / (max - min) * 100}%" ${extra}>`;
 // LIVE: Zeitstempel zeigen Anwesenheit, nicht Arbeitsstunden (mehrtägig inklusive Nächte).
 function bookingHoursText(b, j) {
-  if (b.agreedHours != null && Number.isFinite(+b.agreedHours)) return `${fmt(+b.agreedHours, 2)} Std. insgesamt · bestätigt`;
-  if (b.proposedHours != null && Number.isFinite(+b.proposedHours)) return `${fmt(+b.proposedHours, 2)} Std. insgesamt · gemeldet, noch nicht bestätigt`;
+  if (b.agreedHours != null && Number.isFinite(+b.agreedHours)) return `${stdTxt(+b.agreedHours)} insgesamt · bestätigt`;
+  if (b.proposedHours != null && Number.isFinite(+b.proposedHours)) return `${stdTxt(+b.proposedHours)} insgesamt · gemeldet, noch nicht bestätigt`;
   return `${fmt(j.dur * (j.days || 1), 2)} Std. insgesamt · geplant, keine bestätigte Arbeitszeit`;
 }
 // Auftraggeber-Art farbig unterscheidbar: Privat Rosé, Firma Blau, Organisation Violett (immer mit Text und Symbol)
@@ -5320,7 +5320,9 @@ const taskRow = (kind, icon, title, text, act = '') => `<div class="task task-${
 const wageOf = (j, h) => Math.round(((j.hourlyRate != null ? j.hourlyRate * h : j.pay * (j.days || 1)) + (j.express ? j.bonus : 0)) * 100) / 100;
 const planH = j => j.dur > 0 ? j.dur * (j.days || 1) : null; // geplante Stunden, null = Dauer offen
 const hoursOf = (b, j) => { const h = b.agreedHours ?? b.proposedHours ?? planH(j); return h == null ? null : +h; };
-const stdTxt = h => h == null ? 'Dauer offen' : `${fmt(h, Number.isInteger(h) ? 0 : 2)} Std.`;
+// Stunden als „2 Std. 20 Min.“ (auf die Minute genau). Gespeichert wird in Stunden mit zwei Stellen (numeric(6,2)), daraus ergibt sich die Minute wieder eindeutig.
+const stdTxt = h => { if (h == null) return 'Dauer offen'; const m = Math.round(h * 60), H = Math.floor(m / 60), M = m % 60; return H && M ? `${H} Std. ${M} Min.` : H ? `${H} Std.` : `${M} Min.`; };
+const minToH = m => Math.ceil(m / 60 * 100 - 1e-9) / 100; // aufgerundet: nie zu wenig für den Mindestlohn
 const startFrom = j => j.t0 - PAY.early * H, lastDay = j => j.t0 + ((j.days || 1) - 1) * 24 * H;
 const longAgo = j => Date.now() > lastDay(j) + 30 * 24 * H; // nach 30 Tagen nicht mehr oben anzeigen
 const helperDone = b => { const j = jobById(b.id); return b.step >= 11 || b.step >= 10 && !!j && longAgo(j); };
@@ -5439,7 +5441,7 @@ function codeSheet(j, x) {
     ${row('pin', 'Als Nächstes', `Vor Ort tippt ${n} „Ich bin da“. Du bestätigst mit einem Tipp. Nach der Arbeit meldet ${n} „Fertig“.`)}
     ${hh ? row('doc', 'Anmeldung', `${n} schickt dir die Daten dafür. Dann meldest du ${n} mit ein paar Klicks bei der Minijob-Zentrale an, spätestens bis ${whenD(regDue(j))}.`) : ''}
   </div>
-  <div class="sfoot"><button class="btn ghost" data-act="${LIVE ? 'openchat' : 'ownchat'}" data-id="${esc(LIVE ? convId(j.id, x.worker) : j.id)}" data-a="${esc(x.id)}">${n} schreiben</button>${free(j) > 0 && more ? `<button class="btn go" data-act="zusagen" data-id="${esc(j.id)}">Weitere Zusagen (${more})</button>` : '<button class="btn go" data-act="close">OK</button>'}</div>`);
+  <div class="sfoot"><button class="btn ghost" data-act="${LIVE ? 'openchat' : 'ownchat'}" data-id="${esc(LIVE ? convId(j.id, x.worker) : j.id)}" data-a="${esc(x.id)}" aria-label="${n} schreiben">Schreiben</button>${free(j) > 0 && more ? `<button class="btn go" data-act="zusagen" data-id="${esc(j.id)}">Weitere Zusagen (${more})</button>` : '<button class="btn go" data-act="close">OK</button>'}</div>`);
 }
 // Prüfen: zeigt, was der Helfer bekommt. „Stimmt nicht“ öffnet die Problem-Meldung mit dem Betrag, der in Ordnung ist.
 function hoursCheckSheet(j, person, b) {
@@ -5536,24 +5538,25 @@ function arriveSheet(id) {
   <p class="small mut" style="margin-top:8px">Tipp es nur, wenn du wirklich da bist. ${esc(j.org)} kann ${PAY.arrive} Minuten lang widersprechen.</p>
   <div class="sfoot"><button class="btn ghost" data-act="close">Noch nicht</button><button class="btn go" data-act="arriveok" data-id="${esc(id)}" data-self="1">Ich bin da</button></div>`);
 }
-// Vorschlag: gemessene Zeit seit „Ich bin da“, auf volle Viertelstunden aufgerundet; sonst die geplante
+// Vorschlag in Minuten: gemessene Zeit seit „Ich bin da“ (auf die Minute), sonst die geplante. Der Helfer ändert sie frei.
 function hoursGuess(b, j) {
-  if (b.proposedHours != null) return +b.proposedHours;
-  const plan = planH(j), h = b.inAt ? (Date.now() - b.inAt) / H : 0;
-  return (j.days || 1) > 1 || h < .25 ? plan ?? '' : Math.min(12, Math.ceil(h * 4 - .2) / 4);
+  if (b.proposedHours != null) return Math.round(+b.proposedHours * 60);
+  const plan = planH(j), m = b.inAt ? Math.round((Date.now() - b.inAt) / MINU) : 0;
+  return (j.days || 1) > 1 || m < 15 ? (plan != null ? Math.round(plan * 60) : null) : Math.min(12 * 60, m);
 }
 function hoursSheet(b, j) {
   const days = j.days || 1;
   openSheet(`<div class="sh"><h2>Fertig melden</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <p class="small">Wie lange hast du gearbeitet? Ohne Pausen${days > 1 ? `, alle ${days} Tage zusammen` : ''}.${planH(j) ? ` Geplant: ${stdTxt(planH(j))}` : ''}${b.inAt ? ` Da ab ${hhmm(b.inAt)} Uhr.` : ''}</p>
-  <div class="hstep"><button class="iconbtn" data-act="hourstep" data-v="-0.25" aria-label="Eine Viertelstunde weniger">−</button><label><input class="inp num" id="workedHours" type="number" inputmode="decimal" min="0.01" max="${12 * days}" step="0.01" value="${hoursGuess(b, j)}" aria-label="Stunden insgesamt"><span>Std.</span></label><button class="iconbtn" data-act="hourstep" data-v="0.25" aria-label="Eine Viertelstunde mehr">+</button></div>
+  ${(m => `<div class="hstep"><button class="iconbtn" data-act="hourstep" data-v="-15" aria-label="Eine Viertelstunde weniger">−</button><label><input class="inp num" id="workedH" type="number" inputmode="numeric" min="0" max="${12 * days}" step="1" value="${m == null ? '' : Math.floor(m / 60)}" aria-label="Stunden"><span>Std.</span></label><label><input class="inp num" id="workedM" type="number" inputmode="numeric" min="0" max="59" step="1" value="${m == null ? '' : m % 60}" aria-label="Minuten"><span>Min.</span></label><button class="iconbtn" data-act="hourstep" data-v="15" aria-label="Eine Viertelstunde mehr">+</button></div>`)(hoursGuess(b, j))}
   <p class="small sh-err" id="hoursErr" role="alert"></p><p class="small mut">${LEGAL[j.legal]?.wage ? 'Die Stunden braucht der Auftraggeber für die Arbeitszeit-Aufzeichnung und den Mindestlohn. ' : ''}${VORAB ? `${esc(j.org)} prüft es, dann geht dein Geld raus. Antwortet niemand, spätestens nach ${PAY.auto} Std.` : `${esc(j.org)} prüft es und bezahlt dich direkt.`}</p>
   <div class="sfoot"><button class="btn go" data-act="hoursend" data-id="${esc(j.id)}">Fertig melden</button></div>`);
 }
-function hoursInput(j) { // gültige Stunden oder null mit Hinweis am Feld
-  const h = Math.round(Number($('#workedHours')?.value) * 100) / 100, max = 12 * (j.days || 1);
-  if (Number.isFinite(h) && h > 0 && h <= max) return h;
-  const e = $('#hoursErr'); if (e) e.textContent = `Bitte gib höchstens ${max} Stunden ein, mehr als 0.`; return null;
+const workedMin = () => { const h = $('#workedH')?.value.trim() || '0', m = $('#workedM')?.value.trim() || '0'; return /^\d+$/.test(h) && /^\d+$/.test(m) && +m < 60 ? +h * 60 + +m : NaN; };
+function hoursInput(j) { // gültige Stunden (aus Stunden und Minuten) oder null mit Hinweis am Feld
+  const m = workedMin(), max = 12 * (j.days || 1);
+  if (Number.isFinite(m) && m > 0 && m <= max * 60) return minToH(m);
+  const e = $('#hoursErr'); if (e) e.textContent = Number.isFinite(m) ? `Bitte gib mehr als 0 und höchstens ${max} Stunden ein.` : 'Bitte ganze Stunden und 0 bis 59 Minuten eingeben.'; return null;
 }
 function bookingStep(id) {
   const b = S.bookings.find(x => x.id === id), j = jobById(id); if (!b || !j || b.prob) return;
@@ -5649,7 +5652,7 @@ const EINSATZ_ACT = {
     const { b, name } = assignmentFor(a); if (b?.step !== 7 || b.arrOk || b.prob) return;
     b.arrOk = Date.now(); toast(`<b>Bestätigt:</b> ${firstOf(name)} ist da.`); render();
   },
-  hourstep: a => { const i = $('#workedHours'); if (!i) return; i.value = Math.min(+i.max, Math.max(+i.min < .01 ? 0 : .25, Math.round((+i.value + +a.dataset.v) * 4) / 4)); $('#hoursErr').textContent = ''; },
+  hourstep: a => { const hI = $('#workedH'), mI = $('#workedM'); if (!hI || !mI) return; const cur = workedMin(), m = Math.min(+hI.max * 60, Math.max(15, (Number.isFinite(cur) ? cur : 0) + +a.dataset.v)); hI.value = Math.floor(m / 60); mI.value = m % 60; $('#hoursErr').textContent = ''; },
   hoursopen: a => { const b = S.bookings.find(x => x.id === a.dataset.id), j = jobById(a.dataset.id); if (b && j && !b.prob) taxBlocks(b, j) ? taxRelease(j.id) : hoursSheet(b, j); },
   hoursend: a => {
     const b = S.bookings.find(x => x.id === a.dataset.id), j = jobById(a.dataset.id); if (!b || !j || b.step < 3 || b.step > 8 || b.prob) return;
@@ -5700,7 +5703,8 @@ const EINSATZ_ACT = {
   },
   // Nur Demo: die andere Seite selbst spielen
   democheckin: a => { const { b, name } = assignmentFor(a); if (b?.step !== 5 || b.prob || !a.dataset.person) return; Object.assign(b, { step: 7, inAt: Date.now(), arrOk: 0 }); toast(`<b>${firstOf(name)} meldet: Ich bin da</b>, ${hhmm(b.inAt)} Uhr.`); render(); },
-  democheckout: a => { const { j, b, name } = assignmentFor(a); if (b?.step !== 7 || b.prob || !a.dataset.person) return; reportHours(b, j, hoursGuess(b, j) || planH(j) || 4); toast(`<b>${firstOf(name)} meldet: Fertig.</b> Bitte prüfen.`); render(); },
+  // hoursGuess liefert Minuten, reportHours erwartet Stunden
+  democheckout: a => { const { j, b, name } = assignmentFor(a); if (b?.step !== 7 || b.prob || !a.dataset.person) return; reportHours(b, j, (m => m ? minToH(m) : null)(hoursGuess(b, j)) || planH(j) || 4); toast(`<b>${firstOf(name)} meldet: Fertig.</b> Bitte prüfen.`); render(); },
   demoauto: a => { const { j, b, name } = assignmentFor(a); if (b?.step !== 8 || b.prob || !a.dataset.person) return; settle(b, j, a.dataset.person, autoSum(b, j)); toast(`<b>${PAY.auto} Std. ohne Antwort:</b> gilt als bestätigt. ${VORAB ? `${eur2(b.final)} gehen an ${firstOf(name)}` : `Bezahle ${eur2(b.final)} direkt`} (Demo).`); render(); },
   demoprobyes: a => { const { j, b } = assignmentFor(a); if (!b?.prob || b.prob.by !== 'owner' || b.prob.streit) return; toast(`<b>Zugestimmt (Demo).</b> ${probAccept(j, a.dataset.person, b)}`); render(); },
   demoprobno: a => { const { b } = assignmentFor(a); if (!b?.prob || b.prob.by !== 'owner' || b.prob.streit) return; b.prob.streit = Date.now(); toast('<b>Widersprochen (Demo).</b> Jetzt ist es ein Streitfall.'); render(); },
@@ -8755,16 +8759,16 @@ document.addEventListener('change', e => { if (e.target.id === 'push_on' && !e.t
 
 // ================= Entwickler-Werkzeuge (nur für Betreiber, also Konten in public.admins) =================
 // Versteckt: erscheint nur bei Betreibern unter Einstellungen › Über VerdienstDU › Entwickler.
-// Demo-Modus öffnet die Demo-Fassung (dist/demo-start.html, erfundene Daten, eigener Speicher), ohne das echte Konto zu verändern.
+// Demo-Modus öffnet die schlanke Demo (dist/demo-schlank.html: nur ein paar Aufträge auf der Karte, erfundene Daten, eigener Speicher), ohne das echte Konto zu verändern.
 const DEV = { demoOk: null };
 // Liegt die Demo neben der App? In der App-Store-Hülle nicht, dann bleibt der Knopf weg. fn läuft, sobald es feststeht.
 function demoCheck(fn) {
   if (DEV.demoOk != null) return;
   if (window.Capacitor?.isNativePlatform?.()) { DEV.demoOk = false; return; }
   if (location.protocol === 'file:') { DEV.demoOk = true; return; } // als Datei geöffnet: Demo liegt daneben
-  fetch('demo-start.html', { method: 'HEAD' }).then(r => { DEV.demoOk = r.ok; }).catch(() => { DEV.demoOk = false; }).then(fn);
+  fetch('demo-schlank.html', { method: 'HEAD' }).then(r => { DEV.demoOk = r.ok; }).catch(() => { DEV.demoOk = false; }).then(fn);
 }
-const demoOpen = () => { const sa = /[?&](sa=\d+,\d+)/.exec(location.search); location.href = 'demo-start.html?from=app' + (sa ? '&' + sa[1] : ''); };
+const demoOpen = () => { const sa = /[?&](sa=\d+,\d+)/.exec(location.search); location.href = 'demo-schlank.html?from=app' + (sa ? '&' + sa[1] : ''); };
 const devAllowed = () => LIVE && API.admin;
 function V_dev() {
   if (LIVE && !API.ready) return `<div class="page">${pageHead('Entwickler', { back: 'optionen' })}<p class="small mut">Wird geladen …</p></div>`; // Rechte erst nach dem Laden bekannt
@@ -9042,7 +9046,7 @@ function bookedSheet(id) {
     ${ok && isFree(j, b) ? row('cal', 'Absagen', `Bis ${whenLc(freeUntil(j, b))} frei. Es gibt nie eine Geldstrafe.`) : ''}
     ${typeof needsTax === 'function' && needsTax(j) ? (ok && !taxIsSent(b) ? row('doc', 'Pflicht: Daten für die Anmeldung', `Schick ${o} jetzt einmal deine Daten (1 Minute). Ohne Anmeldung darfst du nicht arbeiten. <button type="button" class="linkbtn" data-act="taxsend" data-id="${esc(id)}">Jetzt schicken</button>`) : row('doc', 'Anmeldung', ok ? `Deine Daten sind bei ${o}.` : `Nach der Bestätigung schickst du ${o} einmal deine Daten. ${o} meldet dich damit an.`)) : ''}
   </div>
-  <div class="sfoot">${ok ? (b.chat ? `<button class="btn ghost" data-act="openchat" data-id="${esc(b.chat)}">${o} schreiben</button>` : '') : `<button class="btn ghost" data-act="undobook" data-id="${id}">Zurückziehen</button>`}<button class="btn go" data-act="go" data-to="auftraege">Zu meinen Jobs</button></div>`);
+  <div class="sfoot">${ok ? (b.chat ? `<button class="btn ghost" data-act="openchat" data-id="${esc(b.chat)}" aria-label="${o} schreiben">Schreiben</button>` : '') : `<button class="btn ghost" data-act="undobook" data-id="${id}">Zurückziehen</button>`}<button class="btn go" data-act="go" data-to="auftraege">Zu meinen Jobs</button></div>`);
 }
 function undoAccept(id) {
   const i = S.bookings.findIndex(b => b.id === id); if (i < 0 || S.bookings[i].step > (LIVE ? 5 : 3)) return;
