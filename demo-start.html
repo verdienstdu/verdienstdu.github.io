@@ -810,9 +810,8 @@ body.live .demo{display:none!important}
 .cr .card{margin-top:14px}
 .cr #d_desc{min-height:84px}
 .cr .f{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin:16px 0 6px}
-.cr-ai .f{margin-top:0}.cr-ai textarea.inp{min-height:76px}.cr-ai .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cr-ai .acts .btn:last-child{margin-left:auto}
 .cr-free{font-style:normal;font-weight:500;font-size:12.5px;color:var(--mut)}
-.cr-done,.cr-note{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px;line-height:1.4}.cr-done .ic,.cr-note .ic{flex:none;width:17px;height:17px;margin-top:1px}
+.cr-note{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px;line-height:1.4}.cr-note .ic{flex:none;width:17px;height:17px;margin-top:1px}
 .cr-note{font-size:13px;color:var(--mut)}
 .cr-loc{margin-top:14px}.cr-loc .ic{color:var(--blue)}
 .cr-hint{font-size:13.5px;color:var(--mut);margin-top:8px}.cr-hint:empty{display:none}
@@ -849,10 +848,13 @@ body.live .demo{display:none!important}
 .cr .cr-s .ww-sum{margin-top:0}
 /* Wie soll gearbeitet werden? Zwei große Felder, danach das Ergebnis in einem Satz */
 .wk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wk.one{grid-template-columns:1fr}
-.wk-o{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px 12px;border-radius:14px;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;min-width:0}
-.wk-o>b{display:flex;align-items:center;gap:6px;font-size:16.5px;flex-wrap:wrap}.wk-o>b .ic{width:18px;height:18px;flex:none}
+.wk-o{display:flex;flex-direction:column;gap:2px;align-items:stretch;text-align:left;padding:14px 12px;border-radius:14px;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;min-width:0}
+.wk-o>.ic{width:20px;height:20px;color:var(--mut)}.wk-o>b{font-size:16.5px}
 .wk-o>small{font-size:14px;color:var(--ink2);font-weight:600}
-.wk-k{display:grid;gap:7px;margin-top:10px;font-size:13.5px;line-height:1.3;color:var(--ink2)}.wk-k>span{display:flex;gap:6px;align-items:flex-start;min-width:0}.wk-k .ic{width:15px;height:15px;flex:none;margin-top:1px;color:var(--mut)}
+.wk-k{display:grid;margin-top:8px;font-size:14.5px;line-height:1.3}.wk-k>span{padding:8px 0;border-top:1px solid var(--line);min-width:0}.wk-k i{display:block;font-style:normal;font-size:12.5px;color:var(--mut)}
+/* gleiche Zeilen in beiden Feldern auf gleicher Höhe */
+@supports(grid-template-rows:subgrid){.wk:not(.one)>.wk-o{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:0;align-content:start}.wk:not(.one)>.wk-o .wk-k{grid-row:span 4;grid-template-rows:subgrid;row-gap:0}}
+.wk.one .wk-k{grid-template-columns:1fr 1fr;column-gap:12px}
 .wk-o[aria-pressed=true]{border-color:var(--money);background:color-mix(in srgb,var(--money) 14%,var(--card))}.wk-o[aria-pressed=true] .ic{color:var(--moneyInk)}
 .wk-o:active{transform:scale(.99)}.wk.one .wk-o{cursor:default;transform:none}
 .wk-n{margin-top:10px;font-size:13.5px;color:var(--mut)}.wk-n .lnk{min-height:32px;white-space:nowrap}
@@ -1861,7 +1863,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = true;
 const SB_CFG = {"url": "", "key": ""};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "22.12.2026 23:37";
+const BUILD_TIME = "23.12.2026 00:32";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2058,9 +2060,8 @@ const SECTORS = [['handwerk', 'Körperlich & Handwerk'], ['logistik', 'Logistik'
 const SECTOR_OF = { Garten: 'handwerk', Umzug: 'handwerk', Montage: 'handwerk', Reinigung: 'handwerk', Technik: 'digital', Auto: 'mobil', Transport: 'mobil', Lager: 'logistik', Inventur: 'logistik', Logistik: 'logistik', Verräumung: 'logistik', Event: 'service', Messe: 'service', Gastro: 'service', Büro: 'service', IT: 'digital', Marketing: 'digital', Nachhilfe: 'bildung', Hausaufgaben: 'bildung', Bildung: 'bildung', Einkauf: 'sozial', Tiere: 'sozial', Betreuung: 'sozial', Verein: 'service' };
 // Vorkenntnisse: Fähigkeiten aus der Vorlage zählen, Eigenschaften und Ausrüstung nicht
 const SOFT = new Set(['Belastbar', 'Zuverlässig', 'Genauigkeit', 'Geduldig & zuverlässig', 'Einfühlsam', 'Schwindelfrei nicht nötig', 'Sicherheitsschuhe S3', 'Erweitertes Führungszeugnis', 'Freundliches Auftreten']);
-const HYBRID_CATS = ['Nachhilfe', 'Marketing', 'IT'];
-// Dauer-Klasse aus Stunden und Tagen abgeleitet: stundenweise < 6 h, ganztägig ab 6 h, mehrtägig ab 2 Tagen
-const spanOf = j => (j.days || 1) > 1 ? 'multi' : j.dur >= 6 ? 'day' : 'hours';
+// Dauer-Klasse für den Filter: stundenweise < 6 h, ganztägig ab 6 h. Neue Aufträge gehen über einen Tag (R79), ältere über mehrere Tage laufen weiter
+const spanOf = j => j.dur >= 6 ? 'day' : 'hours';
 const durTxt = j => !(j.dur > 0) ? ((j.days || 1) > 1 ? `${j.days} Tage, Dauer offen` : 'Dauer offen') : (j.days || 1) > 1 ? `${j.days} Tage à ${hrs(j.dur)}` : hrs(j.dur);
 // Zuordnung je Auftrag: Tätigkeit plus Titel. Auf-/Abbau → Körperlich & Handwerk, Einlass/Service/Standbetreuung → Service & Business,
 // Tafel → Soziales & Betreuung, Einkauf für Ältere → Soziales & Betreuung, reine Besorgungsfahrten → Transport & Mobilität.
@@ -2177,8 +2178,8 @@ const TPL_C = [
   ['Betreuung','Begleitung Seniorenausflug',4,6,15,17.5,'leicht',['Einfühlsam'],'—','org',true,[2,4],'Ausflug in den Rheinpark mit Rollstuhlnutzern. Begleiten und unterstützen, keine Pflege.'],
   ['Verein','Vereinsfest: Aufbau & Getränkestand',4,6,15,17,'mittel',[],'Vereins-Shirt wird gestellt','org',true,[3,8],'Sportverein sucht bezahlte Helfer fürs Sommerfest. Bezahlt nach Stunden, mindestens Mindestlohn.'],
   ['Verein','Tafel: Lebensmittel sortieren & ausgeben',3,5,15,16.5,'mittel',[],'Schürze & Handschuhe werden gestellt','org',true,[2,5],'Gemeinnütziger Verein sucht bezahlte Aushilfen für die Ausgabe. Bezahlt, mindestens Mindestlohn.'],
-  ['Messe','Messe-Standbetreuung, 3 Tage',8,8,16,18,'leicht',['Freundliches Auftreten'],'Kleidung wird gestellt','kurzfristig',false,[1,3],'Besucher begrüßen und Prospekte ausgeben an drei aufeinanderfolgenden Messetagen. Die Vergütung gilt pro Tag.'],
-  ['Event','Festival: Auf- und Abbau, 2 Tage',8,8,16,18.5,'schwer',[],'Handschuhe & Helm werden gestellt','kurzfristig',true,[6,20],'Aufbau am ersten, Abbau am zweiten Tag. Die Vergütung gilt pro Tag.']
+  ['Messe','Messe-Standbetreuung',8,8,16,18,'leicht',['Freundliches Auftreten'],'Kleidung wird gestellt','kurzfristig',false,[1,3],'Besucher begrüßen und Prospekte ausgeben.'],
+  ['Event','Festival: Abbau',8,8,16,18.5,'schwer',[],'Handschuhe & Helm werden gestellt','kurzfristig',true,[6,20],'Bühne, Zäune und Zelte abbauen.']
 ];
 function mkJob(c, t, kind, o = {}) {
   const [cat, title, d1, d2, r1, r2, phys, skills, tools, legal, grp, sl, desc] = t;
@@ -2199,7 +2200,7 @@ function mkJob(c, t, kind, o = {}) {
     mode: o.mode || (kind !== 'private' ? (rnd() < .5 ? 'direkt' : 'bestaetigung') : (rnd() < .35 ? 'direkt' : 'bestaetigung')),
     verified: kind !== 'private' ? true : rnd() < .8, rating: Math.round((4.3 + rnd() * .7) * 10) / 10, reviews: ri(3, 140),
     access: phys === 'leicht' && rnd() < .5, parking: kind === 'private' && rnd() < .2 ? 3 : 0, mine: false,
-    pre: skills.some(s => !SOFT.has(s)), hybrid: /remote/.test(title) || HYBRID_CATS.includes(cat), days: o.days || 1
+    pre: skills.some(s => !SOFT.has(s)), days: o.days || 1
   };
   if (j.legal !== 'selbst') { j.hourlyRate = Math.max(Math.ceil(minWageAt(j.t0) * 2) / 2, Math.round(j.pay / dur * 2) / 2); j.pay = cent(j.hourlyRate * dur); } // Stundenlohn: Lohn × Dauer
   JOBS.push(j); return j;
@@ -2273,10 +2274,10 @@ function slotTime(day, hFrom, hTo) {
   for (const t of TPL_P.slice(15)) for (let i = 0; i < 3; i++) mkJob(K, t, 'private', { t0: slotTime(ri(0, 6), 9, 18) });
   for (const t of TPL_C.slice(14, 18)) for (let i = 0; i < 2; i++) mkJob(K, t, 'org', { t0: slotTime(ri(0, 6), 9, 15) });
   for (const c of CITY) if (c.n !== 'Köln' && c.w >= 6) { mkJob(c, pick(TPL_P.slice(15)), 'private', { t0: slotTime(ri(0, 6), 9, 18) }); mkJob(c, pick(TPL_C.slice(14, 18)), 'org', { t0: slotTime(ri(0, 6), 9, 15) }); }
-  mkJob(K, TPL_C[18], 'company', { t0: slotTime(2, 9, 9), days: 3, area: 'Deutz', org: 'Standwerk Messeservice' });
-  mkJob(cityBy('Düsseldorf'), TPL_C[18], 'company', { t0: slotTime(4, 9, 9), days: 3, area: 'Messe' });
-  mkJob(K, TPL_C[19], 'company', { t0: slotTime(3, 8, 8), days: 2, area: 'Mülheim', org: 'Nordlicht Events' });
-  mkJob(cityBy('Berlin'), TPL_C[19], 'company', { t0: slotTime(5, 8, 8), days: 2, area: 'Treptow' });
+  mkJob(K, TPL_C[18], 'company', { t0: slotTime(2, 9, 9), area: 'Deutz', org: 'Standwerk Messeservice' });
+  mkJob(cityBy('Düsseldorf'), TPL_C[18], 'company', { t0: slotTime(4, 9, 9), area: 'Messe' });
+  mkJob(K, TPL_C[19], 'company', { t0: slotTime(3, 8, 8), area: 'Mülheim', org: 'Nordlicht Events' });
+  mkJob(cityBy('Berlin'), TPL_C[19], 'company', { t0: slotTime(5, 8, 8), area: 'Treptow' });
 })();
 Object.assign(ME, { facts: store.get('facts', { done: 52, punct: 50, cancel: 2, late: 1, noshow: 0 }), name: 'Lena Becker', first: 'Lena', rating: 4.8, reviews: 4, reliab: 98, jobs: 52, since: 'März 2025' });
 (function history() {
@@ -2337,7 +2338,7 @@ const DEMO_REVIEWS = [
 // ---------- state ----------
 const S = {
   role: store.get('role', 'worker'), tab: 'entdecken', radius: store.get('radius', 25), nation: false, view: 'map', sf: '2h',
-  q: { when: 'all', tod: 'all', kind: 'all', art: 'all', grp: false, express: false, secs: store.get('secs', []).filter(k => SECTORS.some(s => s[0] === k)), pre: 'all', place: 'all', span: 'all', minPay: 0, minHour: 0, maxDur: 12, access: false },
+  q: { when: 'all', tod: 'all', kind: 'all', art: 'all', grp: false, express: false, secs: store.get('secs', []).filter(k => SECTORS.some(s => s[0] === k)), pre: 'all', span: 'all', minPay: 0, minHour: 0, maxDur: 12, access: false },
   sort: 'empfohlen', sel: null, theme: (t => t === 'light' || t === 'dark' ? t : innerWidth < 768 && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')(store.get('theme')), // beim ersten Start wie das Handy, danach fest Hell oder Dunkel
   online: false, onUntil: 0, onCfg: { hours: 4, cats: ['Umzug', 'Garten', 'Montage', 'Lager', 'Event', 'Einkauf'], maxKm: 25, minHour: 16 },
   planner: { goal: 100, day: null, from: '09:00', to: '18:00', maxKm: 20, mode: 'goal', per: 'tag', count: 0, maxWork: 10, cats: [] }, plan: null, hold: {},
@@ -2381,7 +2382,7 @@ const live = j => jobIntervals(j).some(p => p.to > Date.now());
 // ---------- filter & sort ----------
 function activeFilters() {
   const q = S.q; let n = 0;
-  if (q.kind !== 'all') n++; if (q.art !== 'all') n++; if (q.tod !== 'all') n++; if (q.express) n++; if (q.secs.length) n++; if (q.pre !== 'all') n++; if (q.place !== 'all') n++; if (q.span !== 'all') n++; if (q.minPay) n++; if (q.minHour) n++; if (q.access) n++; if (q.when !== 'all') n++;
+  if (q.kind !== 'all') n++; if (q.art !== 'all') n++; if (q.tod !== 'all') n++; if (q.express) n++; if (q.secs.length) n++; if (q.pre !== 'all') n++; if (q.span !== 'all') n++; if (q.minPay) n++; if (q.minHour) n++; if (q.access) n++; if (q.when !== 'all') n++;
   return n;
 }
 function matches(j, q = S.q) {
@@ -2399,7 +2400,6 @@ function matches(j, q = S.q) {
   if (q.express && !j.express) return false;
   if (!secOk(j, q)) return false;
   if (q.pre === 'yes' && !j.pre || q.pre === 'no' && j.pre) return false;
-  if (q.place === 'hybrid' && !j.hybrid || q.place === 'vorort' && j.hybrid) return false;
   if (q.span !== 'all' && spanOf(j) !== q.span) return false;
   const e = econ(j);
   if (q.minPay && e.gross < q.minPay) return false;
@@ -2525,9 +2525,6 @@ function runPlanner(p = S.planner, mode = ME.mode) {
 // ---------- AI-style job parser (rule based in the demo) ----------
 // Ergänzt auch Ortsauswahl und Demo-Veröffentlichung, die cityBy() verwenden.
 if (!cityBy('Hagen')) CITY.push({ n: 'Hagen', lat: 51.367, lon: 7.467, w: 1, r: 4, d: [] });
-const NUMW = { ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4, 'fünf': 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, zwölf: 12, 'fünfzehn': 15, zwanzig: 20, 'dreißig': 30, vierzig: 40, 'fünfzig': 50, hundert: 100 };
-const num = s => s == null ? null : (NUMW[s.toLowerCase()] ?? parseFloat(String(s).replace(',', '.')));
-const CATKEY = [['Umzug', /umzug|kartons|klavier|möbel tragen|umziehen/], ['Garten', /garten|hecke|rasen|unkraut|laub|grünschnitt|beet/], ['Montage', /aufbau(en)?\b(?!.*(festival|bühne|messe|stand))|montier|schrank|regal|ikea|pax|bilder auf/], ['Reinigung', /putz|reinig|fenster|sauber|entrümpel/], ['Einkauf', /einkauf|einkaufen|besorg/], ['Tiere', /hund|katze|gassi|tier/], ['Lager', /lager|kommission|palett|wareneingang|verpack/], ['Messe', /messe/], ['Event', /event|party|feier|festival|veranstalt|bühne|wintermarkt|weihnachtsmarkt/], ['Gastro', /service|kellner|spül|bankett|catering|küche/], ['Technik', /wlan|computer|\bpc\b|drucker|handy|smartphone|router/], ['Transport', /transport|sperrmüll|transporter|abholen|wertstoff/], ['Inventur', /inventur|zählen/], ['Auto', /\bauto\b|reifen|pkw|wagen/], ['Büro', /büro|ablage|dateneingabe/]];
 const CATDEF = { Umzug: [4, 18, 'schwer', ['Belastbar']], Garten: [3, 17, 'mittel', []], Montage: [2, 20, 'mittel', ['Handwerkliches Geschick']], Reinigung: [3, 17, 'leicht', []], Einkauf: [1, 16, 'leicht', ['Zuverlässig']], Tiere: [1, 16, 'leicht', ['Erfahrung mit Tieren']], Lager: [6, 16, 'mittel', ['Sicherheitsschuhe S3']], Messe: [8, 18, 'mittel', ['Handwerkliches Geschick']], Event: [6, 17, 'schwer', []], Gastro: [5, 17, 'mittel', ['Erfahrung im Service']], Technik: [2, 24, 'leicht', ['Technikverständnis']], Transport: [3, 22, 'schwer', ['Führerschein B']], Inventur: [6, 15.5, 'leicht', ['Genauigkeit']], Auto: [2, 17, 'leicht', []], 'Büro': [5, 16, 'leicht', ['Sicher am PC']] };
 const RISK = [
   [/\b(?:bar auf die hand|schwarz(?:arbeit\w*)?|steuerfrei)\b/, 'stop', 'Das klingt nach Schwarzarbeit. Das ist nicht erlaubt.'],
@@ -2558,80 +2555,6 @@ function nextWeekday(name) {
 // Titel aus der Tätigkeit (auch für den automatischen Titel beim Erstellen)
 const CAT_VERB = { Umzug: 'Umzugshilfe', Garten: 'Gartenhilfe', Montage: 'Montagehilfe', Reinigung: 'Reinigungshilfe', Einkauf: 'Einkaufshilfe', Tiere: 'Tierbetreuung', Lager: 'Lagerhelfer', Messe: 'Messeaufbau', Event: 'Eventhelfer', Gastro: 'Servicekraft', Technik: 'Technikhilfe', Transport: 'Transporthilfe', Inventur: 'Inventurhelfer', Auto: 'Autopflege', 'Büro': 'Bürohilfe', Logistik: 'Logistikhelfer', Verräumung: 'Regale auffüllen', IT: 'IT-Hilfe', Marketing: 'Marketing-Hilfe', Nachhilfe: 'Nachhilfe', Hausaufgaben: 'Hausaufgabenbetreuung', Bildung: 'Kurs oder Unterricht', Betreuung: 'Betreuung', Verein: 'Vereinshilfe' };
 const catVerb = c => CAT_VERB[c] || 'Aushilfe';
-function parseJob(txt) {
-  const t = ' ' + txt.toLowerCase().replace(/\s+/g, ' ') + ' ';
-  const f = {}, src = {};
-  const m1 = t.match(/(\d+|ein|eine|einen|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwölf|fünfzehn|zwanzig|dreißig|vierzig|fünfzig|hundert)\s+(leute|personen|\w*helfer\w*|mitarbeiter\w*|\w*kräfte|menschen|aushilfen|leuten)/);
-  if (m1) { f.people = num(m1[1]); src.people = m1[0].trim(); }
-  // Auftraggeber-Art nur aus eindeutigen Wörtern; ohne Treffer bleibt die gewählte Art (Entscheidung in aiparse)
-  const orgM = t.match(/(sportverein|förderverein|verein|e\.\s?v\.|ggmbh|schule|kita\b|träger|stiftung|gemeinde|initiative)/);
-  const compM = !orgM && t.match(/\b(gmbh|ug|firma|betrieb|filiale|unser(?:e|em)? (?:lager|betrieb|filiale|firma|markt))\b/);
-  if (orgM) { f.kind = 'org'; src.kind = orgM[0].trim(); } else if (compM) { f.kind = 'company'; src.kind = compM[0].trim(); }
-  for (const [c, re] of CATKEY) if (re.test(t)) { f.cat = c; src.cat = (t.match(re) || [])[0]; break; }
-  if (!f.cat && /vereinsfest/.test(t)) { f.cat = 'Event'; src.cat = 'vereinsfest'; }
-  if (!f.cat && /\bessen servieren\b/.test(t)) { f.cat = 'Gastro'; src.cat = 'essen servieren'; }
-  const licence = t.match(/führerschein(?:\s+(?:klasse\s+)?b\b)?/);
-  if (licence) { f.skills = licence[0]; src.skills = licence[0]; }
-  let day = null;
-  if (/übermorgen/.test(t)) day = 2; else if (/morgen/.test(t)) day = 1; else if (/heute|gleich|sofort|innerhalb|in den nächsten/.test(t)) day = 0;
-  const wd = t.match(/\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/); if (wd) day = nextWeekday(wd[1]);
-  if (/wochenende/.test(t) && day == null) day = nextWeekday('samstag');
-  const relative = t.match(/\bin\s+(\d+|einem|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\s+tagen?\b/);
-  if (relative) day = relative[1] === 'einem' ? 1 : num(relative[1]);
-  const date = t.match(/\b(\d{1,2})\.(\d{1,2})\.(?:(\d{4})(?!\d))?(?!\d)/);
-  if (date) {
-    const today = new Date(DAY0), year = date[3] ? +date[3] : today.getFullYear();
-    const target = new Date(year, +date[2] - 1, +date[1]);
-    if (target.getFullYear() === year && target.getMonth() === +date[2] - 1 && target.getDate() === +date[1]) {
-      if (!date[3] && target < today) target.setFullYear(year + 1);
-      // Kalendertage statt 24-Stunden-Blöcke: auch über die Zeitumstellung hinweg.
-      day = Math.round((Date.UTC(target.getFullYear(), target.getMonth(), target.getDate()) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / (24 * H));
-    } else day = null;
-  }
-  if (day != null) { f.day = day; src.day = date ? date[0] : relative ? relative[0] : day === 0 ? 'heute' : dayName(day); }
-  // Zeitspanne „von 8 bis 17 Uhr“ / „8–17 Uhr“ → Start + Dauer
-  const span = t.match(/(?:von|ab)?\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:uhr)?\s*(?:-|–|bis)\s*(\d{1,2})(?:[:.](\d{2}))?\s*uhr/);
-  if (span) { const a = +span[1] + (+(span[2] || 0)) / 60, b = +span[3] + (+(span[4] || 0)) / 60; if (b > a && b <= 24) { f.time = String(span[1]).padStart(2, '0') + ':' + (span[2] || '00'); src.time = span[0].trim(); f.spanDur = Math.round((b - a) * 2) / 2; } }
-  // „3 Tage“ / „3-tägig“ → mehrtägig (nicht „in 3 Tagen“)
-  const dd = t.match(/(\d+|zwei|drei|vier|fünf|sechs|sieben)\s*-?\s*(tage\b|tägig)/);
-  if (dd && t.slice(Math.max(0, dd.index - 3), dd.index) !== 'in ') { const n = num(dd[1]); if (n >= 2 && n <= 14) { f.days = n; src.days = dd[0].trim(); } }
-  const tm = !f.time && t.match(/(?:um|gegen|ab|von)?\s*(\d{1,2})(?::(\d{2}))?\s*uhr/);
-  if (tm) { f.time = String(tm[1]).padStart(2, '0') + ':' + (tm[2] || '00'); src.time = tm[0].trim(); }
-  const within = t.match(/innerhalb (?:von |der nächsten )?(\d+|einer|zwei|drei|vier) stunden?|in den nächsten (\d+|zwei|drei|vier) stunden/);
-  if (within || /dringend|sofort|asap|heute noch|kurzfristig/.test(t)) { f.express = true; src.express = within ? within[0] : 'Dringlichkeit erkannt'; }
-  if (within && !f.time) { const n = num(within[1] || within[2]) || 1; const s = new Date(Date.now() + Math.min(n, 2) * H); s.setMinutes(Math.ceil(s.getMinutes() / 15) * 15); f.time = hhmm(s.getTime()); f.day = dayIdx(s.getTime()); src.time = within[0]; }
-  const dm = t.match(/(?:für|ca\.?|etwa|rund)?\s*(\d+(?:[.,]\d+)?)(?:\s*(?:-|bis)\s*(\d+(?:[.,]\d+)?))?\s*(stunden?|std\.?|h)\b(?!\s*(?:lohn))/);
-  if (f.spanDur && !(dm && !/(€|euro)\s*(pro|die|je)\s*stunde/.test(dm[0]))) { f.dur = f.spanDur; src.dur = src.time; }
-  if (dm && !/(€|euro)\s*(pro|die|je)\s*stunde/.test(dm[0])) { const v = dm[2] ? (num(dm[1]) + num(dm[2])) / 2 : num(dm[1]); if (!(within && t.indexOf(dm[0]) >= t.indexOf(within[0]) && t.indexOf(dm[0]) < t.indexOf(within[0]) + within[0].length)) { f.dur = v; src.dur = dm[0].trim(); } }
-  const pm = t.match(/(\d+(?:[.,]\d+)?)\s*(€|euro\b|eur\b)(\s*(pro|die|je|in der)\s*(stunde|std|h)|\s*\/\s*(h|std))?/);
-  if (pm) {
-    const v = num(pm[1]);
-    if (pm[3]) { f.payType = 'hour'; f.rate = v; src.pay = pm[0].trim(); }
-    else if (/insgesamt|zusammen|gesamt|für alle/.test(t) && f.people > 1) { f.payType = 'person'; f.pay = Math.round(v / f.people); src.pay = pm[0].trim() + ' insgesamt'; }
-    else { f.payType = 'person'; f.pay = v; src.pay = pm[0].trim(); }
-  }
-  for (const c of CITY) {
-    const name = c.n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = c.n === 'Essen'
-      ? /(?:\b(?:in|bei|aus|nach)\s+essen\b(?!\s+(?:servier|koch|zubereit|verteil))|^ essen\s*[,;])/u
-      : new RegExp('(?<![\\p{L}])' + name + '(?![\\p{L}])', 'u');
-    if (re.test(t)) { f.city = c.n; src.city = c.n; break; }
-  }
-  if (!f.city || f.city === 'Köln') for (const d of Object.keys(KD)) if (t.includes(d.toLowerCase())) { f.city = 'Köln'; f.area = d; src.city = (src.city ? 'Köln-' : '') + d; break; }
-  if (f.city && !f.area) { // Stadtteil im Satz: „in Hagen Haspe“, „in Haspe“, „Hagen-Haspe“ (nur großgeschrieben und nach Ort oder in/nach/aus)
-    const o = ortBy(f.city), rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const hit = o && o.d.filter(p => new RegExp(`(?:${rx(f.city)}[\\s,(-]+|(?:^|\\s)(?:[Ii]n|[Nn]ach|[Aa]us|[Bb]ei|Stadtteil)\\s+)${rx(p.n)}(?![\\p{L}-])`, 'u').test(txt)).sort((a, b) => b.n.length - a.n.length)[0];
-    if (hit) { f.area = hit.n; src.city += '-' + hit.n; }
-  }
-  const risks = RISK.filter(([re]) => re.test(t)).map(([, lvl, msg]) => ({ lvl, msg }));
-  const miss = [];
-  if (!f.cat) miss.push('Tätigkeit'); if (f.day == null) miss.push('Datum'); if (!f.time) miss.push('Uhrzeit'); if (!f.dur) miss.push('Dauer'); if (!f.people) miss.push('Anzahl Personen'); if (f.pay == null && f.rate == null) miss.push('Vergütung'); if (!f.city) miss.push('Ort');
-  const def = CATDEF[f.cat] || [3, 16, 'mittel', []];
-  const sug = { dur: def[0], rate: def[1], phys: def[2], skills: def[3] };
-  const verb = catVerb(f.cat);
-  const title = f.people > 1 ? `${verb}: ${f.people} Personen gesucht` : verb + (f.city ? ' in ' + (f.area || f.city) : '');
-  return { f, src, risks, miss, sug, title };
-}
 
 // ================= Ablauf und Absagen: die Regeln =================
 // VerdienstDU vermittelt nur und ist kostenlos (10.12.2026). Auftraggeber und Helfer bezahlen sich direkt; die App fasst kein Geld an.
@@ -2736,11 +2659,11 @@ const PROTECT_ACT = {
 function draftFromJob(j, dup) {
   const t = new Date(j.t0 + (dup ? 7 * 24 * H : 0)), iso = isoDate(t.getTime());
   const [adr, meet = ''] = (j.meeting || '').split(MEET);
-  return Object.assign(newDraft(), { work: j.legal === 'selbst' ? 'selbst' : 'ich', own: { legal: 1 }, noHn: !!meet, meet, photos: ((LIVE ? API.photos?.get(j.id) : j.photos) || []).slice(), geo: LIVE && j.mine ? { lat: j.lat, lon: j.lon, city: j.city, label: adr || j.city, blurred: true, sure: true } : null, title: j.title, desc: j.desc, kind: j.kind, kindSet: true, cat: j.cat, city: j.city, ortLL: [j.lat, j.lon], area: j.area || '', addr: adr, date: iso, dateTo: (j.days || 1) > 1 ? isoDate(t.getTime() + ((j.days || 1) - 1) * 24 * H) : '', time: hhmm(t.getTime()), dur: j.dur, people: j.slots, pay: festOf(j) ? j.pay : null, rate: festOf(j) ? null : j.hourlyRate ?? (j.dur > 0 ? Math.ceil(j.pay / j.dur * 100 - 1e-6) / 100 : null), skills: (j.skills || []).join(', '), pre: !!j.pre, place: j.hybrid ? 'hybrid' : 'vorort', phys: j.phys, tools: j.tools === 'Alles Nötige mitbringen' ? '' : j.tools, express: j.express, bonus: j.bonus || 15, mode: dup ? 'bestaetigung' : j.mode, legal: j.legal, editId: dup ? null : j.id, touched: true });
+  return Object.assign(newDraft(), { work: j.legal === 'selbst' ? 'selbst' : 'ich', own: { legal: 1 }, noHn: !!meet, meet, photos: ((LIVE ? API.photos?.get(j.id) : j.photos) || []).slice(), geo: LIVE && j.mine ? { lat: j.lat, lon: j.lon, city: j.city, label: adr || j.city, blurred: true, sure: true } : null, title: j.title, desc: j.desc, kind: j.kind, kindSet: true, cat: j.cat, city: j.city, ortLL: [j.lat, j.lon], area: j.area || '', addr: adr, date: iso, dateTo: !dup && (j.days || 1) > 1 ? isoDate(t.getTime() + ((j.days || 1) - 1) * 24 * H) : '', time: hhmm(t.getTime()), dur: j.dur, people: j.slots, pay: festOf(j) ? j.pay : null, rate: festOf(j) ? null : j.hourlyRate ?? (j.dur > 0 ? Math.ceil(j.pay / j.dur * 100 - 1e-6) / 100 : null), skills: (j.skills || []).join(', '), pre: !!j.pre, phys: j.phys, tools: j.tools === 'Alles Nötige mitbringen' ? '' : j.tools, express: j.express, bonus: j.bonus || 15, mode: dup ? 'bestaetigung' : j.mode, legal: j.legal, editId: dup ? null : j.id, touched: true });
 }
 Object.assign(PROTECT_ACT, {
-  ownedit: async a => { const j = jobById(a.dataset.id); if (!canEditJob(j)) return; if (LIVE) await apiPhotos(j.id); S.draft = draftFromJob(j, false); S.ai = null; S.aiText = ''; S.wwMonth = null; S.reviewedDraft = null; go('erstellen'); },
-  owndup: async a => { const j = jobById(a.dataset.id); if (!j) return; if (LIVE) await apiPhotos(j.id); S.draft = draftFromJob(j, true); S.ai = null; S.aiText = ''; S.wwMonth = null; S.reviewedDraft = null; go('erstellen'); toast('Kopie angelegt, eine Woche später. Kurz prüfen, dann veröffentlichen.'); },
+  ownedit: async a => { const j = jobById(a.dataset.id); if (!canEditJob(j)) return; if (LIVE) await apiPhotos(j.id); S.draft = draftFromJob(j, false); S.wwMonth = null; S.reviewedDraft = null; go('erstellen'); },
+  owndup: async a => { const j = jobById(a.dataset.id); if (!j) return; if (LIVE) await apiPhotos(j.id); S.draft = draftFromJob(j, true); S.wwMonth = null; S.reviewedDraft = null; go('erstellen'); toast('Kopie angelegt, eine Woche später. Kurz prüfen, dann veröffentlichen.'); },
   ownwithdraw: a => { const j = jobById(a.dataset.id); if (!canWithdrawJob(j)) return; const L = assignments(j).filter(p => p.b.step >= 3), n = L.length;
     openSheet(`<div class="sh"><h2>Auftrag zurückziehen?</h2><span class="demo">Simuliert</span><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><p><b>${esc(j.title)}</b><br><span class="small mut">${when(j.t0)}${n ? ` · ${n} bestätigt` : ''}</span></p>${n ? (VORAB ? backLine(cent(L.reduce((x, p) => x + backOf(j, p.b), 0))) : `<p class="small" style="margin-top:8px">${n === 1 ? 'Die bestätigte Person bekommt' : `Die ${n} bestätigten Personen bekommen`} sofort Bescheid. Sag so früh wie möglich ab, sie planen mit dir.</p>`) : ''}<div class="sfoot"><button class="btn hot" data-act="ownwithdrawok" data-id="${j.id}">Zurückziehen</button></div>`); },
   ownwithdrawok: a => { const i = JOBS.findIndex(x => x.id === a.dataset.id); if (i < 0) return; const j = JOBS[i]; if (!canWithdrawJob(j)) return; JOBS.splice(i, 1); closeSheet(true); toast(`„${esc(j.title)}“ zurückgezogen.`); render(); }
@@ -3300,9 +3223,9 @@ const soonTxt = j => j.express && j.t0 - Date.now() < 6 * H ? `Start ${inMin(j.t
 function jobCard(j, e = econ(j), extra = '') {
   const need = (j.skills || []).filter(Boolean), tags = artTag(j) + kindLbl(j) + exTag(j)
     + (need.length || j.pre || withKids(j) ? `<span class="tag">${ic('check')}${need.length ? esc(need.slice(0, 2).join(', ')) : withKids(j) ? 'Führungszeugnis' : 'Vorkenntnisse'}</span>` : '')
-    + (j.slots > 1 ? `<span class="tag">${ic('users')}${free(j)} von ${j.slots} frei</span>` : '') + (j.hybrid ? `<span class="tag">${ic('globe')}Hybrid</span>` : '');
+    + (j.slots > 1 ? `<span class="tag">${ic('users')}${free(j)} von ${j.slots} frei</span>` : '');
   return `<article class="jc${j.id === S.sel ? ' sel' : ''}${j.express ? ' x' : ''}" data-kind="${j.kind}" role="button" tabindex="0" data-act="job" data-id="${j.id}">
-  <div class="jc-h"><h3>${esc(j.title)}</h3><div class="amt num">${geld(payOf(j))}${rateTxt(j) || spanOf(j) === 'multi' ? `<small>${[rateTxt(j), spanOf(j) === 'multi' ? 'pro Tag' : ''].filter(Boolean).join('<br>')}</small>` : ''}</div></div>
+  <div class="jc-h"><h3>${esc(j.title)}</h3><div class="amt num">${geld(payOf(j))}${rateTxt(j) || (j.days || 1) > 1 ? `<small>${[rateTxt(j), (j.days || 1) > 1 ? 'pro Tag' : ''].filter(Boolean).join('<br>')}</small>` : ''}</div></div>
   <p class="meta"><span>${ic('clock')}${soonTxt(j)} · ${jbDur(j)}</span><span>${ic('pin')}${j.remote ? 'Online' : `${esc([j.city, j.area].filter(Boolean).join('-'))} · ${km(e.kv)}`}</span></p>
   <div class="tags">${tags}</div>${extra}
 </article>`;
@@ -3427,8 +3350,8 @@ function openJob(id) {
   const chat = own ? '' : `<button type="button" class="iconbtn sh-cb" data-act="askjob" data-id="${j.id}" aria-label="${jobConversation(j) ? 'Gespräch öffnen' : 'Frage stellen'}">${ic('chat')}</button>`;
   openSheet(`<div class="sh job-head"><h2>${esc(j.title)}</h2>
     <button class="iconbtn" data-act="fav" data-id="${j.id}" aria-label="Merken" aria-pressed="${fav}">${fav ? icf('heart') : ic('heart')}</button><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
-  <div class="job-pay"><strong class="big num">${geld(payOf(j))}</strong>${artTag(j)}<span>${[festOf(j) ? '' : j.hourlyRate != null && j.dur > 0 ? `${stdTxt(j.dur)} × ${geld(j.hourlyRate)} brutto` : 'brutto', spanOf(j) === 'multi' ? 'pro Tag' : ''].filter(Boolean).join(' · ')}</span>${j.express ? `<span class="tag h">${ic('siren')}Eilt, ${geld(j.bonus)} Zuschlag enthalten</span>` : ''}</div>
-  <div class="facts">${fact('Beginn', when(j.t0))}${fact('Dauer', jbDur(j))}${fact('Ort', place + (j.hybrid && !j.remote ? ' · hybrid' : ''))}${fact('Entfernung', j.remote ? 'keine' : km(e.kv))}</div>
+  <div class="job-pay"><strong class="big num">${geld(payOf(j))}</strong>${artTag(j)}<span>${[festOf(j) ? '' : j.hourlyRate != null && j.dur > 0 ? `${stdTxt(j.dur)} × ${geld(j.hourlyRate)} brutto` : 'brutto', (j.days || 1) > 1 ? 'pro Tag' : ''].filter(Boolean).join(' · ')}</span>${j.express ? `<span class="tag h">${ic('siren')}Eilt, ${geld(j.bonus)} Zuschlag enthalten</span>` : ''}</div>
+  <div class="facts">${fact('Beginn', when(j.t0))}${fact('Dauer', jbDur(j))}${fact('Ort', place)}${fact('Entfernung', j.remote ? 'keine' : km(e.kv))}</div>
   ${jobPhotosHtml(j)}
   ${j.desc && j.desc.trim() !== j.title.trim() ? `<p class="job-desc">${esc(j.desc)}</p>` : ''}
   <div class="job-who">${jbPerson(j.owner, j.org, [j.reviews ? `★ ${fmt(j.rating, 1)} (${j.reviews})` : '', KINDS[j.kind][0]].filter(Boolean).join(' · ') + (LIVE ? '' : ` <span class="demo">${j.mine ? 'Demo-Auftrag' : 'Beispielauftrag'}</span>`), chat)}</div>
@@ -3451,7 +3374,7 @@ function locSheet() {
 }
 const secChips = q => `<button class="chip" style="flex:0 0 auto" data-act="fsec" data-v="" aria-pressed="${!q.secs.length}">Alle</button>` + SECTORS.map(([k, n, i]) => `<button class="chip" style="flex:0 0 auto" data-act="fsec" data-v="${k}" aria-pressed="${q.secs.includes(k)}">${ic(i)}${n}</button>`).join('');
 function filterSheet() {
-  const q = S.q, nMore = (q.kind !== 'all') + (q.place !== 'all') + (q.span !== 'all') + q.express + q.access;
+  const q = S.q, nMore = (q.kind !== 'all') + (q.span !== 'all') + q.express + q.access;
   openSheet(`<div class="sh"><h2>Filter</h2>${activeFilters() ? '<button class="btn ghost sm" data-act="reset">Zurücksetzen</button>' : ''}<button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <label class="f">Bezahlung</label>${seg('fart', [['all', 'Alle'], ['fest', 'Festpreis', 'tag'], ['std', 'Stundenlohn', 'clock']], q.art)}
   <label class="f">Wann</label>${seg('fwhen', [['all', 'Alle'], ['heute', 'Heute'], ['morgen', 'Morgen'], ['woche', 'Diese Woche'], ['wochenende', 'Wochenende']], q.when)}
@@ -3462,8 +3385,7 @@ function filterSheet() {
 </div>
   <details class="faq" id="fmore" ${S.fmore || nMore ? 'open' : ''} style="margin-top:14px"><summary><span>Weitere Filter</span>${nMore ? `<span class="tag g">${nMore} aktiv</span>` : ''}</summary>
   <label class="f">Auftraggeber</label>${seg('fkind', [['all', 'Alle'], ['private', 'Privat', 'home'], ['company', 'Firma', 'building'], ['org', 'Organisation', 'flag']], q.kind)}
-  <label class="f">Arbeitsort</label>${seg('fplace', [['all', 'Alle'], ['vorort', 'Vor Ort', 'pin'], ['hybrid', 'Hybrid', 'globe']], q.place)}
-  <label class="f">Dauer</label>${seg('fspan', [['all', 'Alle'], ['hours', 'Stundenweise'], ['day', 'Ganztägig'], ['multi', 'Mehrtägig']], q.span)}
+  <label class="f">Dauer</label>${seg('fspan', [['all', 'Alle'], ['hours', 'Stundenweise'], ['day', 'Ganztägig']], q.span)}
   <div class="list" style="margin-top:10px">
     <label class="row"><span class="grow"><b>Nur eilige Aufträge</b></span>${sw('f_express', q.express)}</label>
     <label class="row"><span class="grow"><b>Barrierearm</b></span>${sw('f_access', q.access)}</label>
@@ -3529,7 +3451,7 @@ function V_planer() {
   <div class="card pd"><h3>Feineinstellungen</h3>
     <div class="row2"><div><label class="f" for="pl_from">Von</label><input class="inp num" type="time" id="pl_from" value="${esc(p.from)}" aria-describedby="pl_time_error"></div><div><label class="f" for="pl_to">Bis</label><input class="inp num" type="time" id="pl_to" value="${esc(p.to)}" aria-describedby="pl_time_error"></div></div>
     <div id="pl_time_error" role="alert"></div>
-    <p class="tiny mut">Der Planer kombiniert eintägige Aufträge. Bestehende mehrtägige Buchungen werden an jedem Einsatztag auf Überschneidungen geprüft.</p>
+    <p class="tiny mut">Der Planer prüft auch bestehende Buchungen auf Überschneidungen.</p>
     <label class="f">Höchstens arbeiten</label>${seg('plwork', [[3, '3 Std.'], [5, '5 Std.'], [8, '8 Std.'], [10, '10 Std.']], p.maxWork || 10)}
     <div class="sec" style="margin-top:16px"><div class="rl"><label for="pl_km">Maximal entfernt (km)</label><b class="num" id="v_plkm">${p.maxKm} km</b></div>${rng('pl_km', 2, 60, 1, p.maxKm)}</div>
     <label class="f">Unterwegs mit</label>${seg('pltm', [['car', 'Auto', 'car'], ['bike', 'Fahrrad', 'bike'], ['oepnv', 'ÖPNV', 'train']], p.tm)}
@@ -3609,15 +3531,15 @@ function renderPlan() {
 // ---------- Auftrag erstellen ----------
 const isoDate = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 // ----- Erstellen: alles auf einer Seite, fast alles per Tipp, Gewähltes ist gelb: Aufklappliste, Kalender, Uhrzeit-Rad, − und +, Adresse -----
-const WW_WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], WW_MAXDAYS = 14;
+const WW_WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const wwToday = () => isoDate(DAY0 + 2 * H), wwAdd = (v, n) => isoDate(new Date(v + 'T12:00').getTime() + n * 24 * H);
 const wwDayLbl = v => { const t = new Date(v + 'T12:00'); return `${v === wwToday() ? 'Heute, ' : v === wwAdd(wwToday(), 1) ? 'Morgen, ' : ''}${WW_WD[t.getDay()]} ${t.getDate()}.${t.getMonth() + 1}.`; };
 const wwMin = t => { const [h, m] = String(t || '').split(':').map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
 const wwHM = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
 const wwNowMin = () => { const n = new Date(); return Math.ceil((n.getHours() * 60 + n.getMinutes() + 15) / 15) * 15; }; // frühestens in 15 Min., auf Viertelstunden
 const wwSoon = d => { const m = wwNowMin(); if (d.date === wwToday() && m < 1440 && (wwMin(d.time) ?? 0) < m) d.time = wwHM(m); }; // heute: voreingestellte Uhrzeit ist schon vorbei
-const wwMulti = d => !!d.multi || !!d.dateTo;
-const wwOwn = (d, ...k) => { d.own = Object.assign({}, d.own); k.forEach(x => { d.own[x] = 1; }); d.touched = true; }; // selbst gewählt: „Felder ausfüllen“ löscht es nicht
+const wwMulti = d => draftDays(d) > 1; // nur noch beim Bearbeiten älterer Aufträge (R79)
+const wwOwn = (d, ...k) => { d.own = Object.assign({}, d.own); k.forEach(x => { d.own[x] = 1; }); d.touched = true; }; // selbst gewählt
 // Monatskalender zum Antippen. S.wwMonth = geblätterter Monat „JJJJ-MM“, sonst der Monat des gewählten Tages
 const wwMonth = d => S.wwMonth || (d.date && d.date >= wwToday() ? d.date : wwToday()).slice(0, 7);
 const wwMonthAdd = (m, n) => { const t = new Date(m + '-01T12:00'); t.setMonth(t.getMonth() + n); return isoDate(t.getTime()).slice(0, 7); };
@@ -3732,21 +3654,10 @@ function wwSetGeo(p, label) {
 const crRender = a => { const q = `[data-act=${a.dataset.act}]` + ['v', 'd'].filter(k => a.dataset[k]).map(k => `[data-${k}="${a.dataset[k]}"]`).join(''); render(); $(q)?.focus({ preventScroll: true }); };
 const WW_ACT = {
   wwday: a => {
-    const d = S.draft; if (!d) return; const v = a.dataset.v, multi = wwMulti(d);
-    if (multi && d.own?.date && d.date && !d.dateTo && v > d.date) {
-      if (draftDays({ date: d.date, dateTo: v }) > WW_MAXDAYS) return toast(`Höchstens ${WW_MAXDAYS} Tage am Stück. Längere Einsätze bitte als mehrere Aufträge anlegen.`);
-      d.dateTo = v;
-    } else {
-      const n = S.ai?.f.days || 1; // Zahl der Tage stand schon im Satz: letzter Tag ergibt sich
-      d.dateTo = multi && n > 1 && n <= WW_MAXDAYS && !d.own?.date ? wwAdd(v, n - 1) : ''; d.multi = multi; d.date = v;
-    }
+    const d = S.draft; if (!d) return; const v = a.dataset.v, n = draftDays(d);
+    d.date = v; d.dateTo = n > 1 ? wwAdd(v, n - 1) : ''; // älterer Auftrag über mehrere Tage: Anzahl der Tage bleibt
     if (!d.own?.time) wwSoon(d);
     wwOwn(d, 'date'); crRender(a);
-  },
-  wwspan: a => {
-    const d = S.draft; if (!d) return; d.multi = a.dataset.v === 'multi';
-    if (!d.multi) d.dateTo = '';
-    d.touched = true; crRender(a);
   },
   wwmonth: a => { const d = S.draft; if (!d) return; S.wwMonth = wwMonthAdd(wwMonth(d), +a.dataset.d); crRender(a); },
   wwstep: a => {
@@ -3791,10 +3702,11 @@ function workSet(d) {
 }
 const WORK_RES = { haushalt: 'Minijob im Haushalt', kurzfristig: 'Kurzfristige Anstellung', org: 'Anstellung bei eurer Organisation', selbst: 'Festpreis' };
 function crWorkHtml(d) {
-  const opt = (v, icon, t, s, L) => `<button type="button" class="wk-o" data-act="workpick" data-v="${v}" aria-pressed="${d.work === v}"><b>${ic(icon)}${t}</b><small>${s}</small><span class="wk-k">${L.map(x => `<span>${ic('check')}${x}</span>`).join('')}</span></button>`;
-  const only = stdOnly(d);
-  return `<div class="wk${only ? ' one' : ''}">${only ? '' : opt('selbst', 'tag', 'Festpreis', 'Ohne Anmeldung', ['Helfer entscheidet, wie', d.cat === 'Transport' ? 'Helfer hat eigenes Fahrzeug' : 'Helfer bringt alles mit', 'Arbeitet nicht im Team'])}${opt('ich', 'clock', 'Stundenlohn', 'Mit Anmeldung', ['Du leitest an', 'Dein Werkzeug oder Team', 'Mindestlohn gilt'])}</div>
-    <p class="wk-n">${only ? stdWhy(d) : 'Du bist für die richtige Wahl verantwortlich.'}${d.work ? ' <button class="lnk" type="button" data-act="workinfo">Mehr dazu</button>' : ''}</p>`;
+  const opt = (v, icon, t, s, L) => `<button type="button" class="wk-o" data-act="workpick" data-v="${v}" aria-pressed="${d.work === v}">${ic(icon)}<b>${t}</b><small>${s}</small><span class="wk-k">${L.map(([k, x]) => `<span><i>${k}</i>${x}</span>`).join('')}</span></button>`;
+  // Beide Felder beantworten dieselben vier Punkte, Zeile für Zeile auf gleicher Höhe
+  const only = stdOnly(d), W = d.cat === 'Transport' ? 'Fahrzeug' : 'Werkzeug';
+  return `<div class="wk${only ? ' one' : ''}">${only ? '' : opt('selbst', 'tag', 'Festpreis', 'Ohne Anmeldung', [['Arbeitsweise', 'Helfer entscheidet'], [W, 'Vom Helfer'], ['Mitarbeit', 'Eigenständig'], ['Bezahlung', 'Fester Betrag']])}${opt('ich', 'clock', 'Stundenlohn', 'Mit Anmeldung', [['Arbeitsweise', 'Du entscheidest'], [W, 'Von dir'], ['Mitarbeit', 'In deinem Team'], ['Bezahlung', 'Pro Stunde']])}</div>
+    ${only || d.work ? `<p class="wk-n">${only ? stdWhy(d) : ''}${d.work ? ' <button class="lnk" type="button" data-act="workinfo">Mehr dazu</button>' : ''}</p>` : ''}`;
 }
 const crWorkSig = d => [d.work, d.legal, stdOnly(d) ? stdWhy(d) : '', d.cat === 'Transport'].join();
 // Der Preis fragt nur, was zur Wahl passt
@@ -3829,7 +3741,7 @@ Object.assign(WW_ACT, {
   workinfo: () => workInfo(),
   crjump: a => { const f = $('#d_' + a.dataset.k); if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); } }
 });
-// Mehrtägig: Tage aus Von–Bis-Datum (1 = eintägig)
+// Ältere Aufträge über mehrere Tage: Anzahl aus Von–Bis-Datum (1 = eintägig)
 const draftDays = d => { if (!d.date || !d.dateTo || d.dateTo <= d.date) return 1; return Math.round((new Date(d.dateTo + 'T12:00') - new Date(d.date + 'T12:00')) / 864e5) + 1; };
 // Art des Auftraggebers kommt aus dem Konto (Privat, Firma, Organisation), keine Auswahl beim Erstellen
 const accountKind = () => LIVE ? (API.prof && ['company', 'org'].includes(API.prof.kind) ? API.prof.kind : 'private') : S.role === 'company' ? 'company' : 'private';
@@ -3837,7 +3749,7 @@ const accountKind = () => LIVE ? (API.prof && ['company', 'org'].includes(API.pr
 const autoTitle = d => d.cat ? catVerb(d.cat) + ((d.area || d.city) ? ' in ' + (d.area || d.city) : '') : '';
 function newDraft() {
   const co = accountKind() !== 'private';
-  return { title: '', desc: '', kind: accountKind(), cat: '', area: '', addr: '', geo: null, ...(co && !LIVE ? { city: 'Köln', ortLL: [50.938, 6.96] } : ortMine()), date: isoDate(DAY0 + 24 * H), dateTo: '', time: '10:00', dur: null, people: 1, pay: null, rate: null, skills: '', pre: false, place: 'vorort', phys: 'mittel', tools: '', express: false, bonus: 15, mode: 'bestaetigung', work: '', legal: empLegal({ kind: accountKind() }), hn: '', noHn: false, meet: '' };
+  return { title: '', desc: '', kind: accountKind(), cat: '', area: '', addr: '', geo: null, ...(co && !LIVE ? { city: 'Köln', ortLL: [50.938, 6.96] } : ortMine()), date: isoDate(DAY0 + 24 * H), dateTo: '', time: '10:00', dur: null, people: 1, pay: null, rate: null, skills: '', pre: false, phys: 'mittel', tools: '', express: false, bonus: 15, mode: 'bestaetigung', work: '', legal: empLegal({ kind: accountKind() }), hn: '', noHn: false, meet: '' };
 }
 function draftCalc(d) {
   const std = d.work === 'ich', ok = v => Number.isFinite(v) && v > 0; // Betrag pro Person (bei mehreren Tagen pro Tag)
@@ -3872,7 +3784,6 @@ function draftChecks(d) {
   if (d.editId && !canChangeJob(jobById(d.editId))) out.push({ lvl: 'stop', f: 'title', msg: 'Dieser Auftrag kann nicht mehr geändert werden. Nach einer bestätigten Buchung bleiben die Konditionen verbindlich.' });
   const addr = addrState(d); if (addr) out.push({ lvl: 'stop', ...addr }); // Straße, Stadtteil, Hausnummer (orte.js, R46/R47)
   if (crPartBad(d)) out.push({ lvl: 'stop', f: 'area', msg: 'Hier nur den Stadtteil. Die Straße gehört in das Feld darunter.' });
-  if (d.dateTo && d.date && d.dateTo < d.date) out.push({ lvl: 'stop', f: 'dateTo', msg: 'Der letzte Tag muss am ersten Tag oder danach liegen.' });
   if (d.people != null && (!Number.isInteger(d.people) || d.people < 1 || d.people > 200)) out.push({ lvl: 'stop', f: 'people', msg: 'Bitte gib eine ganze Personenzahl zwischen 1 und 200 an.' });
   if (d.dur != null && (!Number.isFinite(d.dur) || d.dur < 0.5 || d.dur > 12)) out.push({ lvl: 'stop', f: 'dur', msg: 'Die Dauer muss zwischen 0,5 und 12 Stunden pro Tag liegen.' });
   else if (d.dur != null && Math.abs(d.dur * 10 - Math.round(d.dur * 10)) > 1e-6) out.push({ lvl: 'stop', f: 'dur', msg: 'Dauer bitte mit höchstens einer Stelle nach dem Komma, zum Beispiel 2,5.' });
@@ -3898,8 +3809,7 @@ function draftChecks(d) {
   else if (d.kind !== 'private' && d.legal === 'haushalt') out.push({ lvl: 'stop', f: 'legal', msg: 'Das Haushaltsscheck-Verfahren gilt nur für Privathaushalte. Für Firmen passt die kurzfristige Beschäftigung, für Vereine und Träger die Anstellung bei der Organisation.' });
   else if (d.legal === 'haushalt' && (d.people || 1) > 2) out.push({ lvl: 'proof', msg: `Haushaltsscheck für ${d.people} Personen: Jede Person braucht eine eigene Anmeldung bei der Minijob-Zentrale. Bei so vielen Helfern prüfen, ob ein anderes Modell passt.` });
   if (d.kind === 'private' && d.legal === 'kurzfristig') out.push({ lvl: 'info', msg: 'Kurzfristige Beschäftigung setzt eine eigene Lohnabrechnung voraus. Privathaushalte nutzen meist den Haushaltsscheck.' });
-  if (c.days > 14) out.push({ lvl: 'stop', f: 'dateTo', msg: 'Höchstens 14 Tage am Stück. Längere Einsätze bitte als mehrere Aufträge anlegen (Terminserien sind geplant).' });
-  else if (c.days > 1) out.push({ lvl: d.legal === 'kurzfristig' ? 'proof' : 'info', msg: `${c.days} Einsatztage, Vergütung pro Tag. ${d.legal === 'kurzfristig' ? `Jeder Tag zählt bei den Helfern auf die Grenze von ${SHORT_DAYS} Arbeitstagen im Jahr.` : ''}`.trim() });
+  if (c.days > 1) out.push({ lvl: d.legal === 'kurzfristig' ? 'proof' : 'info', msg: `${c.days} Einsatztage, Vergütung pro Tag. ${d.legal === 'kurzfristig' ? `Jeder Tag zählt bei den Helfern auf die Grenze von ${SHORT_DAYS} Arbeitstagen im Jahr.` : ''}`.trim() });
   if (d.work === 'selbst' && (d.people || 1) > 2) out.push({ lvl: 'proof', msg: `${d.people} Personen für dieselbe Aufgabe? Dann passt meist Stundenlohn.` });
   if (d.legal === 'selbst') out.push({ lvl: 'info', msg: 'Dein Betrag ist der Endpreis. Berechnet die Person Umsatzsteuer, ist sie darin enthalten.' });
   if (d.cat === 'Nachhilfe' && d.kind === 'private') out.push({ lvl: 'info', msg: 'Reine Hausaufgabenbetreuung statt Fachunterricht? Dann wähle „Hausaufgaben“, die geht auch als Minijob im Haushalt.' });
@@ -3913,44 +3823,28 @@ const chkIcon = l => l === 'ok' ? ic('check') : l === 'stop' ? ic('ban') : l ===
 const chkCls = l => l === 'ok' ? 'g' : l === 'stop' ? 'h' : l === 'proof' ? 'w' : '';
 function V_erstellen() {
   if (!S.draft) S.draft = newDraft();
-  const d = S.draft, co = d.kind === 'company', ai = S.ai;
-  const example = co ? 'Fünf Lagerhelfer in Köln, morgen um 9 Uhr, 6 Stunden, 16 € pro Stunde.' : 'Hecke schneiden in Köln, morgen um 14 Uhr, 60 €.';
+  const d = S.draft, co = d.kind === 'company';
   const mc = k => S.draftErr === d && (d[k] == null || d[k] === '') ? ' miss' : '';
   const free = '<i class="cr-free">(optional)</i>';
   const card = (n, title, body, id = '') => `<section class="card cr-s" data-step="${n}"${id ? ` id="${id}"` : ''}><h2><i class="cr-n" aria-hidden="true">${n}</i><span>${title}</span></h2>${body}</section>`;
   workSet(d);
   return `<div class="page cr">${pageHead(d.editId ? 'Auftrag bearbeiten' : 'Auftrag erstellen')}${againNote(d)}
-  ${d.editId ? '' : `<div class="card cr-ai"><label class="f" for="aiText">Auftrag in einem Satz ${free}</label>
-    <textarea class="inp" id="aiText" rows="2" placeholder="z. B. ${esc(example)}">${esc(S.aiText || '')}</textarea>
-    <div class="acts"><button class="btn sm" data-act="aiparse">Felder ausfüllen</button></div>
-    ${ai ? `<p class="cr-done" id="aiDone" role="status"></p>${aiSug(ai)}` : ''}</div>`}
   ${card(1, 'Was ist zu tun?', `${crCats(d)}
     <label class="f" for="d_title">Titel ${free}</label><input class="inp" id="d_title" data-in="title" value="${esc(d.title)}" placeholder="${esc(autoTitle(d) || (co ? 'z. B. Lagerhelfer gesucht' : 'z. B. Hilfe im Garten'))}">
     <label class="f" for="d_desc"><span id="descL"></span></label><textarea class="inp" id="d_desc" data-in="desc" rows="3" placeholder="Etage, Gewicht, Besonderheiten">${esc(d.desc)}</textarea>
     ${crPhotosHtml(d)}`)}
-  ${card(2, 'Wann?', `<div class="seg" role="group" aria-label="Ein Tag oder mehrere">${[['one', 'Ein Tag'], ['multi', 'Mehrere Tage']].map(([v, l]) => `<button type="button" data-act="wwspan" data-v="${v}" aria-pressed="${wwMulti(d) === (v === 'multi')}">${l}</button>`).join('')}</div>
-    ${wwMulti(d) ? `<p class="cr-hint">${d.own?.date && d.date && !d.dateTo ? 'Jetzt den letzten Tag antippen.' : 'Ersten Tag antippen, dann den letzten.'}</p>` : ''}
-    <div class="cw"><div>${wwCalHtml(d)}</div><div class="cw-t">${wwTimeHtml(d)}</div></div>
+  ${card(2, 'Wann?', `<div class="cw"><div>${wwCalHtml(d)}</div><div class="cw-t">${wwTimeHtml(d)}</div></div>
     <div class="row2 ww-steps">${wwStep('dur', wwMulti(d) ? 'Std. pro Tag' : 'Dauer in Std.', `<input class="inp num" type="number" inputmode="decimal" min="0.5" max="12" step="any" id="d_dur" data-in="dur" value="${d.dur ?? ''}" placeholder="–">`, ' <i class="cr-free" id="durFree" hidden>(optional)</i>')}${wwStep('people', 'Personen', `<input class="inp num${mc('people')}" type="number" inputmode="numeric" min="1" max="200" id="d_people" data-in="people" value="${d.people ?? ''}" placeholder="–">`)}</div>`)}
   ${card(3, 'Wo?', `${crWhereHtml(d)}<p class="cr-note">${ic('lock')}<span>Die Straße sehen nur bestätigte Helfer.</span></p>`, 'crWhere')}
   ${card(4, 'Festpreis oder Stundenlohn?', `<div id="crWork" data-sig="${crWorkSig(d)}">${crWorkHtml(d)}</div>`)}
   ${card(5, 'Was zahlst du?', `<div id="crPay" data-sig="${crPaySig(d)}">${crPayHtml(d)}</div>`)}
-  <section class="card cr-s" id="moreopt"><details class="faq cr-more" id="crMore"><summary><span>Weitere Angaben ${free}</span></summary><span class="f">Körperlich</span>${seg('dphys', [['leicht', 'Leicht'], ['mittel', 'Mittel'], ['schwer', 'Schwer']], d.phys, 'aria-label="Körperliche Anforderung"')}
-    <span class="f">Arbeitsort</span>${seg('dplace', [['vorort', 'Vor Ort', 'pin'], ['hybrid', 'Hybrid', 'globe']], d.place, 'aria-label="Arbeitsort"')}
-    <label class="f" for="d_skills">Das sollte man können ${free}</label><input class="inp" id="d_skills" data-in="skills" value="${esc(d.skills)}" placeholder="z. B. Führerschein B">
+  <section class="card cr-s" id="moreopt"><details class="faq cr-more" id="crMore"><summary><span>Weitere Angaben ${free}</span></summary><label class="f" for="d_skills">Das sollte man können ${free}</label><input class="inp" id="d_skills" data-in="skills" value="${esc(d.skills)}" placeholder="z. B. Führerschein B">
     <div id="toolsF"><label class="f" for="d_tools">Gestellte Materialien ${free}</label><input class="inp" id="d_tools" data-in="tools" value="${esc(d.tools)}" placeholder="z. B. Handschuhe, Werkzeug"></div>
     <label class="cr-sw"><span class="grow"><b>Vorkenntnisse nötig</b><small>z. B. Fachwissen oder Erfahrung</small></span>${sw('d_pre', d.pre)}</label></details></section>
   <section class="card cr-s cr-end"><h2>Zusammenfassung</h2><div class="ww-sum" id="wwSum" aria-live="polite"></div>
     <div id="dchecks" aria-live="polite"></div>
     <details class="faq" id="draftCosts"><summary>${VORAB ? 'Über die App' : 'Gesamtkosten'} <strong id="draftTotal"></strong></summary><div id="dbrk"></div></details>
     <div class="cr-pub" id="dcost"></div></section></div>`;
-}
-function aiSug(ai) {
-  const sug = [];
-  if (!S.draft.dur) sug.push(`<button class="chip" data-act="sugg" data-k="dur">${ic('spark')}Dauer ${hrs(ai.sug.dur)} übernehmen</button>`);
-  sug.push(`<button class="chip" data-act="sugg" data-k="rate">${ic('spark')}${eur(ai.sug.rate)} pro Stunde übernehmen</button>`); // nur bei Stundenlohn sichtbar
-  if (ai.sug.skills.length) sug.push(`<button class="chip" data-act="sugg" data-k="skills">${ic('spark')}Fähigkeiten: ${esc(ai.sug.skills.join(', '))}</button>`);
-  return sug.length ? `<div id="draftSuggestions"><p class="small mut" style="margin-top:12px">Vorschläge für ${esc(ai.f.cat || 'diese Tätigkeit')}, per Tipp übernehmen:</p><div class="chips" style="margin-top:6px;flex-wrap:wrap">${sug.join('')}</div></div>` : '';
 }
 // Fehler direkt am Feld: rotes „!“ mit kurzem Text, erst nach dem Tipp auf „Veröffentlichen“ (S.draftErr), verschwindet beim Korrigieren
 function draftAnchor(k) {
@@ -3985,8 +3879,6 @@ function updateDraftUI() {
   { const b = $('#crPay'); if (b && b.dataset.sig !== crPaySig(d)) { b.innerHTML = crPayHtml(d); b.dataset.sig = crPaySig(d); } } // andere Wahl: anderes Preisfeld
   { const fest = d.work === 'selbst', dl = $('#descL'), df = $('#durFree'), tf = $('#toolsF'); if (dl) dl.innerHTML = fest ? 'Was soll fertig sein?' : 'Beschreibung <i class="cr-free">(optional)</i>'; if (df) df.hidden = !fest; if (tf) tf.hidden = fest; }
   const ch = draftChecks(d), c = ch.calc;
-  const done = $('#aiDone');
-  if (done) { const m = missingDraftFields(d).map(k => DRAFT_LABELS[k]); if (addrState(d)) m.push('Adresse'); if (!d.work) m.push('Festpreis oder Stundenlohn'); done.innerHTML = `${ic(m.length ? 'info' : 'check')}<span>${m.length ? `Ausgefüllt. Unten fehlt noch: <b>${[...new Set(m)].join(', ')}</b>` : 'Alles ausgefüllt. Bitte unten kurz prüfen.'}</span>`; }
   // Nummer wird zum Haken, sobald im Abschnitt nichts mehr fehlt
   const STEP = { title: 1, cat: 1, desc: 1, date: 2, dateTo: 2, time: 2, dur: 2, people: 2, addr: 3, hn: 3, meet: 3, city: 3, area: 3, legal: 4, pay: 5, rate: 5, bonus: 5 }, open = new Set(ch.list.filter(x => x.lvl === 'stop').map(x => STEP[x.f])); if (!d.work) open.add(5);
   for (const n of [1, 2, 3, 4, 5]) { const b = $(`.cr-s[data-step="${n}"] .cr-n`); if (b) { b.classList.toggle('ok', !open.has(n)); b.innerHTML = open.has(n) ? n : ic('check'); } }
@@ -3995,13 +3887,6 @@ function updateDraftUI() {
   if (pi) pi.innerHTML = d.work === 'selbst' ? (d.desc || '').trim() ? '' : jump('desc', 'Was soll fertig sein? Oben eintragen')
     : !(d.dur > 0) ? jump('dur', 'Dauer oben eintragen') : c.per != null ? `${stdTxt(d.dur)} × ${eur2(d.rate)} = <b>${eur2(c.per)}</b>${c.days > 1 ? ' pro Tag' : ''}` : `Mindestlohn: ${eur2(wage)}`;
   const ws = $('#wwSum'); if (ws) { const t = wwSummary(d); ws.innerHTML = t; ws.hidden = !t; }
-  const suggestions = $('#draftSuggestions');
-  if (suggestions) {
-    for (const button of suggestions.querySelectorAll('button')) {
-      button.hidden = button.dataset.k === 'dur' ? d.dur > 0 : button.dataset.k === 'rate' ? d.work !== 'ich' || d.rate > 0 : !!d.skills;
-    }
-    suggestions.hidden = !suggestions.querySelector('button:not([hidden])');
-  }
   $('#draftTotal').textContent = c.per != null && d.people ? eur2(VORAB ? c.base + c.bonus + c.fee : c.total) : '–'; // Abgaben an die Minijob-Zentrale gehen nicht über die App
   const hints = ch.list.filter(x => x.lvl === 'info' || x.lvl === 'proof');
   $('#dchecks').innerHTML = hints.length ? `<details class="faq dhints"><summary><span>Hinweise zu diesem Auftrag</span><span class="tag">${hints.length}</span></summary><ul class="dh-list">${hints.map(x => `<li>${chkIcon(x.lvl)}<span>${esc(x.msg)}${x.act ? ` <button class="lnk" data-act="${x.act[0]}" data-v="${x.act[1]}">${x.act[2]}</button>` : ''}</span></li>`).join('')}</ul></details>` : '';
@@ -4241,7 +4126,7 @@ function V_nachfrage() {
 
 // Ehrlicher Stand (Leitplanke 3): Demo und echte App getrennt. Bei neuen Funktionen hier mitpflegen.
 const STATUS = {
-  real: ['Festpreis (ohne Anmeldung) oder Stundenlohn (mit Anmeldung) je Auftrag, klare Fälle nur mit Anmeldung, Haushaltsscheck nur laut Tätigkeitskatalog der Minijob-Zentrale (auch auf dem Server geprüft)', 'Festpreis: Helfer geben vor der Bestätigung an, ob als Unternehmer oder privat', 'Vertragsübersicht beim Bestätigen, danach unveränderlich', '„Vertrag widerrufen“ mit Eingangsbestätigung (Datum, Uhrzeit), auch bei gesperrtem Konto', 'Melden ohne Konto, Entscheidung mit Begründung, Einspruch in der App', 'Eigene Daten herunterladen (JSON)', 'Arbeitsvertrag zum Ausdrucken bei Anstellung (PDF, ausgefüllt aus dem Auftrag)', 'Branche und Hinweis auf Sofortmeldung beim ersten Bestätigen einer Firma', 'Karte mit Aufträgen in ganz Deutschland (OpenStreetMap, hell und dunkel), Pins mit Tätigkeit, Betrag und Dauer, Bündel zum Hineinzoomen', 'Filter: Festpreis oder Stundenlohn, Zeit, Kategorien, Vorkenntnisse, Arbeitsort, Dauer, Auftraggeber-Art, Mindestbetrag; Sortierung erklärt', 'Auftragsdetail: Betrag, Beginn, Dauer, Ort und Entfernung auf einen Blick, Regeln aufklappbar', 'Annehmen ohne Formular; Verifizierung einmal vor der ersten Buchung', 'Ablauf in drei Schritten: Bestätigt, „Ich bin da“ (Auftraggeber bestätigt), „Fertig melden“. Immer nur der Knopf, der dran ist', 'Probleme melden (nicht erschienen, niemand da, nicht in Ordnung) mit Grund; Zustimmung oder Widerspruch, Schweigen 48 Std. = Zustimmung, Streitfall mit fester Regel nach 14 Tagen', 'Festpreis: ein Betrag für das Ergebnis. Stundenlohn: Lohn × gearbeitete Stunden, nie unter Mindestlohn', 'Auftrag erstellen per Satz oder Formular, Prüfung von Mindestlohn, Pflichtangaben und Schwarzarbeit-Mustern', 'Stammhelfer merken nach einem abgeschlossenen Einsatz, Auftrag direkt anbieten', 'VerdienstDU ist kostenlos: keine Gebühr, den Lohn zahlt der Auftraggeber direkt', 'Bewertungen mit Stichworten, verdeckt bis beide bewertet haben, eine Antwort; Abzeichen nur aus abgeschlossenen Einsätzen', 'Schutz vor Abzocke: vor der Bestätigung kurze Fragen ohne Kontaktdaten, danach freier Chat', 'Verdienst mit Verlauf, Grenzen für Minijob und kurzfristige Beschäftigung, Jahresübersicht für die Steuer', 'Gruppen: gemeinsam einen Auftrag annehmen, jede Person stimmt selbst zu', 'Lia beantwortet Fragen zur App nach festen Regeln und übergibt an den Support', 'Ideen & Wünsche mit Abstimmung (nur in diesem Browser)', 'Unterste Leiste mit fünf Bereichen, überall gleiche Namen; am Handy Lia nur auf Karte, Hilfe und Konto'],
+  real: ['Festpreis (ohne Anmeldung) oder Stundenlohn (mit Anmeldung) je Auftrag, klare Fälle nur mit Anmeldung, Haushaltsscheck nur laut Tätigkeitskatalog der Minijob-Zentrale (auch auf dem Server geprüft)', 'Festpreis: Helfer geben vor der Bestätigung an, ob als Unternehmer oder privat', 'Vertragsübersicht beim Bestätigen, danach unveränderlich', '„Vertrag widerrufen“ mit Eingangsbestätigung (Datum, Uhrzeit), auch bei gesperrtem Konto', 'Melden ohne Konto, Entscheidung mit Begründung, Einspruch in der App', 'Eigene Daten herunterladen (JSON)', 'Arbeitsvertrag zum Ausdrucken bei Anstellung (PDF, ausgefüllt aus dem Auftrag)', 'Branche und Hinweis auf Sofortmeldung beim ersten Bestätigen einer Firma', 'Karte mit Aufträgen in ganz Deutschland (OpenStreetMap, hell und dunkel), Pins mit Tätigkeit, Betrag und Dauer, Bündel zum Hineinzoomen', 'Filter: Festpreis oder Stundenlohn, Zeit, Kategorien, Vorkenntnisse, Dauer, Auftraggeber-Art, Mindestbetrag; Sortierung erklärt', 'Auftragsdetail: Betrag, Beginn, Dauer, Ort und Entfernung auf einen Blick, Regeln aufklappbar', 'Annehmen ohne Formular; Verifizierung einmal vor der ersten Buchung', 'Ablauf in drei Schritten: Bestätigt, „Ich bin da“ (Auftraggeber bestätigt), „Fertig melden“. Immer nur der Knopf, der dran ist', 'Probleme melden (nicht erschienen, niemand da, nicht in Ordnung) mit Grund; Zustimmung oder Widerspruch, Schweigen 48 Std. = Zustimmung, Streitfall mit fester Regel nach 14 Tagen', 'Festpreis: ein Betrag für das Ergebnis. Stundenlohn: Lohn × gearbeitete Stunden, nie unter Mindestlohn', 'Auftrag erstellen auf einer Seite, Prüfung von Mindestlohn, Pflichtangaben und Schwarzarbeit-Mustern', 'Stammhelfer merken nach einem abgeschlossenen Einsatz, Auftrag direkt anbieten', 'VerdienstDU ist kostenlos: keine Gebühr, den Lohn zahlt der Auftraggeber direkt', 'Bewertungen mit Stichworten, verdeckt bis beide bewertet haben, eine Antwort; Abzeichen nur aus abgeschlossenen Einsätzen', 'Schutz vor Abzocke: vor der Bestätigung kurze Fragen ohne Kontaktdaten, danach freier Chat', 'Verdienst mit Verlauf, Grenzen für Minijob und kurzfristige Beschäftigung, Jahresübersicht für die Steuer', 'Gruppen: gemeinsam einen Auftrag annehmen, jede Person stimmt selbst zu', 'Lia beantwortet Fragen zur App nach festen Regeln und übergibt an den Support', 'Ideen & Wünsche mit Abstimmung (nur in diesem Browser)', 'Unterste Leiste mit fünf Bereichen, überall gleiche Namen; am Handy Lia nur auf Karte, Hilfe und Konto'],
   sim: ['Alle Aufträge, Personen, Firmen und Bewertungen sind Beispiele', 'Zusagen, Antworten im Chat und Mitteilungen (Job-Alarm, Verdienst-Alarm)', 'Weitergabe der Daten für die Anmeldung an den Auftraggeber', 'Verifizierung (Daten bleiben in diesem Browser, keine Fotos)', 'Support-Chat'],
   plan: ['E-Mail-Versand von Vertragsübersicht, Hinweis auf neue Anfragen, Widerrufsbestätigung und Meldungsbestätigung (Server-Funktion fertig, verschickt erst, wenn der Schlüssel des Mail-Dienstes eingetragen ist)', 'DAC7-Meldung an das Bundeszentralamt für Steuern (nur Übersicht für Betreiber vorbereitet)', 'Premium für Auftraggeber (freiwillig): Auftrag hervorheben, Stammhelfer zuerst, wiederkehrende Aufträge, Belege für die Steuer', '„Geld gesichert“: Bezahlung vorab, später als Premium', 'Anmeldedaten zusätzlich Ende-zu-Ende verschlüsselt', 'Identitätsprüfung über einen Dienstleister (Ausweis, Selfie)', 'Stammhelfer zuerst fragen, bevor ein Auftrag öffentlich wird', 'Firmenkonto mit Team, Standorten und Rechnungen', 'Fest anstellen über die App (Vermittlung, erst nach Prüfung durch einen Anwalt)', 'Schnittstellen zu Lohnabrechnung und Zeiterfassung (z. B. DATEV)', 'Mehrsprachigkeit']
 };
@@ -4668,7 +4553,7 @@ function V_start() {
   <section class="lp-sec" id="lp-how"><h2>So geht's</h2>
     <div class="lp-two">
       <div class="card"><h3>${ic('wallet')}Geld verdienen</h3><ol class="lp-steps">${step(1, 'Auftrag finden', 'Karte, Liste oder Sofortjobs. Betrag, Zeit und Entfernung auf einen Blick.')}${step(2, 'Annehmen', 'Einmal Identität prüfen, dann verbindlich buchen. Genaue Adresse erst nach der Buchung.')}${step(3, 'Arbeiten und bezahlt werden', VORAB ? 'Dein Geld ist schon vor der Arbeit gesichert. Danach geht es automatisch an dich.' : 'Vor Ort „Ich bin da“ tippen, nach der Arbeit „Fertig“ melden. Bezahlt wirst du direkt vom Auftraggeber, nicht von VerdienstDU.')}</ol></div>
-      <div class="card"><h3>${ic('plus')}Hilfe finden</h3><ol class="lp-steps">${step(1, 'Kurz beschreiben', 'Ein Satz reicht. Der Assistent füllt nur aus, was im Text steht, und fragt nach dem Rest.')}${step(2, 'Prüfen lassen', 'Mindestlohn, Pflichtangaben und Muster für Schwarzarbeit werden vor dem Veröffentlichen geprüft.')}${step(3, 'Helfer bestätigen', VORAB ? 'Du suchst aus und zahlst beim Bestätigen. Der Helfer bekommt das Geld erst nach der Arbeit. Fällt der Einsatz aus, bekommst du 100 % zurück.' : 'Du siehst Bewertungen und Zuverlässigkeit. Niemand wird dir automatisch zugeteilt.')}</ol></div>
+      <div class="card"><h3>${ic('plus')}Hilfe finden</h3><ol class="lp-steps">${step(1, 'Kurz beschreiben', 'Tätigkeit, Tag, Ort und Preis eintragen. Fehlt etwas, zeigt die App es direkt am Feld.')}${step(2, 'Prüfen lassen', 'Mindestlohn, Pflichtangaben und Muster für Schwarzarbeit werden vor dem Veröffentlichen geprüft.')}${step(3, 'Helfer bestätigen', VORAB ? 'Du suchst aus und zahlst beim Bestätigen. Der Helfer bekommt das Geld erst nach der Arbeit. Fällt der Einsatz aus, bekommst du 100 % zurück.' : 'Du siehst Bewertungen und Zuverlässigkeit. Niemand wird dir automatisch zugeteilt.')}</ol></div>
     </div>
   </section>
 
@@ -4760,7 +4645,6 @@ function searchAlternatives() {
   add('span', 'span', 'all', 'Alle Einsatzdauern zulassen');
   add('kind', 'kind', 'all', 'Alle Auftraggeber zulassen');
   add('express', 'express', false, 'Auch Aufträge zulassen, die nicht eilen');
-  add('place', 'place', 'all', 'Vor Ort und Hybrid zulassen');
   // Vorkenntnisse, Barrierearmut und Gruppenplätze bleiben bewusst erhalten.
   return candidates.slice(0, 3);
 }
@@ -5405,7 +5289,7 @@ const SHIELD_ACT = {
   regopen: a => regOpenSheet(a.dataset.v),
   regdel: a => { closeSheet(true); regRemove(a.dataset.v); },
   regoffer: a => { // neuer Auftrag mit Einladung an den Stammhelfer (Demo)
-    const n = a.dataset.v, d = Object.assign(newDraft(), { again: n, people: 1 }); S.draft = d; S.ai = null; S.aiText = ''; S.wwMonth = null; S.reviewedDraft = null;
+    const n = a.dataset.v, d = Object.assign(newDraft(), { again: n, people: 1 }); S.draft = d; S.wwMonth = null; S.reviewedDraft = null;
     go('erstellen'); toast(`Neuer Auftrag für <b>${esc(n)}</b>. Nach dem Veröffentlichen laden wir ${esc(n.split(' ')[0])} ein (Demo).`);
   },
   confirmok: a => {
@@ -5424,7 +5308,7 @@ const SHIELD_ACT = {
   // Nochmal buchen: Kopie des Auftrags mit Einladung an dieselbe Person. Sie entscheidet frei (Leitplanke 2).
   rebook: a => {
     const j = jobById(a.dataset.id), x = j && appsFor(j).find(y => y.id === a.dataset.person); if (!x || !canManageJob(j)) return;
-    S.draft = Object.assign(draftFromJob(j, true), { again: x.n, people: 1 }); S.ai = null; S.aiText = ''; S.wwMonth = null; S.reviewedDraft = null;
+    S.draft = Object.assign(draftFromJob(j, true), { again: x.n, people: 1 }); S.wwMonth = null; S.reviewedDraft = null;
     go('erstellen'); toast(`Kopie angelegt, eine Woche später. Nach dem Veröffentlichen laden wir <b>${esc(x.n)}</b> ein (Demo).`);
   }
 };
@@ -6963,8 +6847,8 @@ const AS_KB = [
     a: () => `Hell/Dunkel wechselst du auf der Karte mit dem Sonne-/Mond-Knopf in der Leiste links. Oder unter Konto › Darstellung.`, b: [['dtheme', 'swap', 'Jetzt wechseln']] },
   { id: 'mensch', t: 'Mit einem Menschen sprechen', k: ['mensch', 'mitarbeiter', 'support', 'kundenservice', 'service', 'hotline', 'telefon', 'person sprechen', 'beschwer'],
     a: () => `Gern. Das Support-Team antwortet ${SUPPORT.time}, ${SUPPORT.goal} (Ziel, keine Garantie).${LIVE ? '' : ' Im Prototyp ist der Support-Chat simuliert.'}`, b: [['human', 'chat', LIVE ? 'E-Mail an den Support' : 'Support-Chat öffnen']] },
-  { id: 'filter', t: 'Filter & Kategorien', k: ['filter', 'kategorie', 'sortier', 'eingrenz', 'nur firma', 'nur privat', 'vorkenntnis', 'hybrid', 'tageszeit', 'dauer', 'vormittag', 'nachmittag', 'abend', 'diese woche'],
-    a: () => `Die Filter öffnest du links in der Leiste ${ic('sliders')}. Du wählst <b>Bezahlung</b> (Festpreis oder Stundenlohn), <b>Wann</b> (z. B. heute, diese Woche) und Tageszeit, <b>Kategorien</b>, unter „Weitere Filter“ Auftraggeber (Privat, Firma, Organisation), Arbeitsort und Dauer. „Zurücksetzen“ hebt alle auf.`,
+  { id: 'filter', t: 'Filter & Kategorien', k: ['filter', 'kategorie', 'sortier', 'eingrenz', 'nur firma', 'nur privat', 'vorkenntnis', 'tageszeit', 'dauer', 'vormittag', 'nachmittag', 'abend', 'diese woche'],
+    a: () => `Die Filter öffnest du links in der Leiste ${ic('sliders')}. Du wählst <b>Bezahlung</b> (Festpreis oder Stundenlohn), <b>Wann</b> (z. B. heute, diese Woche) und Tageszeit, <b>Kategorien</b>, unter „Weitere Filter“ Auftraggeber (Privat, Firma, Organisation) und Dauer. „Zurücksetzen“ hebt alle auf.`,
     b: [['filters', 'sliders', 'Filter öffnen']], f: ['nichts', 'sofort'] },
   { id: 'sofort', t: 'Eilige Aufträge', k: ['sofort', 'express', 'jetzt gleich', 'heute noch', 'schnell geld', 'spontan', 'eilig', 'dringend', 'kurzfristig geld', 'eilt'],
     a: () => `Eilige Aufträge sind mit <b>Eilt</b> markiert, oft mit Zuschlag. Im Filter unter „Weitere Filter“ zeigt <b>Nur eilige Aufträge</b> nur diese. Kein Countdown, du entscheidest in Ruhe.`,
@@ -7885,7 +7769,7 @@ function jobFromRow(r) {
     slots: r.slots, filled: r.filled, pay: +r.pay, hourlyRate: r.hourly_rate != null ? +r.hourly_rate : null, modelCheck: r.model_check || {}, modReason: r.mod_reason || '',
     phys: r.phys || 'leicht', skills: r.skills || [], tools: r.tools || '', desc: r.descr || '', express: !!r.express, bonus: +r.bonus || 0,
     group: r.slots > 1, remote: false, mode: r.mode, verified: false, rating: o.rating ? +o.rating : 0, reviews: o.reviews || 0,
-    access: false, parking: 0, pre: !!r.pre, hybrid: !!r.hybrid, mine: r.owner === API.uid, ownerRole: r.owner === API.uid ? (API.prof && API.prof.kind !== 'private' ? 'company' : 'worker') : (r.kind === 'private' ? 'worker' : 'company'),
+    access: false, parking: 0, pre: !!r.pre, mine: r.owner === API.uid, ownerRole: r.owner === API.uid ? (API.prof && API.prof.kind !== 'private' ? 'company' : 'worker') : (r.kind === 'private' ? 'worker' : 'company'),
     status: r.status, completedAt: r.status === 'done' ? Date.parse(r.created_at) : 0, created: Date.parse(r.created_at),
     hidden: (r.status !== 'open' && !(r.owner === API.uid && r.status === 'done')) || API.blocked.has(r.owner)
   };
@@ -7922,7 +7806,7 @@ async function livePublish(j, d) {
   if (!API.priv) { closeSheet(true); return authFlow(() => publishDraft()); }
   const row = { org: ownerName(), kind: j.kind, legal: j.legal, cat: j.cat, title: j.title, descr: j.desc || '', city: j.city, area: j.area || '', lat: j.lat, lon: j.lon,
     t0: new Date(j.t0).toISOString(), dur: j.dur, days: j.days || 1, slots: j.slots, pay: Math.round(j.pay * 100) / 100, hourly_rate: j.hourlyRate,
-    phys: j.phys || 'leicht', skills: j.skills || [], tools: j.tools || '', pre: !!j.pre, hybrid: !!j.hybrid, express: !!j.express, bonus: j.bonus || 0, mode: j.mode === 'direkt' ? 'direkt' : 'bestaetigung', model_check: j.modelCheck || {} };
+    phys: j.phys || 'leicht', skills: j.skills || [], tools: j.tools || '', pre: !!j.pre, express: !!j.express, bonus: j.bonus || 0, mode: j.mode === 'direkt' ? 'direkt' : 'bestaetigung', model_check: j.modelCheck || {} };
   const btn = $('#pubbtn'); if (btn) { btn.disabled = true; btn.textContent = 'Wird veröffentlicht …'; }
   const edit = d.editId && jobById(d.editId)?.mine;
   const res = edit ? await API.sb.from('jobs').update(row).eq('id', d.editId).select().single() : await API.sb.from('jobs').insert(row).select().single();
@@ -7932,7 +7816,7 @@ async function livePublish(j, d) {
   if (!edit || d.own?.photos) await apiSavePhotos(id, j.photos, edit); // Bilder: beim Bearbeiten nur, wenn geändert
   await apiLoadJobs(true);
   const nj = jobById(id); if (nj && !edit) fireAlarms(nj);
-  S.draft = null; S.ai = null; S.aiText = ''; S.wwMonth = null; S.reviewedDraft = null;
+  S.draft = null; S.wwMonth = null; S.reviewedDraft = null;
   closeSheet(true); S.q = DEFQ(); setSecs([]);
   if (nj && hav(ME, nj) > S.radius) S.nation = true;
   S.sel = id; S.view = 'map';
@@ -8659,8 +8543,7 @@ function crPhotosHtml(d) {
   const L = d.photos || [];
   return `<span class="f">Bilder <i class="cr-free">(optional)</i></span>
   <div class="ph-row">${L.map((p, i) => `<span class="ph"><button type="button" class="ph-o" data-act="phview" data-draft="1" data-i="${i}" aria-label="Bild ${i + 1} groß ansehen"><img src="${p}" alt=""></button><button type="button" class="ph-x" data-act="phdel" data-i="${i}" aria-label="Bild ${i + 1} entfernen">${ic('x')}</button></span>`).join('')}
-  ${L.length < PHOTO_MAX ? `<label class="ph ph-add" for="d_photo">${ic('camera')}<span>${L.length ? 'Noch eins' : 'Bild hinzufügen'}</span></label><input type="file" id="d_photo" accept="image/*" multiple hidden>` : ''}</div>
-  <p class="cr-hint">Jeder sieht die Bilder: bitte ohne Gesichter, Hausnummer, Namensschild oder Kennzeichen.</p>`;
+  ${L.length < PHOTO_MAX ? `<label class="ph ph-add" for="d_photo">${ic('camera')}<span>${L.length ? 'Noch eins' : 'Bild hinzufügen'}</span></label><input type="file" id="d_photo" accept="image/*" multiple hidden>` : ''}</div>`;
 }
 // Echte App: Bilder nach dem Speichern des Auftrags ablegen (beim Bearbeiten ersetzen)
 async function apiSavePhotos(jobId, photos, edit) {
@@ -9686,7 +9569,7 @@ function setStatusBar(t) {
   if (SB) { call('setOverlaysWebView', { overlay: true }); call('setStyle', { style: t === 'light' ? 'LIGHT' : 'DARK' }); }
 }
 function setThemeAttr() { const r = document.documentElement; const t = S.theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : S.theme; r.setAttribute('data-theme', t); store.set('theme', S.theme); const mc = $('meta[name=theme-color]'); if (mc) mc.setAttribute('content', t === 'light' ? '#FFFFFF' : '#060B1F'); setStatusBar(t); }
-function setRole(v) { S.role = v; store.set('role', v); S.draft = null; S.ai = null; S.aiText = ''; S.wwMonth = null; S.reviewedDraft = null; closeSheet(true); if (location.hash.slice(1) === HOME[v]) route(); else location.hash = HOME[v]; }
+function setRole(v) { S.role = v; store.set('role', v); S.draft = null; S.wwMonth = null; S.reviewedDraft = null; closeSheet(true); if (location.hash.slice(1) === HOME[v]) route(); else location.hash = HOME[v]; }
 function overlap(j) { return plannerBookingConflict(j); }
 function jobConversation(j) {
   const booking = S.bookings.find(b => b.id === j.id);
@@ -9778,7 +9661,7 @@ async function publishDraft() {
   const c = draftCalc(d), o = ortOf(d) || orte()[0], area = (d.area || '').trim(), part = ortPartBy(o, area);
   const [lat, lon] = part ? offset(part, .5) : offset(cityBy(o.n) || o, 2);
   const t0 = new Date(d.date + 'T' + d.time).getTime();
-  const j = { id: d.editId || 'own-' + Array.from(crypto.getRandomValues(new Uint32Array(2))).join('-'), cat: d.cat, sec: sectorOf(d.cat, d.title), pre: !!d.pre, hybrid: d.place === 'hybrid', days: draftDays(d), title: d.title.trim(), kind: d.kind, legal: d.legal, org: d.kind === 'company' ? COMPANY.name : ME.name.split(' ')[0] + ' B.', city: d.city, area, lat, lon, t0: isNaN(t0) ? DAY0 + 34 * H : t0, dur: d.dur > 0 ? d.dur : null, slots: d.people, filled: 0, pay: c.per, hourlyRate: d.work === 'ich' ? d.rate : null, phys: d.phys, skills: d.skills ? d.skills.split(',').map(s => s.trim()).filter(Boolean) : [], tools: d.work === 'selbst' ? 'Alles Nötige mitbringen' : d.tools || 'Nach Absprache', desc: d.desc || d.title, express: d.express, bonus: d.express ? d.bonus : 0, group: d.people > 1, remote: false, mode: d.mode, verified: true, rating: 5, reviews: 0, access: false, parking: 0, mine: true, ownerRole: S.role, again: d.again || null };
+  const j = { id: d.editId || 'own-' + Array.from(crypto.getRandomValues(new Uint32Array(2))).join('-'), cat: d.cat, sec: sectorOf(d.cat, d.title), pre: !!d.pre, days: draftDays(d), title: d.title.trim(), kind: d.kind, legal: d.legal, org: d.kind === 'company' ? COMPANY.name : ME.name.split(' ')[0] + ' B.', city: d.city, area, lat, lon, t0: isNaN(t0) ? DAY0 + 34 * H : t0, dur: d.dur > 0 ? d.dur : null, slots: d.people, filled: 0, pay: c.per, hourlyRate: d.work === 'ich' ? d.rate : null, phys: d.phys, skills: d.skills ? d.skills.split(',').map(s => s.trim()).filter(Boolean) : [], tools: d.work === 'selbst' ? 'Alles Nötige mitbringen' : d.tools || 'Nach Absprache', desc: d.desc || d.title, express: d.express, bonus: d.express ? d.bonus : 0, group: d.people > 1, remote: false, mode: d.mode, verified: true, rating: 5, reviews: 0, access: false, parking: 0, mine: true, ownerRole: S.role, again: d.again || null };
   j.meeting = (d.addr || '').trim();
   j.modelCheck = d.legal === 'selbst' ? { ctrl: d.sCtrl, tools: d.sTools, team: d.sTeam, wahl: 'festpreis', at: new Date().toISOString() } : { wahl: 'stundenlohn', at: new Date().toISOString() }; // was gewählt wurde und wann (Server: job_rules setzt Wahl und Zeit selbst)
   j.photos = (d.photos || []).slice(0, PHOTO_MAX); // Bilder zum Auftrag (medien.js)
@@ -9790,7 +9673,7 @@ async function publishDraft() {
   if (d.editId) { const i = JOBS.findIndex(x => x.id === d.editId); if (i >= 0) { j.filled = Math.min(j.slots, JOBS[i].filled); JOBS.splice(i, 1); } j.id = d.editId; }
   j.created = Date.now(); if (j.legal === 'haushalt') store.set('privDone', true);
   JOBS.push(j); againInvite(j); if (!d.editId) fireAlarms(j);
-  const edited = !!d.editId; S.draft = null; S.ai = null; S.aiText = ''; S.wwMonth = null; S.reviewedDraft = null;
+  const edited = !!d.editId; S.draft = null; S.wwMonth = null; S.reviewedDraft = null;
   closeSheet(true);
   S.q = DEFQ(); setSecs([]);
   if (hav(ME, j) > S.radius) S.nation = true;
@@ -9812,12 +9695,7 @@ const pressed = a => $$('button', a.parentElement).forEach(b => b.setAttribute('
 const debounce = (fn, ms) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
 const planLater = debounce(() => renderPlan(), 180);
 function fcount() { const b = $('#fcount'); if (b) b.textContent = JOBS.filter(j => matches(j) && free(j) > 0).length + ' Aufträge anzeigen'; }
-const DEFQ = () => ({ when: 'all', tod: 'all', kind: 'all', art: 'all', grp: false, express: false, secs: [], pre: 'all', place: 'all', span: 'all', minPay: 0, minHour: 0, maxDur: 12, access: false });
-// „heute“, „morgen“, „übermorgen“ im eingetippten Satz als Datum, sonst stimmt die Beschreibung am nächsten Tag nicht mehr.
-// „am Morgen“, „jeden Morgen“ usw. bleiben (Tageszeit). Rechnet nur um, erfindet nichts (Leitplanke 4).
-const relDays = t => t.replace(/(?<!\p{L})(?<!(?:am|den|jeden|guten|diesen|einen|vom|bis|zum)\s)(übermorgen|morgen|heute)(?!\p{L})/giu, w => {
-  const x = new Date(); x.setDate(x.getDate() + { heute: 0, morgen: 1, übermorgen: 2 }[w.toLowerCase()]); return `am ${x.getDate()}.${x.getMonth() + 1}.`;
-});
+const DEFQ = () => ({ when: 'all', tod: 'all', kind: 'all', art: 'all', grp: false, express: false, secs: [], pre: 'all', span: 'all', minPay: 0, minHour: 0, maxDur: 12, access: false });
 const ACT = {
   go: a => go(a.dataset.to),
   noop: () => { },
@@ -9842,11 +9720,8 @@ const ACT = {
       case 'pltm': S.planner.tm = v; ME.mode = v; store.set('travelMode', v); S.hook = null; renderPlan(); break;
       case 'plwork': S.planner.maxWork = +v; renderPlan(); break;
       case 'plmode': S.planner.mode = v; $$('[data-k=plmode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); renderPlan(); break;
-      case 'dplace': S.draft.place = v; wwOwn(S.draft, 'place'); updateDraftUI(); break;
       case 'fpre': S.q.pre = v; fcount(); break;
-      case 'fplace': S.q.place = v; fcount(); break;
       case 'fspan': S.q.span = v; fcount(); break;
-      case 'dphys': S.draft.phys = v; wwOwn(S.draft, 'phys'); updateDraftUI(); break;
       case 'theme': S.theme = v; applyTheme(); break;
       case 'lang': if (v === 'en') { toast('Englisch ist vorbereitet, in dieser Demo aber noch nicht übersetzt.'); pressed(a.parentElement.firstElementChild); } break;
     }
@@ -9937,40 +9812,6 @@ const ACT = {
       if (S.tab === 'planer') renderPlan();
       if (i === ids.length - 1) toast(`<b>Plan steht.</b> ${ids.length} Aufträge bestätigt.`, 'Ansehen', () => go('auftraege'));
     }, 1600 + i * 1100));
-  },
-  aiparse: () => {
-    if (!$('#aiText') || S.draft?.editId) return;
-    const t = $('#aiText').value; S.aiText = t;
-    if (t.trim().length < 8) return toast('Schreib kurz, was du brauchst, z. B. Tätigkeit, Zeit und Bezahlung.');
-    const r = parseJob(t); S.ai = r;
-    const prev = S.draft || newDraft(), f = r.f, own = prev.own || {}, d = Object.assign(newDraft(), prev);
-    // Was im Satz steht, gilt. Was dort fehlt, aber schon selbst eingetragen ist, bleibt. Alles andere bleibt leer.
-    const take = (k, x, leer) => x != null && x !== '' ? x : own[k] ? prev[k] : leer;
-    // Auftraggeber-Art: bewusst gewählte Art nie still überschreiben, bei Widerspruch nachfragen
-    const kind = prev.kind; // Art kommt aus dem Konto, nicht aus dem Satz
-    // Titel „Tätigkeit in Ort“ nicht fest eintragen: autoTitle() bleibt aktuell, wenn später ein Stadtteil gewählt wird
-    Object.assign(d, { kind, title: own.title && prev.title ? prev.title : (f.people || 0) > 1 ? r.title : '', desc: own.desc && prev.desc ? prev.desc : relDays(t.trim()), cat: take('cat', f.cat, ''), time: take('time', f.time, prev.time || '10:00'),
-      dur: take('dur', f.dur, null), people: take('people', f.people, 1), express: !!f.express || !!own.express && prev.express, phys: own.phys ? prev.phys : r.sug.phys, tools: take('tools', f.tools, ''), skills: take('skills', f.skills, ''), pre: own.pre ? prev.pre : !!f.skills });
-    const town = f.city ? ortBy(f.city) : null; // Ort im Satz gilt; bei einem anderen Ort als bisher werden Stadtteil und Straße leer
-    if (town) ortSet(d, town, f.area); else if (!d.city) Object.assign(d, ortMine());
-    d.ortQ = null;
-    if (f.day != null) Object.assign(d, { date: isoDate(DAY0 + f.day * 24 * H + 2 * H), dateTo: '', multi: false }); else if (!own.date) Object.assign(d, { date: '', dateTo: '', multi: false });
-    if (f.days > 1) { d.multi = true; if (d.date) d.dateTo = wwAdd(d.date, f.days - 1); }
-    if (!f.time && !own.time) wwSoon(d);
-    S.wwMonth = null;
-    r.miss = r.miss.filter(m => m !== 'Anzahl Personen'); // leer = 1 Person, änderbar
-    // „x € pro Stunde“ gehört zum Stundenlohn, „x €“ zum Festpreis. Was davon gilt, wählt der Auftraggeber selbst (R48)
-    if (f.payType === 'hour') { d.rate = f.rate; if (!own.pay) d.pay = null; } else if (f.pay != null) { d.pay = f.pay; if (!own.rate) d.rate = null; } else { if (!own.pay) d.pay = null; if (!own.rate) d.rate = null; }
-    if (d.city) { r.locDefault = !town; r.miss = r.miss.filter(m => m !== 'Ort'); }
-    workSet(d); S.draft = d; render();
-    $('#main').scrollTop = 0;
-  },
-  sugg: a => {
-    const k = a.dataset.k, ai = S.ai, d = S.draft;
-    if (k === 'dur') { d.dur = ai.sug.dur; ai.f.dur = ai.sug.dur; ai.miss = ai.miss.filter(m => m !== 'Dauer'); }
-    if (k === 'rate') { d.rate = ai.sug.rate; ai.miss = ai.miss.filter(m => m !== 'Vergütung'); }
-    if (k === 'skills') { d.skills = ai.sug.skills.join(', '); ai.sug.skills = []; }
-    render();
   },
   publish: () => publishDraft(),
   raiserate: a => { const d = S.draft, v = +a.dataset.v; if (!d) return; d.rate = v; render(); toast(`${eur(v)} pro Stunde übernommen.`); },
@@ -10065,7 +9906,6 @@ function onInput(e) {
     case 'p_min': ME.minHour = +el.value; lab('v_pmin', eur(ME.minHour)); store.set('trv', { ...store.get('trv', {}), minHour: ME.minHour }); break;
     case 'd_express': S.draft.express = el.checked; wwOwn(S.draft, 'express'); render(); break;
     case 'd_pre': S.draft.pre = el.checked; wwOwn(S.draft, 'pre'); updateDraftUI(); break;
-    case 'aiText': S.aiText = el.value; break;
     case 'ja_on': jaSwitch(el.checked); break;
     case 'ja_mine': S.jalarm.mine = el.checked; jaSave(); break;
   }
