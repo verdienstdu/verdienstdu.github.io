@@ -364,6 +364,7 @@ svg.w.z1 .d1,svg.w.z2 .d2{display:inline}
 .radar svg{position:absolute;inset:0;width:100%;height:100%}
 .radar .sweep{transform-origin:50% 50%;animation:spin 3.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;border:2.5px solid var(--line2);border-top-color:var(--money);border-radius:50%;animation:spin .8s linear infinite}
 .radar .c{position:relative;text-align:center}
 .radar .c b{display:block;font-size:34px;letter-spacing:-.02em;color:var(--money)}
 .onbtn{width:100%;min-height:64px;border-radius:20px;border:0;font-weight:800;font-size:19px;background:var(--money);color:var(--onMoney);display:flex;align-items:center;justify-content:center;gap:10px}
@@ -1021,6 +1022,11 @@ details.faq[open]>summary::after{transform:rotate(-135deg);margin-top:10px}
 .vt-brk{grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14px;line-height:1.4;margin-top:8px}
 .vt-brk span:nth-child(even){text-align:left;white-space:normal;font-weight:500;overflow-wrap:anywhere}
 .sfoot .btn[data-act=confirmok]{white-space:normal;line-height:1.2}
+/* Profil bearbeiten: Angaben zum Antippen (profile.js, peChips) */
+.pe-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.pe-chips .chip{min-height:40px;font-size:14px}
+.pe-chips .chip svg{width:18px;height:18px}
+.pe-own{margin-bottom:14px}
 
 /* ===== Landingpage (#start) · nutzt nur Tokens aus style.css, Feinschliff gern durch die Design-Session ===== */
 body.lp-on #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -1108,6 +1114,10 @@ body.wel-on .as-fab,body.wel-on #bkedge,body.wel-on .tabbar{visibility:hidden}
 .wel-code{font-size:24px;letter-spacing:.3em;text-align:center}
 .wel .btn.wide{width:100%;min-height:54px;border-radius:999px;font-size:17px}
 
+/* Warten auf den Server nach Apple/Google (R44) */
+.wel-wait{margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px;color:var(--ink2);font-weight:700}
+.wel-wait .spin{margin:0;width:26px;height:26px}
+
 /* Start: Lia schaut von rechts herein */
 .wel-in[data-step=start]{padding-top:0}
 .wel-hero{position:relative;flex:1 0 auto;min-height:min(50vh,430px);margin:0 -20px}
@@ -1122,6 +1132,7 @@ body.wel-on .as-fab,body.wel-on #bkedge,body.wel-on .tabbar{visibility:hidden}
 .wel-apple{background:#000;color:#fff}
 .wel-google{background:#fff;color:#1F1F1F;border-color:#DADCE0}
 .wel-mail{background:transparent;color:var(--ink);border-color:var(--line2)}
+.wel-mail.wel-only{background:var(--money);color:var(--onMoney);border-color:transparent} /* iPhone-App: einziger Knopf = Hauptaktion (R41) */
 :root[data-theme=dark] .wel-apple{background:#fff;color:#000}
 @keyframes welpeek{from{transform:translateX(42%) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.wel-lia{animation:none}}
@@ -1562,6 +1573,10 @@ body.lp-on .tabbar{display:none!important}
 @keyframes rise{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 @media (max-width:899px){.toast{top:auto;bottom:calc(var(--tabH) + 12px);animation-name:rise}.toast.top{top:calc(var(--sat) + 176px);bottom:auto;animation-name:drop}}
 
+/* Logo auf der Karte unten links, gegenüber von Lia. Nur Anzeige: Tipps gehen durch auf Karte und Pins. Desktop hat das Logo in der Seitenleiste */
+.map-logo{display:none}
+@media (max-width:899px){.map-logo{display:block;position:absolute;left:max(12px,var(--sal));bottom:30px;width:60px;height:60px;border-radius:14px;box-shadow:var(--mapShadow);z-index:5;pointer-events:none;-webkit-user-select:none;user-select:none}}
+
 :root {
   --f-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-head: var(--f-body);
@@ -1710,6 +1725,8 @@ button.cv-mat{cursor:pointer}
 /* ===== Push-Mitteilungen (push.js) ===== */
 .push-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-bottom:16px}
 .push-card .lead{flex:none}
+.pa-row{display:flex;gap:12px;align-items:flex-start;margin-top:14px}
+.pa-row .lead{flex:none;margin-top:2px}
 .push-row{display:flex;align-items:center;gap:12px;padding:10px 4px;margin-bottom:10px;border-bottom:1px solid var(--line)}
 
 /* ===== Chat- und Kontaktschutz (shield.js) ===== */
@@ -1758,6 +1775,14 @@ label.f.sh-lab{display:flex;justify-content:space-between;gap:10px}
 .sh-chk input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--money)}
 .sh-again{margin:10px 0 2px}
 .zrow .sh-cb{width:40px;height:40px;border:1px solid var(--line2);border-radius:12px}
+/* Schmales Handy: Text über die ganze Breite, Knopf darunter (sonst wird der Text zu einer schmalen Spalte gequetscht) */
+@media (max-width:560px){
+  .push-card{flex-wrap:wrap;align-items:flex-start}
+  .push-card .grow{flex:1 1 0;min-width:0;font-size:15px;line-height:1.35}
+  .push-card .grow .small{font-size:13px}
+  .push-card .btn{flex:1 0 100%;margin-top:4px}
+  .push-row .grow{min-width:0;font-size:15px;line-height:1.35}
+}
 
 </style>
 </head>
@@ -1787,7 +1812,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = true;
 const SB_CFG = {"url": "", "key": ""};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "12.12.2026 13:11";
+const BUILD_TIME = "20.12.2026 21:54";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1816,6 +1841,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const NOW = Date.now();
 const DAY0 = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
 const H = 3600e3, MINU = 60e3;
+// iPhone-App (Capacitor-Hülle) statt Browser. Anmeldung mit Apple/Google dort über das iPhone statt im App-Fenster (R41, welcome.js), Links immer auf die Website.
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const WEB_URL = 'https://verdienstdu.github.io/';
 const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const WDS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
@@ -3219,7 +3247,7 @@ function sortSel() {
   return `<select class="inp" id="sortSel" style="min-height:44px;width:auto" aria-label="Sortierung">${[['empfohlen', 'Empfohlen'], ['effektiv', 'Bester Stundenlohn'], ['betrag', 'Höchster Betrag'], ['naehe', 'Nächste zuerst'], ['start', 'Startet bald']].map(([v, l]) => `<option value="${v}" ${S.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 }
 function statLine(list) {
-  if (!list.length) return 'Keine Aufträge mit diesen Filtern';
+  if (!list.length) return LIVE && API.loading ? 'Aufträge werden geladen …' : 'Keine Aufträge mit diesen Filtern';
   const mx = Math.max(...list.map(j => econ(j).gross));
   return `<b>${list.length} ${list.length === 1 ? 'Auftrag' : 'Aufträge'}</b> · bis ${eur(mx)}`;
 }
@@ -3237,11 +3265,11 @@ function V_entdecken() {
   return `<div class="ex${S.railOpen ? '' : ' listoff'}"><div class="mapcol"><div id="map" class="mapwrap" aria-label="Karte mit Aufträgen und Vergütungen"></div>
     <div class="mtop"><div class="bar">${mapMenuButton()}${locBtn(true)}<button class="fbtn vt" data-act="view" data-v="list" aria-label="Liste">${ic('list')}</button></div>${quickChips()}</div>
     <div class="mctl"><button class="zb" data-act="zin" aria-label="Hineinzoomen">${ic('plus')}</button><button class="zb" data-act="zout" aria-label="Herauszoomen">${ic('minus')}</button><button data-act="locate" aria-label="Zu meinem Standort">${ic('locate')}</button><button data-act="germany" aria-label="Ganz Deutschland">${ic('globe')}</button></div>
-    ${dockHtml()}${jaBtn()}<div class="railbox${S.railOpen ? '' : ' closed'}"><button class="railtg" id="railtg" data-act="railtg" aria-controls="rail" aria-expanded="${S.railOpen}" aria-label="${railAria()}">${railLbl()}</button><div class="rail" id="rail"></div></div></div>
+    <img class="map-logo" src="${ICON_SRC}" alt="VerdienstDU" draggable="false">${dockHtml()}${jaBtn()}<div class="railbox${S.railOpen ? '' : ' closed'}"><button class="railtg" id="railtg" data-act="railtg" aria-controls="rail" aria-expanded="${S.railOpen}" aria-label="${railAria()}">${railLbl()}</button><div class="rail" id="rail"></div></div></div>
     <aside class="side-list"><button class="liststrip" data-act="railtg" aria-expanded="false" aria-label="Auftragsliste einblenden, ${S.F.length} Aufträge">${ic('back')}<span>${S.F.length} Aufträge</span></button><div class="lh"><button class="listtg" data-act="railtg" aria-expanded="true" aria-label="Auftragsliste ausblenden">${ic('chev')}<span>Liste ausblenden</span></button><div class="shead" style="margin:0 0 10px"><h2>Aufträge</h2>${sortSel()}</div><div class="small">${statLine(L)}</div></div><div class="items" id="slist">${L.slice(0, 60).map(j => jobCard(j)).join('') || emptyJobs()}</div></aside></div>`;
 }
 function emptyJobs() {
-  return (typeof searchEmpty === 'function' ? searchEmpty() : `<div class="empty"><h3>Keine passenden Aufträge</h3><p class="small mut">Deine Filter bleiben aktiv.</p><button class="btn ghost" data-act="filters">Filter prüfen</button></div>`) + (typeof jaCta === 'function' ? jaCta() : '');
+  return loadingHtml() || (typeof searchEmpty === 'function' ? searchEmpty() : `<div class="empty"><h3>Keine passenden Aufträge</h3><p class="small mut">Deine Filter bleiben aktiv.</p><button class="btn ghost" data-act="filters">Filter prüfen</button></div>`) + (typeof jaCta === 'function' ? jaCta() : '');
 }
 // Auftragsleiste unten ein-/ausklappbar (Handy): Griff, Wischen, Pin-Tipp klappt auf; Zustand gespeichert
 S.railOpen = store.get('railOpen', true);
@@ -3949,7 +3977,7 @@ function V_auftraege() {
   ${regularsCard()}
   ${ownJobs.length ? `<div class="sec" style="margin-top:0"><h2>Erstellt</h2><div class="g2" style="margin-top:8px">${ownJobs.map(ownJobCard).join('')}</div></div>${act.length ? '<h2 style="margin-top:18px">Gebucht</h2>' : ''}` : ''}
   ${typeof BOOKING_EXTRAS_ACT !== 'undefined' && S.role === 'company' ? '<div class="acts" style="margin-bottom:12px"><button class="btn ghost sm" data-act="confirmedtimescsv" data-kind="worker">Bestätigte Arbeitszeiten (.csv)</button></div>' : ''}
-  <div class="g2">${act.map(card).join('') || (ownJobs.length ? '' : `<div class="empty">Noch keine aktiven Aufträge. Gebuchte Aufträge erscheinen hier.${S.demo || !DEMO ? '' : ' <button class="btn ghost sm" data-act="demoload" style="margin-top:8px">Beispiel ansehen (Demo-Profil)</button>'}</div>`)}</div>
+  <div class="g2">${act.map(card).join('') || (ownJobs.length ? '' : loadingHtml() || `<div class="empty">Noch keine aktiven Aufträge. Gebuchte Aufträge erscheinen hier.${S.demo || !DEMO ? '' : ' <button class="btn ghost sm" data-act="demoload" style="margin-top:8px">Beispiel ansehen (Demo-Profil)</button>'}</div>`)}</div>
   ${favSection()}
   ${histSection([...done.map(b => { const j = jobById(b.id); return j && { t: j.t0, title: j.title, sub: `${esc(j.org)} · ${durTxt(j)}`, amount: eur(j.pay + (j.express ? j.bonus : 0)), inner: card(b) }; }), ...ownDone.map(j => ({ t: j.t0, title: j.title, sub: `Von dir eingestellt · ${j.filled} von ${j.slots} besetzt`, amount: eur(j.pay), inner: ownJobCard(j) }))].filter(Boolean))}</div>`;
 }
@@ -4146,7 +4174,7 @@ const STATUS = {
 };
 // Store-Version: ehrlicher Stand der echten App (Leitplanke 3)
 if (LIVE) Object.assign(STATUS, {
-  real: ['Konto ohne Passwort (Google, Apple vorbereitet, Code per E-Mail), Konto löschen in der App', 'Aufträge einstellen und finden (Karte, Liste, Filter); Mindestlohn prüft auch der Server', 'Annehmen, Bestätigen, Absagen; freie Plätze zählt der Server; genaue Adresse nur für bestätigte Helfer', 'Ablauf „Ich bin da“ und „Fertig melden“, Probleme mit Zustimmung oder Widerspruch, Fristen prüft der Server', 'VerdienstDU ist kostenlos und vermittelt nur: Auftraggeber und Helfer bezahlen sich direkt. Genaue Adresse und freier Chat erst nach der Bestätigung (prüft der Server)', 'Bei Anstellung: Bestätigen nur mit Zusage zur Anmeldung, „Ich bin da“ erst nach geschickten Anmeldedaten (prüft der Server)', 'Stammhelfer merken nach einem abgeschlossenen Einsatz', 'Bewertungen mit Stichworten, verdeckt bis beide bewertet haben, eine Antwort; Abzeichen aus abgeschlossenen Einsätzen', 'Nachrichten in Echtzeit je Auftrag: vor der Bestätigung kurze Fragen ohne Kontaktdaten, danach frei', 'Melden und Blockieren, Prüfung durch einen Menschen', 'Push-Mitteilungen bei Zusagen, Nachrichten und Job-Alarm (Web; iPhone-App nach Freischaltung bei Apple)'],
+  real: ['Konto ohne Passwort (Google, Code per E-Mail, in der iPhone-App auch Apple), Konto löschen in der App', 'Aufträge einstellen und finden (Karte, Liste, Filter); Mindestlohn prüft auch der Server', 'Annehmen, Bestätigen, Absagen; freie Plätze zählt der Server; genaue Adresse nur für bestätigte Helfer', 'Ablauf „Ich bin da“ und „Fertig melden“, Probleme mit Zustimmung oder Widerspruch, Fristen prüft der Server', 'VerdienstDU ist kostenlos und vermittelt nur: Auftraggeber und Helfer bezahlen sich direkt. Genaue Adresse und freier Chat erst nach der Bestätigung (prüft der Server)', 'Bei Anstellung: Bestätigen nur mit Zusage zur Anmeldung, „Ich bin da“ erst nach geschickten Anmeldedaten (prüft der Server)', 'Stammhelfer merken nach einem abgeschlossenen Einsatz', 'Bewertungen mit Stichworten, verdeckt bis beide bewertet haben, eine Antwort; Abzeichen aus abgeschlossenen Einsätzen', 'Nachrichten in Echtzeit je Auftrag: vor der Bestätigung kurze Fragen ohne Kontaktdaten, danach frei', 'Melden und Blockieren, Prüfung durch einen Menschen', 'Push-Mitteilungen bei Zusagen, Nachrichten und Job-Alarm (Web; iPhone-App nach Freischaltung bei Apple)'],
   sim: ['Daten für die Anmeldung (Haushaltsscheck) schickt der Helfer mit einem Tipp über den Chat; die App zeigt sie dem Auftraggeber zum Kopieren. Angemeldet wird auf der Seite der Minijob-Zentrale', 'Lia beantwortet Fragen nach festen Regeln, ohne Sprachmodell', 'Ideen gehen als Meldung an das Team, öffentliches Abstimmen fehlt noch'],
   plan: ['Premium für Auftraggeber (freiwillig): Auftrag hervorheben, Stammhelfer zuerst, wiederkehrende Aufträge, Belege für die Steuer', '„Geld gesichert“: Bezahlung vorab, später als Premium', 'Geschützte Weitergabe der Anmeldedaten (Ende-zu-Ende verschlüsselt)', 'Identitätsprüfung über einen Dienstleister (Ausweis, Selfie)', 'Stammhelfer zuerst fragen, Gruppenbuchungen, Firmenportal mit Team und Rechnungen']
 });
@@ -4844,7 +4872,7 @@ function jaPanel() {
   <label class="row" style="border:0;padding-left:0;padding-right:0"><span class="grow"><b>Melden, wenn ein Job in der Nähe auftaucht</b></span>${sw('ja_on', a.on)}</label>
   <label class="f">Umkreis um ${esc(ME.city)}</label><div class="chips" style="flex-wrap:wrap" role="group" aria-label="Umkreis">${JA_KM.map(k => `<button class="chip" data-act="jakm" data-v="${k}" aria-pressed="${a.km === k}">${k} km</button>`).join('')}</div>
   <label class="row" style="margin-top:10px;padding-left:0;padding-right:0"><span class="grow"><b>Nur passend zu meinen Filtern</b><br><span class="small mut">Kategorien, Zeiten und weitere Filter gelten mit</span></span>${sw('ja_mine', a.mine)}</label>
-  ${LIVE ? (pushState() === 'on' ? `<p class="small" style="margin-top:8px">${ic('check')} Push-Mitteilungen sind an, auch bei geschlossener App.</p>` : pushState() === 'off' ? `<button class="btn go sm" data-act="pushon" style="margin-top:8px">${ic('bell')}Auch bei geschlossener App melden</button>` : `<p class="tiny mut" style="margin-top:8px">${pushCard().replace(/<[^>]+>/g, ' ')}</p>`) : 'Notification' in window ? `<button class="btn ghost sm" data-act="janotif" style="margin-top:8px">${ic('bell')}${Notification.permission === 'granted' ? 'Browser-Mitteilungen sind erlaubt' : 'Auch als Browser-Mitteilung (optional)'}</button>` : ''}
+  ${LIVE ? (['home', 'blocked'].includes(pushState()) ? `<p class="tiny mut" style="margin-top:8px">${pushCard().replace(/<[^>]+>/g, ' ')}</p>` : '') : 'Notification' in window ? `<button class="btn ghost sm" data-act="janotif" style="margin-top:8px">${ic('bell')}${Notification.permission === 'granted' ? 'Browser-Mitteilungen sind erlaubt' : 'Auch als Browser-Mitteilung (optional)'}</button>` : ''}
   <p class="tiny mut" style="margin-top:10px">${ic('lock')} ${LIVE ? 'Für Mitteilungen bei geschlossener App speichern wir deinen gewählten Ort und den Umkreis, sonst bleibt beides auf dem Gerät.' : 'Dein Standort bleibt auf diesem Gerät. Mitteilungen sind in der Demo simuliert.'}</p>
   <div class="sfoot">${LIVE ? '' : `<button class="btn ghost" data-act="jatest" ${a.on ? '' : 'disabled'}>Test-Meldung</button>`}<button class="btn go" data-act="close">OK</button></div>`);
 }
@@ -4854,6 +4882,8 @@ function jaRefresh() {
   if (S.tab === 'entdecken' && $('#pins')) drawPins();
   if (typeof placeMapCtl === 'function') placeMapCtl();
 }
+// Echte App: Der Job-Alarm gehört zu den Mitteilungen (R42). Sind sie noch aus, gehen sie hier gleich mit an, ohne eigenen Knopf.
+function jaSwitch(on) { jaSet(on); if (on && LIVE && API.priv && pushState() === 'off') pushEnable(); }
 function jaSet(on) { S.jalarm.on = on; jaSave(); jaRefresh(); clearTimeout(S.jaT); if (on) S.jaT = setTimeout(jaDemo, 8000); }
 // Passt ein neuer Auftrag? Umkreis (Luftlinie ab deinem Standort) und optional deine Filter
 function jaMatch(j) {
@@ -4881,7 +4911,7 @@ function jaDemo() {
 }
 const JALARM_ACT = {
   japanel: () => { closeDrawer && S.drawer && closeDrawer(); jaPanel(); },
-  jaon: () => { jaSet(true); jaPanel(); toast(`Job-Alarm an: ${S.jalarm.km} km um ${esc(ME.city)}.`); },
+  jaon: () => { jaSwitch(true); jaPanel(); toast(`Job-Alarm an: ${S.jalarm.km} km um ${esc(ME.city)}.`); },
   jakm: a => { S.jalarm.km = +a.dataset.v; jaSave(); $$('[data-act=jakm]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === S.jalarm.km))); jaRefresh(); },
   jatest: () => { closeSheet(true); jaDemo(); },
   janotif: async () => { try { await Notification.requestPermission(); } catch (e) { } jaPanel(); }
@@ -6560,7 +6590,7 @@ const AS_KB = [
     a: () => `Stell im Filter Tag und Umkreis ein, dann siehst du, was heute, morgen oder am Wochenende in deiner Nähe frei ist. Mit dem <b>Job-Alarm</b> meldet dir die App neue passende Aufträge.`,
     b: [['filters', 'sliders', 'Filter öffnen'], ['japanel', 'bell', 'Job-Alarm']] , f: ['sofort', 'filter'] },
   { id: 'mitteil', t: 'Benachrichtigungen', k: ['benachricht', 'mitteil', 'push', 'alarm', 'ton', 'meldung'],
-    a: () => `Tippe auf der Karte auf die <b>Glocke</b> (Job-Alarm): Dann meldet sich die App, wenn in deinem Umkreis ein passender Auftrag kommt. ${LIVE ? 'Push-Mitteilungen schaltest du unter Nachrichten ein; dann kommen sie auch bei geschlossener App.' : 'Im Prototyp sind Mitteilungen simuliert.'}`,
+    a: () => `Tippe auf der Karte auf die <b>Glocke</b> (Job-Alarm): Dann meldet sich die App, wenn in deinem Umkreis ein passender Auftrag kommt. ${LIVE ? 'Mitteilungen schaltest du einmal für alles ein, unter Chats oder direkt mit der Glocke: Zusagen, Nachrichten und der Job-Alarm kommen dann auch bei geschlossener App.' : 'Im Prototyp sind Mitteilungen simuliert.'}`,
     b: [['japanel', 'bell', 'Job-Alarm einstellen']] },
   { id: 'chat', t: 'Nachrichten an Auftraggeber', k: ['nachricht', 'chat', 'schreib', 'frage an', 'kontakt', 'antwort', 'telefonnummer', 'nummer tausch', 'freigeschalt'],
     a: () => `Tippe im Auftrag auf <b>Frage stellen</b>. Zuerst gehen kurze Fragen zur Arbeit, noch ohne Nummer, Links und Adresse. Sobald der Auftraggeber dich bestätigt, ist der <b>Chat frei</b>: Dann schreibt ihr, was ihr wollt, und wir filtern nichts mehr. ${VORAB ? 'Zahle nie außerhalb der App.' : 'Zahle nie im Voraus.'}`,
@@ -6575,7 +6605,7 @@ const AS_KB = [
     a: () => `Warst du mit jemandem zufrieden, tippst du nach dem Abschluss beim Helfer auf <b>Als Stammhelfer merken</b>. So lädst du sie später schnell wieder ein. Deine Stammhelfer stehen unter <b>Meine Jobs</b>. Sie sehen die Liste nicht und entscheiden bei jedem Auftrag frei.`,
     b: [['go:auftraege', 'cal', 'Meine Jobs']], f: ['gebuehr', 'bewert'] },
   { id: 'konto', t: 'Konto, Daten & Datenschutz', k: ['konto', 'account', 'loesch', 'daten', 'datenschutz', 'passwort', 'anmeld', 'login', 'einlogg', 'profil'],
-    a: () => LIVE ? `Du meldest dich mit Google, Apple oder einem Code per E-Mail an, ohne Passwort. Dein Konto löschst du unter Konto › Konto löschen. Konto und private Profildaten werden sofort gelöscht; abgeschlossene Einsätze und Bewertungen bleiben für die andere Seite ohne deinen Namen erhalten. Deinen Standort nutzt die App auf deinem Gerät für Suche und Entfernungen; gespeichert wird er nur, wenn du den Job-Alarm mit Push-Mitteilungen nutzt. Dein Profil änderst du unter Profil › Bearbeiten.` : `In diesem Prototyp gibt es noch keine echten Konten. Deine Eingaben bleiben nur in diesem Browser gespeichert. Den Standort nutzt die App für die Suche und nur, wenn du zustimmst. Dein Profil änderst du unter Profil › Bearbeiten.`,
+    a: () => LIVE ? `Du meldest dich ${appleOk() ? 'mit Apple, Google oder einem Code per E-Mail' : oauthOk() ? 'mit Google oder einem Code per E-Mail' : 'in der App mit einem Code per E-Mail'} an, ohne Passwort. Dein Konto löschst du unter Konto › Konto löschen. Konto und private Profildaten werden sofort gelöscht; abgeschlossene Einsätze und Bewertungen bleiben für die andere Seite ohne deinen Namen erhalten. Deinen Standort nutzt die App auf deinem Gerät für Suche und Entfernungen; gespeichert wird er nur, wenn du den Job-Alarm mit Push-Mitteilungen nutzt. Dein Profil änderst du unter Profil › Bearbeiten.` : `In diesem Prototyp gibt es noch keine echten Konten. Deine Eingaben bleiben nur in diesem Browser gespeichert. Den Standort nutzt die App für die Suche und nur, wenn du zustimmst. Dein Profil änderst du unter Profil › Bearbeiten.`,
     b: [['go:einstellungen', 'gear', 'Einstellungen']] },
   { id: 'theme', t: 'Hell oder dunkel', k: ['hell', 'dunkel', 'dark', 'light', 'farbe', 'design', 'modus'],
     a: () => `Hell/Dunkel wechselst du auf der Karte mit dem Sonne-/Mond-Knopf in der Leiste links. Am Handy folgt die App anfangs deinem System, bis du einmal tippst.`, b: [['dtheme', 'swap', 'Jetzt wechseln']] },
@@ -6624,7 +6654,7 @@ const AS_KB = [
     a: () => `Die Auftragsleiste unten (Handy) bzw. die Liste rechts (Desktop) klappst du mit dem Griffstrich oben an der Leiste (tippen oder nach unten wischen) bzw. „Liste ausblenden“ ein. Die App merkt sich das. Tippst du auf einen Preis auf der Karte, klappt sie mit genau diesem Auftrag wieder auf.`,
     b: [['railtg', 'down', 'Jetzt ein-/ausklappen']], f: ['karte', 'filter'] },
   { id: 'jalarm', t: 'Job-Alarm', k: ['job-alarm', 'jobalarm', 'job alarm', 'in der naehe melden', 'bescheid sagen', 'benachrichtigt werden', 'umkreis melden', 'glocke'],
-    a: () => `Mit dem <b>Job-Alarm</b> ${ic('bell')} auf der Karte meldet die App neue passende Aufträge in deinem Umkreis (1 bis 25 km), ${S.jalarm.on ? `gerade an mit ${S.jalarm.km} km` : 'gerade aus'}. ${LIVE ? 'Mit Push-Mitteilungen kommt der Alarm auch bei geschlossener App; dafür speichern wir deinen gewählten Punkt und Umkreis. Ohne Push bleibt dein Standort auf dem Gerät.' : 'Dein Standort bleibt auf dem Gerät. Im Prototyp sind Mitteilungen simuliert.'}`,
+    a: () => `Mit dem <b>Job-Alarm</b> ${ic('bell')} auf der Karte meldet die App neue passende Aufträge in deinem Umkreis (1 bis 25 km), ${S.jalarm.on ? `gerade an mit ${S.jalarm.km} km` : 'gerade aus'}. ${LIVE ? 'Er gehört zu den Mitteilungen und kommt auch bei geschlossener App; dafür speichern wir deinen gewählten Punkt und Umkreis. Ohne Push bleibt dein Standort auf dem Gerät.' : 'Dein Standort bleibt auf dem Gerät. Im Prototyp sind Mitteilungen simuliert.'}`,
     b: [['japanel', 'bell', 'Job-Alarm einstellen']], f: ['filter', 'sofort'] },
   { id: 'meinedaten', t: 'Meine Daten', k: ['meine daten', 'personalien', 'daten gespeichert', 'nochmal ausweis', 'wieder verifizieren', 'jedes mal', 'daten loeschen', 'daten aendern'],
     a: () => LIVE ? `Deine Daten (Name, Geburtsdatum, Stadt, Profil) siehst und änderst du unter Profil. Eine Ausweisprüfung gibt es noch nicht, es werden also keine Ausweisdaten gespeichert. Alles löschen: Konto › Konto löschen.` : `Bei der ersten Buchung prüfst du einmal deine Identität und kannst die Daten für künftige Aufträge sichern; dann geht jede weitere Buchung ohne diesen Schritt. Gespeichert werden nur Name, Geburtsdatum, Anschrift und das Prüfdatum, keine Fotos. Ansehen, ändern oder löschen: Einstellungen → Meine Daten & Verifizierung.`,
@@ -6944,7 +6974,7 @@ function legalBody(k) {
     + lgH('Verantwortlicher') + lgP(`${opAddr()}<br>E-Mail: ${esc(O.email)}`)
     + lgH('Welche Daten und wozu') + lgL([
       '<b>Konto:</b> E-Mail-Adresse, Name, Geburtsdatum (nur zur Prüfung der Volljährigkeit), Stadt, Zeitpunkt deiner Zustimmung. Zweck: Konto und Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).',
-      '<b>Anmeldung mit Google oder Apple</b> (wenn du sie wählst): Google bzw. Apple bestätigt uns deine E-Mail-Adresse und gibt, soweit du es erlaubst, deinen Namen weiter. Dafür gelten zusätzlich die Datenschutzhinweise von Google (Google Ireland Limited) bzw. Apple (Apple Distribution International Ltd., Irland). Ein Passwort sehen wir nie.',
+      '<b>Anmeldung mit Google oder Apple</b> (wenn du sie wählst): Google bzw. Apple bestätigt uns deine E-Mail-Adresse und gibt, soweit du es erlaubst, deinen Namen weiter. Dafür gelten zusätzlich die Datenschutzhinweise von Google (Google Ireland Limited) bzw. Apple (Apple Distribution International Ltd., Irland). Ein Passwort sehen wir nie. Löschst du dein Konto, kannst du dabei auch die Verbindung zu Apple trennen; dafür fragt dein iPhone noch einmal nach deiner Apple-Anmeldung.',
       '<b>Öffentliches Profil:</b> Anzeigename („Vorname N.“), Art (privat/Firma/Organisation), ggf. Firmen- oder Vereinsname, Stadt, Mitglied seit, freiwillig „Über mich“ und Fähigkeiten, Bewertungen mit Stichworten und Antworten sowie Zahlen aus abgeschlossenen Einsätzen (Einsätze je Tätigkeit, pünktlich angekommen, Wiederbuchungen). Zweck: Vertrauen zwischen Fremden (lit. b und f). Name, Geburtsdatum und E-Mail sind nie öffentlich.',
       '<b>Profilbild und Bilder zum Auftrag</b> (freiwillig): im Gerät verkleinert und in unserer Datenbank gespeichert. Das Profilbild sehen angemeldete Nutzer wie dein Profil, Bilder zum Auftrag alle, die den Auftrag sehen. Du kannst sie jederzeit entfernen (lit. a und b).',
       '<b>Gruppen:</b> Name, Einladungscode, Mitglieder und Gruppenchat. Nur Mitglieder sehen die Gruppe; wer sie verlässt, sieht sie nicht mehr (lit. b).',
@@ -7017,7 +7047,7 @@ function authFlow(after) {
   if (API.priv.terms_version !== LEGAL_VERSION) return reconsentSheet();
   authDone();
 }
-function authDone() { const f = AUTH.after, was = !!$('.wel'); AUTH.after = null; closeSheet(true); welClose(); if (was && !f) go(HOME[S.role] || 'entdecken'); else render(); if (f) setTimeout(f, 50); else if (API.susp) setTimeout(suspSheet, 300); } // nach der Anmeldung direkt auf die Karte
+function authDone() { const f = AUTH.after, was = !!$('.wel'); if (was && !f && pushNative()) setTimeout(pushAsk, 900); AUTH.after = null; closeSheet(true); welClose(); if (was && !f) go(HOME[S.role] || 'entdecken'); else render(); if (f) Promise.resolve(LIVE && API.load).then(() => setTimeout(f, 50)); else if (API.susp) setTimeout(suspSheet, 300); } // nach der Anmeldung direkt auf die Karte
 function authEmailSheet() { closeSheet(true); welShow('mail'); }
 // Nur für Konten mit Passwort (z. B. Testzugang für die App-Prüfung bei Apple). Normale Nutzer brauchen das nicht.
 function authPwSheet() {
@@ -7051,7 +7081,7 @@ function reconsentSheet() {
   <div class="sfoot"><button class="btn ghost" data-act="au_logout">Abmelden</button><button class="btn go" id="au_go" data-act="au_reconsent">Zustimmen</button></div>`);
 }
 const AUTH_ACT = {
-  au_retry: async () => { await apiSetUser(API.user || { id: API.uid, email: API.email }); authFlow(AUTH.after); },
+  au_retry: async () => { await apiSetUser(API.user || { id: API.uid, email: API.email }, true); authFlow(AUTH.after); },
   login: () => authFlow(null),
   au_back: () => authEmailSheet(),
   au_send: async () => {
@@ -7070,7 +7100,7 @@ const AUTH_ACT = {
     AUTH.email = ($('#au_mail')?.value || '').trim().toLowerCase(); authBusy(true, 'Prüfe …');
     const { data, error } = await API.sb.auth.signInWithPassword({ email: AUTH.email, password: $('#au_pw')?.value || '' });
     if (error) { authBusy(false, 'Anmelden'); return authErr('E-Mail oder Passwort stimmt nicht.'); }
-    await apiSetUser(data.user); authBusy(false, 'Anmelden');
+    await apiSetUser(data.user, true); authBusy(false, 'Anmelden');
     if (!API.priv) return authProfileSheet();
     if (API.priv.terms_version !== LEGAL_VERSION) return reconsentSheet();
     toast(`<b>Angemeldet.</b> Hallo ${esc(ME.first)}!`); authDone();
@@ -7082,7 +7112,7 @@ const AUTH_ACT = {
     authBusy(true, 'Prüfe …');
     const { data, error } = await API.sb.auth.verifyOtp({ email: AUTH.email, token: code, type: 'email' });
     if (error) { authBusy(false, 'Anmelden'); return authErr(dbErr(error)); }
-    await apiSetUser(data.user);
+    await apiSetUser(data.user, true);
     authBusy(false, 'Anmelden');
     if (!API.priv) return authProfileSheet();
     if (API.priv.terms_version !== LEGAL_VERSION) return reconsentSheet();
@@ -7102,9 +7132,9 @@ const AUTH_ACT = {
     if (!r.error) r = await API.sb.from('profile_private').upsert({ id: API.uid, full_name: `${first} ${last}`, birth, terms_version: LEGAL_VERSION, privacy_version: LEGAL_VERSION });
     if (r.error) { authBusy(false, 'Konto anlegen'); return authErr(dbErr(r.error)); }
     if (!useCity(city)) geoCityLoc(city, true); else store.set('loc', null);
-    await apiSetUser({ id: API.uid, email: API.email });
+    await apiSetUser({ id: API.uid, email: API.email }, true);
     if (kind !== 'private' && S.role === 'worker') S.role = 'company', store.set('role', 'company');
-    toast(`<b>Willkommen, ${esc(first)}!</b> Dein Konto ist bereit.`); authDone();
+    toast(`<b>Willkommen, ${esc(first)}!</b> Dein Konto ist bereit.`); const ask = !AUTH.after; authDone(); if (ask) setTimeout(pushAsk, 900); // einmal fragen (R42), nicht mitten in einer Buchung
   },
   au_reconsent: async () => {
     if (AUTH.busy) return; authBusy(true, 'Speichere …');
@@ -7119,13 +7149,25 @@ const AUTH_ACT = {
     if (error) return toast(dbErr(error));
     clearAccountDeviceData(); closeSheet(true); await apiSetUser(null); toast('Abgemeldet.'); location.reload();
   },
-  au_delete: () => openSheet(`<div class="sh"><h2>Konto löschen?</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
+  au_delete: async () => { AUTH.apple = await appleLinked(); openSheet(`<div class="sh"><h2>Konto löschen?</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
     <p>Dein Konto und deine privaten Profildaten werden <b>endgültig gelöscht</b>. Laufende Zusagen werden abgesagt. Buchungs- und Bewertungsvorgänge bleiben für die andere Vertragspartei ohne Verknüpfung zu deinem Konto erhalten.</p>
     <p class="small mut" style="margin-top:8px">Laufende Einsätze sag bitte vorher ab, damit niemand umsonst wartet.</p>
+    ${AUTH.apple ? `<p class="small mut" style="margin-top:8px">${appleOk() ? 'Dein iPhone fragt gleich noch einmal nach deiner Apple-Anmeldung. Damit trennen wir sie von VerdienstDU.' : APPLE_HAND}</p>` : ''}
     <p class="small" id="au_err" role="alert" style="color:var(--err);min-height:18px"></p>
-    <div class="sfoot"><button class="btn ghost" data-act="close">Behalten</button><button class="btn go" id="au_go" data-act="au_deleteok" style="background:var(--err);border-color:var(--err)">Endgültig löschen</button></div>`),
-  au_deleteok: async () => {
-    if (AUTH.busy) return; authBusy(true, 'Lösche …');
+    <div class="sfoot"><button class="btn ghost" data-act="close">Behalten</button><button class="btn go" id="au_go" data-act="au_deleteok" style="background:#B3261E;border-color:#B3261E;color:#fff">Endgültig löschen</button></div>`); },
+  au_deleteok: async el => {
+    if (AUTH.busy) return; authBusy(true, 'Lösche …'); authErr('');
+    // Erst „Mit Apple anmelden“ trennen (R43). Klappt das nicht, darf es das Löschen nie verhindern.
+    if (AUTH.apple && appleOk() && el?.dataset.v !== 'ohne') {
+      const r = await appleRevoke();
+      if (r !== 'ok') {
+        authBusy(false, r === 'zu' ? 'Endgültig löschen' : 'Noch einmal versuchen');
+        authErr(r === 'zu' ? 'Das Apple-Fenster wurde geschlossen. Dein Konto ist noch da.' : 'Die Verbindung zu Apple ließ sich gerade nicht trennen. Dein Konto ist noch da.');
+        if (!$('#au_ohne')) $('#au_err')?.insertAdjacentHTML('afterend', `<div id="au_ohne" style="margin-top:8px"><button class="btn ghost sm" data-act="au_deleteok" data-v="ohne">Ohne Apple löschen</button><p class="tiny mut" style="margin-top:8px">${APPLE_HAND}</p></div>`);
+        return;
+      }
+      AUTH.apple = false; // getrennt: bei einem zweiten Versuch nicht noch einmal fragen
+    }
     const { error } = await API.sb.rpc('delete_me');
     if (error) { authBusy(false, 'Endgültig löschen'); return authErr(dbErr(error)); }
     await pushLogout(true).catch(() => {});
@@ -7136,7 +7178,7 @@ const AUTH_ACT = {
 // Oben im Konto-Tab: Profil auf einen Blick (führt ins Profil) bzw. Anmelden
 function liveAccountCard() {
   if (LIVE && API.uid && API.profileError) return `<div class="card"><h3>Konto nicht erreichbar</h3><p>Du bist weiterhin angemeldet. Dein Profil konnte gerade nicht geladen werden.</p><button class="btn go" data-act="au_retry">Erneut laden</button></div>`;
-  if (LIVE ? (!API.uid || !API.priv) : (!acct() && !S.demo)) return `<div class="card" style="margin-bottom:16px"><h3>Dein Konto</h3><p class="small mut" style="margin:4px 0 10px">Zum Buchen, Einstellen und Schreiben. Mit Apple, Google oder E-Mail, in 30 Sekunden.</p><button class="btn go" data-act="login">Anmelden oder registrieren</button></div>`;
+  if (LIVE ? (!API.uid || !API.priv) : (!acct() && !S.demo)) return `<div class="card" style="margin-bottom:16px"><h3>Dein Konto</h3><p class="small mut" style="margin:4px 0 10px">Zum Buchen, Einstellen und Schreiben. ${appleOk() ? 'Mit Apple, Google' : 'Mit Google'} oder E-Mail, in 30 Sekunden.</p><button class="btn go" data-act="login">Anmelden oder registrieren</button></div>`;
   return meCard();
 }
 // Unten im Konto-Tab: Abmelden, Konto löschen
@@ -7163,6 +7205,8 @@ function welHtml() {
   const s = WEL.step, err = `<p class="small wel-err" id="au_err" role="alert"></p>`;
   const back = to => `<button class="iconbtn backbtn wel-back" data-act="wel_step" data-v="${to}" aria-label="Zurück">${ic('back')}</button>`;
   const legal = `<a href="#" data-act="legaldoc" data-v="agb">Nutzungsbedingungen</a> · <a href="#" data-act="legaldoc" data-v="datenschutz">Datenschutz</a> · <a href="#" data-act="legaldoc" data-v="impressum">Impressum</a> · <a href="#" data-act="vtreport">Inhalt melden</a>`;
+  // Apple/Google bestätigt, unser Server prüft noch: sofort zeigen, dass es weitergeht
+  if (s === 'wait') return `<div class="wel-wait" role="status"><img class="wel-logo" src="${ICON_SRC}" alt=""><i class="spin" aria-hidden="true"></i><p>Du wirst angemeldet …</p></div>`;
   if (s === 'mail') return `${back('start')}<div class="wel-body"><h1>Mit E-Mail weiter</h1><p class="mut">Ohne Passwort: Wir schicken dir einen Code.</p>
     <label class="f" for="au_mail">E-Mail-Adresse</label><input class="inp" id="au_mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(AUTH.email)}">${err}</div>
     <div class="wel-foot"><button class="btn go wide" id="au_go" data-act="au_send">Code senden</button>${LIVE ? '<button class="wel-link" data-act="au_pwsheet">Mit Passwort anmelden</button>' : ''}</div>`;
@@ -7184,9 +7228,9 @@ function welHtml() {
   return `<div class="wel-hero">${LIA_HI()}<div class="wel-brand"><img class="wel-logo" src="${ICON_SRC}" alt="VerdienstDU" draggable="false"></div></div>
   <div class="wel-body wel-start"><h1>Geld verdienen.<br><span>Schnell und einfach.</span></h1><p class="mut">Jobs in deiner Nähe finden, buchen und im Chat absprechen.</p></div>
   <div class="wel-foot">
-    <button class="wel-btn wel-apple" data-act="au_oauth" data-v="apple">${APPLE_A}<span>Weiter mit Apple</span></button>
-    <button class="wel-btn wel-google" data-act="au_oauth" data-v="google">${GOOGLE_G}<span>Weiter mit Google</span></button>
-    <button class="wel-btn wel-mail" data-act="wel_step" data-v="mail">${ic('mail')}<span>Weiter mit E-Mail</span></button>
+    ${appleOk() ? `<button class="wel-btn wel-apple" data-act="au_oauth" data-v="apple">${APPLE_A}<span>Weiter mit Apple</span></button>` : ''}
+    ${oauthOk() ? `<button class="wel-btn wel-google" data-act="au_oauth" data-v="google">${GOOGLE_G}<span>Weiter mit Google</span></button>` : ''}
+    <button class="wel-btn wel-mail${oauthOk() ? '' : ' wel-only'}" data-act="wel_step" data-v="mail">${ic('mail')}<span>Weiter mit E-Mail</span></button>
     <button class="wel-link wel-demo" data-act="wel_demo"${DEV.demoOk ? '' : ' hidden'}>Demo ansehen, ohne Anmeldung</button>
     <p class="tiny mut wel-legal">${legal}</p>
   </div>`;
@@ -7207,7 +7251,7 @@ function welBoot() {
   if (!LIVE && location.hash.slice(1) === 'start') return;
   if (LIVE) { // gespeicherte Sitzung oder Rückkehr von Apple/Google: apiInit() prüft; sonst sofort, damit die Karte nicht aufblitzt
     let sess = false; try { sess = !!localStorage.getItem('fastjob-sl:sb'); } catch (e) { }
-    if (!sess && !/[?&]code=/.test(location.search)) { welShow('start'); welLegalDeep(); }
+    if (/[?&]code=/.test(location.search)) welShow('wait'); else if (!sess) { welShow('start'); welLegalDeep(); }
     return;
   }
   if (!acct() && !store.get('qanowel', false)) welShow('start'); // 'qanowel' setzen nur die Tests (qa.py)
@@ -7227,10 +7271,96 @@ const WEL_ACT = {
     if (!LIVE) { WEL.meta = {}; AUTH.via = p; return welShow('data'); } // Demo: Anbieter übersprungen
     if (!API.sb) return toast('Verbindung wird aufgebaut … bitte gleich noch einmal tippen.');
     if (AUTH.after) store.set('authResume', true); // nach der Rückkehr weiter zum Buchen
+    if (NATIVE) return p === 'apple' ? appleNative() : oauthNative(p);
     const { error } = await API.sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname } });
     if (error) authErr(dbErr(error)) || toast(dbErr(error));
   }
 };
+// iPhone-App (R41): Google nicht im App-Fenster (Google sperrt das), sondern im Anmeldefenster des iPhones
+// (@capacitor/browser, Safari-Ansicht). Zurück kommt man über de.verdienstdu.app://login?code=… (@capacitor/app),
+// dann tauscht die App den Code gegen die Sitzung (PKCE, der Schlüssel liegt nur auf dem Gerät).
+// Apple läuft über das Apple-Fenster des iPhones mit Face ID (@capacitor-community/apple-sign-in, appleNative()).
+// App-Versionen ohne diese Plugins zeigen nur „Weiter mit E-Mail“. Google gibt es in der App nur zusammen mit Apple (Richtlinie 4.8).
+// Im Browser gibt es keinen Apple-Knopf: Dafür bräuchte Supabase einen Schlüssel, der alle 6 Monate abläuft.
+const NATIVE_LOGIN = 'de.verdienstdu.app://login';
+const capPlug = n => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[n];
+function oauthOk() { return !NATIVE || !!(capPlug('Browser') && capPlug('App') && capPlug('SignInWithApple')); }
+function appleOk() { return !LIVE || (NATIVE && oauthOk()); }
+async function oauthNative(p) {
+  const { data, error } = await API.sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: NATIVE_LOGIN, skipBrowserRedirect: true } });
+  if (error || !data?.url) return authErr(dbErr(error || {})) || toast('Anmeldung konnte nicht starten. Bitte noch einmal versuchen.');
+  try { await capPlug('Browser').open({ url: data.url, presentationStyle: 'popover' }); }
+  catch (e) { toast('Das Anmeldefenster ließ sich nicht öffnen. Bitte noch einmal versuchen.'); }
+}
+async function oauthReturn(url) {
+  if (!url || !url.startsWith(NATIVE_LOGIN)) return;
+  try { await capPlug('Browser').close(); } catch (e) { /* schon zu */ }
+  const q = new URL(url.replace('#', '?')).searchParams;
+  const code = q.get('code');
+  if (!code) { const why = q.get('error_description'); if (why) toast(esc(why)); return; }
+  welShow('wait');
+  for (let i = 0; !API.sb && i < 50; i++) await new Promise(r => setTimeout(r, 200)); // Kaltstart: Verbindung abwarten
+  if (!API.sb) { welWaitEnd(); return toast('Keine Verbindung zum Server. Bitte noch einmal anmelden.'); }
+  try {
+    const { data, error } = await API.sb.auth.exchangeCodeForSession(code);
+    if (error) return toast(dbErr(error));
+    await oauthDone(data.user);
+  } finally { welWaitEnd(); }
+}
+// Hat die Anmeldung nicht geklappt, zurück zu den Knöpfen (nie auf dem Warte-Bild hängen bleiben)
+function welWaitEnd() { if ($('.wel') && WEL.step === 'wait' && !API.uid) welShow('start'); }
+// Angemeldet: beim ersten Mal nur noch das Fehlende abfragen, sonst direkt in die App
+async function oauthDone(user) {
+  await apiSetUser(user, true);
+  if (!API.priv) return authProfileSheet();
+  if (API.priv.terms_version !== LEGAL_VERSION) return reconsentSheet();
+  toast(`<b>Angemeldet.</b> Hallo ${esc(ME.first)}!`); authDone();
+}
+// Zufallswert gegen Wiederverwendung: Apple bekommt nur den SHA-256, Supabase den Klartext und vergleicht beide
+async function appleNonce() {
+  const raw = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (!crypto.subtle) return {};
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)));
+  return { raw, hash: [...hash].map(x => x.toString(16).padStart(2, '0')).join('') };
+}
+async function appleNative() {
+  if (AUTH.busy) return; AUTH.busy = true;
+  try {
+    const n = await appleNonce(); let r;
+    try { r = (await capPlug('SignInWithApple').authorize({ clientId: 'de.verdienstdu.app', scopes: 'email name', ...(n.hash ? { nonce: n.hash } : {}) })).response; }
+    catch (e) {
+      if (/\b1001\b/.test(e?.message || '')) return; // selbst abgebrochen
+      return toast('Die Anmeldung mit Apple hat nicht geklappt. Bitte noch einmal versuchen oder mit E-Mail anmelden.');
+    }
+    welShow('wait');
+    const { data, error } = await API.sb.auth.signInWithIdToken({ provider: 'apple', token: r.identityToken, ...(n.raw ? { nonce: n.raw } : {}) });
+    if (error) { console.warn('Apple-Anmeldung:', error); return toast('Die Anmeldung mit Apple hat nicht geklappt. Bitte noch einmal versuchen oder mit E-Mail anmelden.'); }
+    // Den Namen nennt Apple nur beim allerersten Mal und nur der App, nicht dem Server: gleich ins Formular übernehmen
+    if (r.givenName || r.familyName) data.user.user_metadata = { ...(data.user.user_metadata || {}), given_name: r.givenName || '', family_name: r.familyName || '' };
+    await oauthDone(data.user);
+  } finally { AUTH.busy = false; welWaitEnd(); }
+}
+// Konto löschen (R43, Richtlinie 5.1.1(v)): „Mit Apple anmelden“ bei Apple widerrufen. Dafür braucht der Server einen frischen
+// Einmal-Code aus dem Apple-Fenster (Funktion supabase/functions/apple-widerruf). So müssen wir nie Apple-Token speichern.
+const APPLE_HAND = 'Die Verbindung zu Apple trennst du selbst: iPhone-Einstellungen › dein Name › „Mit Apple anmelden“ › VerdienstDU.';
+async function appleLinked() {
+  if (!LIVE || !API.uid) return false;
+  const has = u => !!u && ((u.identities || []).some(i => i.provider === 'apple') || [].concat(u.app_metadata?.providers || []).includes('apple'));
+  try { const { data } = await API.sb.auth.getUser(); if (data?.user) return has(data.user); } catch (e) { /* offline: letzter Stand */ }
+  return has(API.user);
+}
+// 'ok' = getrennt, 'zu' = Fenster geschlossen, 'fehler' = hat nicht geklappt
+async function appleRevoke() {
+  let code;
+  try { code = (await capPlug('SignInWithApple').authorize({ clientId: 'de.verdienstdu.app', scopes: '' })).response.authorizationCode; }
+  catch (e) { return /\b1001\b/.test(e?.message || '') ? 'zu' : 'fehler'; }
+  try {
+    const { data, error } = await Promise.race([API.sb.functions.invoke('apple-widerruf', { body: { code } }), new Promise((_, no) => setTimeout(() => no(new Error('Zeitlimit')), 25000))]);
+    if (error || !data?.ok) { console.warn('Apple-Widerruf:', error?.message || 'Fehler'); return 'fehler'; }
+    return 'ok';
+  } catch (e) { console.warn('Apple-Widerruf:', e?.message); return 'fehler'; }
+}
+if (NATIVE && capPlug('App')) capPlug('App').addListener('appUrlOpen', e => oauthReturn(e && e.url));
 // Demo-Ablauf ohne Server (gleiche Knöpfe wie LIVE)
 const WEL_DEMO_ACT = {
   au_send: () => {
@@ -7269,6 +7399,10 @@ const API = { sb: null, uid: null, email: '', prof: null, priv: null, admin: fal
 const SB_LIB = 'vendor/supabase-js@2.45.4/supabase.min.js'; // liegt bei uns (src/vendor), kein fremder Server
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 const rerender = () => { if (!$('.scrim')) render(); };
+// Nachgeladene Daten zeigen: liegt ein Fenster darüber, erst beim Schließen (closeSheet); im Formular „Auftrag erstellen“ nicht stören
+function loadedRender() { if ($('.scrim')) API.stale = true; else if (S.tab !== 'erstellen') render(); else renderNav(); }
+// Solange die eigenen Daten noch kommen, nie „Noch keine …“ behaupten (R44)
+const loadingHtml = () => LIVE && API.loading ? '<div class="empty" role="status"><i class="spin" aria-hidden="true"></i>Wird geladen …</div>' : '';
 let apiTimer = {};
 const later = (k, fn, ms = 400) => { clearTimeout(apiTimer[k]); apiTimer[k] = setTimeout(fn, ms); };
 
@@ -7285,18 +7419,19 @@ async function apiAll(makeQuery) {
 
 async function apiInit() {
   try { if (!window.supabase) await loadScript(SB_LIB); }
-  catch (e) { toast('Keine Verbindung zum Server. Prüf dein Internet.', 'Neu laden', () => location.reload()); return; }
+  catch (e) { welWaitEnd(); toast('Keine Verbindung zum Server. Prüf dein Internet.', 'Neu laden', () => location.reload()); return; }
   API.sb = window.supabase.createClient(SB_CFG.url, SB_CFG.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'fastjob-sl:sb', detectSessionInUrl: true, flowType: 'pkce' } });
   const { data } = await API.sb.auth.getSession();
-  await apiSetUser(data.session?.user || null);
+  await apiSetUser(data.session?.user || null, true);
   if (/[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); // Rückkehr von Apple/Google
-  if (API.uid && !API.priv) authProfileSheet(); else if (!API.uid) { if (!$('.wel')) { welShow('start'); welLegalDeep(); } } else if (API.uid) welClose();
+  if (API.uid && !API.priv) authProfileSheet(); else if (!API.uid) { if (!$('.wel') || WEL.step === 'wait') { welShow('start'); welLegalDeep(); } } else if (API.uid) welClose();
   API.sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT' && API.uid) apiSetUser(null).then(() => { rerender(); welShow('start'); }); });
-  await apiLoadJobs();
+  rerender();
+  if (API.load) await API.load; else await apiLoadJobs();
   API.ready = true; rerender();
   if (!$('.wel') && S.tab === 'entdecken' && S.view === 'map' && !JOBS.some(j => !j.hidden && live(j) && hav(ME, j) <= Math.max(S.radius, 25))) toast('Hier gibt es gerade noch keine Aufträge. Stell den ersten ein oder schau später wieder rein.', 'Erstellen', () => go('erstellen'), true);
   apiRealtime();
-  if (API.priv && API.priv.terms_version !== LEGAL_VERSION) reconsentSheet(); else if (API.susp) suspSheet();
+  if (API.priv && API.priv.terms_version !== LEGAL_VERSION) reconsentSheet(); else if (API.susp) suspSheet(); else pushStart();
 }
 // Kontosperre: Grund, Regel und Widerspruchsweg (Digital Services Act Art. 17). Ansehen, Melden und Konto löschen bleiben möglich.
 function suspSheet() {
@@ -7330,7 +7465,9 @@ async function apiLoadSusps() {
 }
 
 // ----- Ich -----
-async function apiSetUser(user) {
+// quick (Anmelden, App-Start): nur auf das Profil warten, alles andere lädt im Hintergrund weiter (API.load), damit die App sofort aufgeht (R44)
+async function apiSetUser(user, quick) {
+  API.load = null; API.loading = false;
   // Bind device-only personal data to one account; clear legacy unscoped data once.
   const owner = store.get('dataOwner', null);
   if ((API.uid && API.uid !== user?.id) || owner !== (user?.id || null) || (!owner && !API.uid)) clearAccountDeviceData();
@@ -7362,10 +7499,15 @@ async function apiSetUser(user) {
     COMPANY.name = P.kind && P.kind !== 'private' ? (P.org_name || P.display_name) : P.display_name || '';
     COMPANY.verified = false;
   }
-  await apiLoadJobs(true);
-  await apiLoadBookings();
-  await apiLoadChats();
-  if (API.admin) await apiLoadReports();
+  if (quick) { API.loading = true; API.load = apiLoadMine(loadedRender); } else await apiLoadMine();
+}
+// Aufträge, Buchungen, Chats des angemeldeten Kontos; show() nach jedem Schritt. Wechselt das Konto unterwegs, bricht es ab.
+async function apiLoadMine(show = () => {}) {
+  const uid = API.uid, same = () => API.uid === uid;
+  try {
+    for (const load of [() => apiLoadJobs(!API.loading), apiLoadBookings, apiLoadChats, () => API.admin && apiLoadReports()]) { await load(); if (!same()) return; show(); }
+  } catch (e) { console.warn('Daten laden:', e); if (same()) toast('Deine Daten konnten nicht geladen werden. Prüf dein Internet.', 'Neu laden', () => location.reload()); }
+  finally { if (same() && API.loading) { API.loading = false; show(); } }
 }
 const ownerName = () => { const P = API.prof || {}; return P.kind && P.kind !== 'private' ? (P.org_name || P.display_name) : P.display_name; };
 
@@ -7394,15 +7536,13 @@ async function apiProfiles(ids) {
 async function apiLoadJobs(quiet) {
   if (!API.sb) return;
   const since = new Date(Date.now() - 30 * 24 * H).toISOString();
-  if (!API.uid) { JOBS.length = 0; return; }
-  const { data, error } = await apiAll(() => API.sb.from('jobs').select('*').gte('t0', since).order('t0', { ascending: false }).order('id'));
+  const uid = API.uid; if (!uid) { JOBS.length = 0; return; }
+  const [{ data, error }, addr] = await Promise.all([apiAll(() => API.sb.from('jobs').select('*').gte('t0', since).order('t0', { ascending: false }).order('id')), apiAll(() => API.sb.from('job_private').select('job_id,address').order('job_id'))]);
+  if (API.uid !== uid) return;
   if (error) { if (!quiet) toast(dbErr(error)); return; }
-  await apiProfiles(data.map(r => r.owner));
+  await apiProfiles(data.map(r => r.owner)); if (API.uid !== uid) return;
   JOBS.length = 0; data.forEach(r => JOBS.push(jobFromRow(r)));
-  if (API.uid) {
-    const addr = await apiAll(() => API.sb.from('job_private').select('job_id,address').order('job_id'));
-    (addr.data || []).forEach(r => { const j = jobById(r.job_id); if (j && r.address) j.meeting = r.address; });
-  }
+  (addr.data || []).forEach(r => { const j = jobById(r.job_id); if (j && r.address) j.meeting = r.address; });
 }
 async function apiJobsById(ids) {
   const miss = [...new Set(ids)].filter(id => !jobById(id)); if (!miss.length) return;
@@ -7454,13 +7594,14 @@ const overdue = (b, p) => p ? Date.now() > (p.streit ? p.streit + PAY.decide * 2
   : b.status === 'checked_out' ? !!b.proposed_at && Date.now() > Date.parse(b.proposed_at) + PAY.auto * H
   : ['confirmed', 'checked_in'].includes(b.status) && !!jobById(b.job_id) && Date.now() > endDue(jobById(b.job_id)); // Termin vorbei, niemand meldet „Fertig“
 async function apiLoadBookings() {
-  if (!API.uid) return;
+  const uid = API.uid; if (!uid) return;
   const { data, error } = await apiAll(() => API.sb.from('bookings').select('*').order('created_at', { ascending: false }).order('id'));
   if (error) return;
   const [rv, rin] = await Promise.all([API.sb.from('reviews').select('booking_id').eq('author', API.uid), API.sb.from('reviews').select('stars,created_at,author').eq('target', API.uid).order('created_at', { ascending: false }).limit(20), apiJobsById(data.map(b => b.job_id)), apiProfiles(data.map(b => b.worker))]);
   await apiProfiles((rin.data || []).map(r => r.author));
   API.reviewed = new Set((rv.data || []).map(r => r.booking_id));
   { const rg = await API.sb.from('regulars').select('worker,created_at'); if (!rg.error) { await apiProfiles(rg.data.map(r => r.worker)); API.regulars = rg.data.map(r => ({ k: r.worker, n: (API.profiles.get(r.worker) || {}).display_name || 'Helfer', at: Date.parse(r.created_at) })); } } // Stammhelfer (profil.sql)
+  if (API.uid !== uid) return; // inzwischen abgemeldet
   API.open = new Set((data || []).filter(b => b.confirmed_at || ['confirmed', 'checked_in', 'checked_out', 'done'].includes(b.status)).map(b => convId(b.job_id, b.worker))); // freier Chat: einmal zugesagt
   S.bookings = []; S.apps = {}; PAST.length = 0; S.hold = {};
   for (const j of JOBS) if (j.mine) S.apps[j.id] = [];
@@ -7540,11 +7681,11 @@ function convEnsure(jobId, worker) {
   return c;
 }
 async function apiLoadChats() {
-  if (!API.uid) return;
+  const uid = API.uid; if (!uid) return;
   const { data, error } = await apiAll(() => API.sb.from('messages').select('*').order('created_at').order('id'));
   if (error) { toast(dbErr(error)); return; }
-  CHATS.length = 0;
-  await apiJobsById((data || []).map(m => m.job_id)); await apiProfiles((data || []).map(m => m.worker));
+  await apiJobsById((data || []).map(m => m.job_id)); await apiProfiles((data || []).map(m => m.worker)); if (API.uid !== uid) return;
+  CHATS.length = 0; // erst nach dem Warten leeren: zwei Ladevorgänge zugleich ergeben sonst doppelte Nachrichten
   for (const m of data || []) { const c = convEnsure(m.job_id, m.worker); c.msgs.push([m.sender === API.uid ? 'me' : 'them', m.body, hhmm(Date.parse(m.created_at)), Date.parse(m.created_at)]); c.last = Date.parse(m.created_at); }
   // Hinweis zur Buchung oben im Gespräch
   for (const b of S.bookings) { const j = jobById(b.id), c = convEnsure(b.id, API.uid); c.msgs.unshift(['sys', bookedMsg(j, b.step)]); c.last = Math.max(c.last, b.at); }
@@ -7745,9 +7886,9 @@ function V_firmaLive() {
   const openSlots = run.reduce((n, j) => n + free(j), 0), newApps = run.reduce((n, j) => n + (S.apps[j.id] || []).filter(a => a.st === 'neu').length, 0);
   return `<div class="page">${pageHead('Übersicht')}
   <p class="mut" style="margin:-8px 0 16px">${esc(COMPANY.name)}</p>${vtRemovedHtml()}
-  <div class="kpis"><div class="kpi"><span>Aktive Aufträge</span><b class="num">${act.length}</b></div><div class="kpi"><span>Offene Plätze</span><b class="num">${openSlots}</b></div><div class="kpi"><span>Neue Zusagen</span><b class="num">${newApps}</b></div></div>
+  <div class="kpis"><div class="kpi"><span>Aktive Aufträge</span><b class="num">${API.loading ? '…' : act.length}</b></div><div class="kpi"><span>Offene Plätze</span><b class="num">${API.loading ? '…' : openSlots}</b></div><div class="kpi"><span>Neue Zusagen</span><b class="num">${API.loading ? '…' : newApps}</b></div></div>
   <div class="sec"><div class="shead"><h2>Deine Aufträge</h2><button class="btn go sm" data-act="go" data-to="erstellen">${ic('plus')}Auftrag erstellen</button></div>
-  <div class="g2">${act.map(ownJobCard).join('') || '<p class="small mut">Noch keine aktiven Aufträge. Stell deinen ersten ein, er erscheint sofort auf der Karte.</p>'}</div></div>
+  <div class="g2">${act.map(ownJobCard).join('') || loadingHtml() || '<p class="small mut">Noch keine aktiven Aufträge. Stell deinen ersten ein, er erscheint sofort auf der Karte.</p>'}</div></div>
   ${histSection(past.map(j => ({ t: j.t0, title: j.title, sub: `${j.filled} von ${j.slots} besetzt`, amount: eur(j.pay), inner: ownJobCard(j) })))}</div>`;
 }
 
@@ -7879,15 +8020,37 @@ async function profileSheet(uid) {
   await profLoad(uid);
   if (S.profSheet === uid && $('.scrim')) paint(false);
 }
+// Profil bearbeiten: Fähigkeiten, Geräte und Verkehrsmittel zum Antippen statt Komma-Listen. Gespeichert wird wie vorher
+// (pe_skills/pe_gear als Komma-Text, pe_veh als Schlüssel), Eigenes kommt über das Feld „Weitere“ dazu.
+const PE_SKILLS = [...CATS.filter(c => c !== 'Verein'), 'Möbelaufbau', 'Führerschein B', 'Kinderbetreuung', 'Kochen', 'Englisch'];
+const PE_GEAR = ['Akkuschrauber', 'Bohrmaschine', 'Werkzeugkoffer', 'Sackkarre', 'Leiter', 'Rasenmäher', 'Heckenschere', 'Laptop', 'Putzmittel'];
+function peChips(title, hint, id, opts, sel, ph) {
+  const own = sel.filter(x => !opts.includes(x));
+  return `<p class="f" style="margin-bottom:2px">${title}</p><p class="tiny mut" style="margin:0 0 8px">${hint}</p>
+  <div class="pe-chips" role="group" aria-label="${esc(title)}" data-for="${id}">${opts.map(o => `<button type="button" class="chip" data-act="pe_chip" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join('')}</div>
+  <input class="inp pe-own" id="${id}_own" maxlength="80" value="${esc(own.join(', '))}" placeholder="${esc(ph)}" aria-label="${esc(title)}: weitere">
+  <input type="hidden" id="${id}" value="">`;
+}
+// Vor dem Speichern: angetippte Chips und „Weitere“ in das verborgene Feld schreiben
+function peCollect() {
+  for (const id of ['pe_skills', 'pe_gear']) {
+    const box = $(`.pe-chips[data-for="${id}"]`), out = $('#' + id); if (!box || !out) continue;
+    const on = [...box.querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.v);
+    const own = ($('#' + id + '_own')?.value || '').split(',').map(x => x.trim()).filter(Boolean);
+    out.value = [...new Set([...on, ...own])].join(', ');
+  }
+}
 function profEditSheet() {
   const d = profData(LIVE ? API.uid : null), ac = !LIVE && acct(), [first, ...rest] = ac ? [ac.first, ac.last] : (d.name || '').split(' ');
   openSheet(`<div class="sh"><h2>Profil bearbeiten</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   ${LIVE || ac ? `<div class="row2"><div><label class="f" for="pe_first">Vorname</label><input class="inp" id="pe_first" value="${esc(first || '')}"></div><div><label class="f" for="pe_last">Nachname</label><input class="inp" id="pe_last" value="${esc(rest.join(' '))}"></div></div>
   <label class="f" for="pe_city">Stadt</label><input class="inp" id="pe_city" list="citylist" value="${esc(d.city || '')}" placeholder="z. B. Hagen" autocomplete="address-level2"><datalist id="citylist">${CITY.map(c => `<option value="${esc(c.n)}">`).join('')}</datalist>` : ''}
   <label class="f" for="pe_bio">Über mich <span class="mut">(höchstens 300 Zeichen)</span></label><textarea class="inp" id="pe_bio" maxlength="300" rows="3" placeholder="z. B. Packe gern mit an, habe Erfahrung mit Umzügen und Möbelaufbau.">${esc(d.bio)}</textarea>
-  <label class="f" for="pe_skills">Fähigkeiten <span class="mut">(mit Komma trennen)</span></label><input class="inp" id="pe_skills" value="${esc(d.skills.join(', '))}" placeholder="Umzug, Montage, Garten, Führerschein B">
-  <label class="f" for="pe_gear">Eigene Geräte <span class="mut">(freiwillig)</span></label><input class="inp" id="pe_gear" maxlength="120" value="${esc(d.gear || '')}" placeholder="z. B. Akkuschrauber, Rasenmäher, Sackkarre">
-  <label class="f" for="pe_veh">Unterwegs mit <span class="mut">(freiwillig)</span></label><select class="inp" id="pe_veh"><option value="">Keine Angabe</option>${Object.entries(VEH).map(([k, [l]]) => `<option value="${k}" ${k === d.vehicle ? 'selected' : ''}>${l}</option>`).join('')}</select>
+  ${peChips('Was kannst du gut?', 'Antippen, was passt. Auftraggeber sehen das bei deiner Zusage.', 'pe_skills', PE_SKILLS, d.skills, 'Weitere, z. B. Führerschein B')}
+  ${peChips('Eigene Geräte', 'Freiwillig. Was du mitbringen kannst.', 'pe_gear', PE_GEAR, (d.gear || '').split(',').map(x => x.trim()).filter(Boolean), 'Weitere, z. B. Hochdruckreiniger')}
+  <p class="f" style="margin-bottom:6px">Unterwegs mit <span class="mut">(freiwillig)</span></p>
+  <input type="hidden" id="pe_veh" value="${esc(d.vehicle || '')}">
+  <div class="pe-chips" role="group" aria-label="Unterwegs mit">${Object.entries(VEH).map(([k, [l, i]]) => `<button type="button" class="chip" data-act="pe_veh" data-v="${k}" aria-pressed="${k === d.vehicle}">${ic(i)}${esc(l)}</button>`).join('')}</div>
   ${LIVE ? `<details class="faq" style="margin-top:10px" ${d.kind !== 'private' ? 'open' : ''}><summary>Als Firma oder Verein auftreten</summary>
     <label class="f" for="pe_kind">Art</label><select class="inp" id="pe_kind">${[['private', 'Privatperson'], ['company', 'Firma'], ['org', 'Verein oder Organisation']].map(([k, l]) => `<option value="${k}" ${k === d.kind ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <label class="f" for="pe_org">Name der Firma oder Organisation</label><input class="inp" id="pe_org" value="${esc(d.org)}"></details>` : ''}
@@ -7915,7 +8078,10 @@ const PROFILE_ACT = {
   profile: a => profileSheet(a.dataset.u),
   profedit: () => profEditSheet(),
   profall: a => { if (a.dataset.u) { const d = profData(a.dataset.u); d.uid = a.dataset.u; openSheet(`<div class="sh"><h2>Bewertungen</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${profBody(d, true)}`); } else { S.profAll = true; render(); } },
+  pe_chip: a => a.setAttribute('aria-pressed', a.getAttribute('aria-pressed') !== 'true'),
+  pe_veh: a => { const on = a.getAttribute('aria-pressed') !== 'true'; a.parentElement.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', 'false')); a.setAttribute('aria-pressed', on); $('#pe_veh').value = on ? a.dataset.v : ''; },
   profsave: async () => {
+    peCollect();
     const v = id => ($('#' + id)?.value || '').trim(), err = m => { const e = $('#pe_err'); if (e) e.textContent = m; };
     const gear = v('pe_gear').slice(0, 120), vehicle = VEH[v('pe_veh')] ? v('pe_veh') : '', bio = v('pe_bio').slice(0, 300), skills = [...new Set(v('pe_skills').split(',').map(s => s.trim()).filter(Boolean).map(s => s.slice(0, 30)))].slice(0, 12);
     for (const t of [bio, skills.join(', '), gear]) { const k = contactHit(t, true); if (k) return err(shPub(k)); } // öffentlich: ohne Kontaktdaten
@@ -7965,7 +8131,7 @@ const newsSeen = () => store.get('newsSeen', 0);
 const newsUnread = () => NOTES.some(n => (noteObj(n).ts || 0) > newsSeen());
 function chatList() {
   const news = pushCard(); // Neuigkeiten und Gruppen: Symbole oben rechts (gruppen.js)
-  if (!CHATS.length) return `<div class="page">${pageHead('Nachrichten', { right: msgHeadIcons() })}${news}${news ? '<h2 class="cl-h">Gespräche</h2>' : ''}<div class="cl-empty">${ic('chat')}<h3>Noch keine Gespräche</h3><p class="small mut">Fragen zu Aufträgen und Absprachen nach der Buchung landen hier.</p></div></div>`;
+  if (!CHATS.length) return `<div class="page">${pageHead('Nachrichten', { right: msgHeadIcons() })}${news}${news ? '<h2 class="cl-h">Gespräche</h2>' : ''}${loadingHtml() || `<div class="cl-empty">${ic('chat')}<h3>Noch keine Gespräche</h3><p class="small mut">Fragen zu Aufträgen und Absprachen nach der Buchung landen hier.</p></div>`}</div>`;
   const rows = [...CHATS].sort((a, b) => chatLastTs(b) - chatLastTs(a)).map(c => {
     const l = chatLast(c), un = chatUnread(c);
     const prev = l ? (l[0] === 'me' ? 'Du: ' : '') + (typeof TAX_PRE !== 'undefined' && String(l[1]).startsWith(TAX_PRE) ? 'Daten für die Anmeldung' : l[1]) : 'Noch keine Nachrichten';
@@ -8201,7 +8367,7 @@ document.addEventListener('change', async e => {
 // Gruppe: Name, Einladungscode (6 Zeichen) oder Link, Gruppenchat. Jede Person tritt selbst bei und fragt Aufträge selbst an.
 // Echte App: supabase/gemeinsam.sql (create_group, join_group, group_members, group_messages). Demo: nur auf dem Gerät.
 const grpCode = () => Array.from(crypto.getRandomValues(new Uint8Array(3))).map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
-const grpLink = g => `${location.origin}${location.pathname}#beitreten-${g.code}`;
+const grpLink = g => `${NATIVE ? WEB_URL : location.origin + location.pathname}#beitreten-${g.code}`; // in der iPhone-App wäre location.origin capacitor://localhost
 const grpSize = g => (g.members || []).length + 1;
 
 // Offene Anmeldungen (Haushaltsscheck) des Auftraggebers: bleiben in den Neuigkeiten, bis „Erledigt“ getippt ist
@@ -8279,7 +8445,7 @@ async function grpShare(g) {
 async function apiLoadGroups() {
   if (!LIVE || !API.uid) return;
   const [gs, ms, msg] = await Promise.all([API.sb.from('groups').select('*'), API.sb.from('group_members').select('*'), API.sb.from('group_messages').select('*').order('created_at').order('id')]);
-  if (gs.error) return; // Server ohne gemeinsam.sql: Gruppen bleiben leer
+  if (gs.error || !API.uid) return; // Server ohne gemeinsam.sql: Gruppen bleiben leer
   await apiProfiles([...(ms.data || []).map(m => m.user_id), ...(msg.data || []).map(m => m.sender)]);
   const nm = u => (API.profiles.get(u) || {}).display_name || 'Jemand';
   GROUPS.length = 0;
@@ -8683,37 +8849,44 @@ function pushState() {
   return Notification.permission === 'granted' && store.get('pushOn', false) ? 'on' : 'off';
 }
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
-async function pushEnable() {
-  if (!API.priv) return authFlow(() => pushEnable());
+// iPhone bei Apple anmelden und die Geräte-Kennung speichern. Apple kann sie ändern, deshalb auch bei jedem App-Start (pushStart).
+async function pushRegister() {
+  const PN = window.Capacitor.Plugins.PushNotifications, uid = API.uid;
+  let registration, failure, timer;
   try {
-    if (pushNative()) {
-      const PN = window.Capacitor.Plugins.PushNotifications;
-      const perm = await PN.requestPermissions();
-      if (perm.receive !== 'granted') { toast('Mitteilungen sind für VerdienstDU ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.'); return; }
-      const uid = API.uid;
-      let registration, failure, timer;
+    await new Promise(async (resolve, reject) => {
+      timer = setTimeout(() => reject(new Error('Push registration timeout')), 15000);
       try {
-        await new Promise(async (resolve, reject) => {
-          timer = setTimeout(() => reject(new Error('Push registration timeout')), 15000);
+        registration = await PN.addListener('registration', async t => {
           try {
-            registration = await PN.addListener('registration', async t => {
-              try {
-                if (API.uid !== uid) throw new Error('Account changed');
-                const { error } = await API.sb.from('push_subs').upsert({ user_id: uid, kind: 'ios', token: t.value }, { onConflict: 'user_id,token' });
-                if (error) throw error;
-                store.set('pushToken', t.value); resolve();
-              } catch (e) { reject(e); }
-            });
-            failure = await PN.addListener('registrationError', reject);
-            await PN.register();
+            if (API.uid !== uid) throw new Error('Account changed');
+            const { error } = await API.sb.from('push_subs').upsert({ user_id: uid, kind: 'ios', token: t.value }, { onConflict: 'user_id,token' });
+            if (error) throw error;
+            const old = store.get('pushToken', null);
+            store.set('pushToken', t.value);
+            if (old && old !== t.value) await API.sb.from('push_subs').delete().eq('user_id', uid).eq('token', old);
+            resolve();
           } catch (e) { reject(e); }
         });
-      } finally { clearTimeout(timer); await registration?.remove(); await failure?.remove(); }
-      await PN.addListener('pushNotificationActionPerformed', a => { const u = a.notification && a.notification.data && a.notification.data.url; if (u) location.hash = u.replace(/^#/, ''); });
+        failure = await PN.addListener('registrationError', reject);
+        await PN.register();
+      } catch (e) { reject(e); }
+    });
+  } finally { clearTimeout(timer); await registration?.remove(); await failure?.remove(); }
+}
+// Einschalten gilt für alles: Zusagen, Nachrichten und (bei Helfern) den Job-Alarm (R42). Liefert true, wenn es geklappt hat.
+async function pushEnable() {
+  if (!API.priv) return authFlow(() => pushEnable());
+  store.set('pushAsked', true);
+  try {
+    if (pushNative()) {
+      const perm = await window.Capacitor.Plugins.PushNotifications.requestPermissions();
+      if (perm.receive !== 'granted') { toast('Mitteilungen sind für VerdienstDU ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.'); return false; }
+      await pushRegister();
     } else {
       const reg = await navigator.serviceWorker.register('sw.js');
       const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { toast('Mitteilungen wurden nicht erlaubt. Ändern kannst du das in den Einstellungen deines Browsers.'); render(); return; }
+      if (perm !== 'granted') { toast('Mitteilungen wurden nicht erlaubt. Ändern kannst du das in den Einstellungen deines Browsers.'); render(); return false; }
       const kr = await fetch(PUSH_FN() + '?vapid=1', { headers: { apikey: SB_CFG.key, Authorization: 'Bearer ' + SB_CFG.key } });
       const { publicKey } = await kr.json();
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(publicKey) });
@@ -8721,12 +8894,16 @@ async function pushEnable() {
       const { error } = await API.sb.from('push_subs').upsert({ user_id: API.uid, kind: 'web', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: 'user_id,endpoint' });
       if (error) throw error;
     }
-    store.set('pushOn', true); await jaPushSync();
-    toast('<b>Mitteilungen an.</b> Du erfährst sofort von Zusagen, Nachrichten und passenden Jobs.'); render();
-  } catch (e) { console.error(e); toast('Mitteilungen konnten gerade nicht eingeschaltet werden. Bitte später noch einmal versuchen.'); }
+    store.set('pushOn', true);
+    if (pushJobs()) { S.jalarm.on = true; store.set('jalarm', S.jalarm); jaRefresh(); }
+    await jaPushSync();
+    toast(`<b>Mitteilungen an.</b> Du erfährst sofort von Zusagen${pushJobs() ? ', Nachrichten und neuen Jobs in deiner Nähe' : ' und Nachrichten'}.`); render(); return true;
+  } catch (e) { console.error(e); toast('Mitteilungen konnten gerade nicht eingeschaltet werden. Bitte später noch einmal versuchen.'); return false; }
 }
+const pushJobs = () => S.role === 'worker'; // Job-Alarm nur für Helfer, Firmen und Vereine suchen keine Jobs
 async function pushDisable() {
   try { await pushLogout(); } catch (e) { toast('Mitteilungen konnten nicht abgeschaltet werden. Bitte erneut versuchen.'); render(); return; }
+  S.jalarm.on = false; store.set('jalarm', S.jalarm); jaRefresh();
   toast('Mitteilungen aus.'); render();
 }
 async function pushLogout(accountDeleted = false) {
@@ -8737,9 +8914,11 @@ async function pushLogout(accountDeleted = false) {
       if (token) q = q.eq('token', token);
       const { error } = await q; if (error) throw error;
     }
-    await window.Capacitor.Plugins.PushNotifications.unregister();
-    await window.Capacitor.Plugins.PushNotifications.removeAllDeliveredNotifications();
-    await window.Capacitor.Plugins.PushNotifications.removeAllListeners();
+    // Das Gerät ist oben auf dem Server gelöscht. Aufräumen auf dem iPhone darf das Abmelden nie blockieren: Das Plugin lehnt
+    // removeAllDeliveredNotifications ab, solange seit dem App-Start kein Push angemeldet wurde.
+    for (const fn of ['unregister', 'removeAllDeliveredNotifications']) {
+      try { await window.Capacitor.Plugins.PushNotifications[fn](); } catch (e) { console.warn('Push aufräumen:', fn, e); }
+    }
   } else if ('serviceWorker' in navigator) {
     const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
     if (sub) {
@@ -8748,7 +8927,42 @@ async function pushLogout(accountDeleted = false) {
     }
     if (reg) for (const notification of await reg.getNotifications()) notification.close();
   }
+  // Kein Gerät mehr angemeldet: Ort und Umkreis des Job-Alarms braucht der Server dann nicht mehr
+  if (!accountDeleted && API.uid) try {
+    const { data, error } = await API.sb.from('push_subs').select('id').eq('user_id', API.uid);
+    if (!error && data && !data.length) await API.sb.from('push_prefs').delete().eq('user_id', API.uid);
+  } catch (e) { console.warn('Push aufräumen: push_prefs', e); }
   store.set('pushOn', false); store.set('pushToken', null);
+}
+// Mitteilung angetippt: passende Seite öffnen. Gleich beim Laden anmelden, sonst geht der Tipp verloren, der die App gestartet hat.
+if (LIVE && pushNative()) window.Capacitor.Plugins.PushNotifications.addListener('pushNotificationActionPerformed', a => {
+  const u = a && a.notification && a.notification.data && a.notification.data.url;
+  if (/^#[a-z]+$/.test(u || '')) { closeSheet(true); location.hash = u; }
+});
+// App-Start (angemeldet, iPhone): Geräte-Kennung auffrischen; in den iPhone-Einstellungen abgeschaltet = auch hier aus
+async function pushStart() {
+  if (!pushNative() || !API.priv) return;
+  if (!store.get('pushOn', false)) return pushAsk();
+  try {
+    const perm = await window.Capacitor.Plugins.PushNotifications.checkPermissions();
+    if (perm.receive === 'granted') { await pushRegister(); await jaPushSync(); } else { await pushLogout(); rerender(); }
+  } catch (e) { console.warn('Push beim Start:', e); } // nächster Versuch beim nächsten Start
+}
+// Einmalige Frage (R42): nach dem Anlegen des Kontos, in der iPhone-App auch einmal nach dem Anmelden auf diesem Gerät.
+// Eine Frage für alles, der Job-Alarm gehört dazu. Erst nach „Ja“ kommt das Fenster von Apple bzw. vom Browser.
+async function pushAsk() {
+  if (!LIVE || !API.priv || API.susp || API.priv.terms_version !== LEGAL_VERSION || store.get('pushAsked', false) || pushState() !== 'off') return;
+  if (pushNative()) try { if ((await window.Capacitor.Plugins.PushNotifications.checkPermissions()).receive === 'denied') return; } catch (e) { return; }
+  if ($('.scrim') || $('.wel')) return; // gerade etwas anderes offen: nächster App-Start
+  store.set('pushAsked', true);
+  const row = (i, t, d) => `<div class="pa-row">${ic(i, 'lead')}<span><b>${t}</b><br><span class="small mut">${d}</span></span></div>`;
+  $$('.toast').forEach(t => t.remove()); // „Willkommen“ würde den Hinweis verdecken, was wir speichern
+  openSheet(`<div class="sh"><h2>Mitteilungen einschalten?</h2></div>
+  <p>Wir sagen dir Bescheid, auch wenn die App zu ist:</p>
+  ${pushJobs() ? row('pin', 'Neue Jobs in deiner Nähe', `${S.jalarm.km} km um ${esc(ME.city)}, änderbar über die Glocke auf der Karte`) + row('check', 'Zusagen und Änderungen', 'Wenn dich jemand bestätigt oder absagt') : row('users', 'Neue Anfragen', 'Wenn jemand deinen Auftrag übernehmen möchte') + row('check', 'Änderungen am Einsatz', 'Wenn jemand da ist, fertig ist oder absagt')}
+  ${row('chat', 'Neue Nachrichten', 'Wenn dir jemand schreibt')}
+  <p class="tiny mut" style="margin-top:12px">${pushJobs() ? 'Für neue Jobs speichern wir deinen gewählten Ort und den Umkreis. ' : ''}Ausschalten kannst du sie jederzeit unter Chats.</p>
+  <div class="sfoot"><button class="btn ghost" data-act="close">Nicht jetzt</button><button class="btn go" data-act="pushyes">Ja, einschalten</button></div>`);
 }
 // Job-Alarm auf dem Server spiegeln: Standort, Umkreis, Kategorien (nur für Push, Standort nur als Punkt der gewählten Stadt/Position)
 async function jaPushSync() {
@@ -8760,13 +8974,13 @@ function pushCard() {
   if (!LIVE || !API.priv) return '';
   const st = pushState();
   if (st === 'na') return '';
-  if (st === 'on') return `<label class="push-row">${ic('bell', 'lead')}<span class="grow"><b>Push-Mitteilungen</b><br><span class="small mut">Zusagen, Nachrichten, Job-Alarm</span></span>${sw('push_on', true)}</label>`;
+  if (st === 'on') return `<label class="push-row">${ic('bell', 'lead')}<span class="grow"><b>Push-Mitteilungen</b><br><span class="small mut">Zusagen, Nachrichten${pushJobs() ? ', Job-Alarm' : ''}</span></span>${sw('push_on', true)}</label>`;
   const txt = st === 'home' ? 'Auf dem iPhone: in Safari auf Teilen › „Zum Home-Bildschirm“, die App von dort öffnen und hier einschalten.'
     : st === 'blocked' ? 'Mitteilungen sind im Browser blockiert. Erlaube sie in den Website-Einstellungen, dann hier einschalten.'
-    : 'Erfahre sofort von Zusagen, neuen Nachrichten und passenden Jobs in deiner Nähe, auch wenn die App zu ist.';
+    : `Erfahre sofort von Zusagen${pushJobs() ? ', neuen Nachrichten und passenden Jobs in deiner Nähe' : ' und neuen Nachrichten'}, auch wenn die App zu ist.`;
   return `<div class="push-card">${ic('bell', 'lead')}<span class="grow"><b>Mitteilungen einschalten</b><br><span class="small mut">${txt}</span></span>${st === 'off' ? '<button class="btn go sm" data-act="pushon">Einschalten</button>' : ''}</div>`;
 }
-const PUSH_ACT = { pushon: () => pushEnable() };
+const PUSH_ACT = { pushon: () => pushEnable(), pushyes: () => { closeSheet(true); pushEnable(); } };
 document.addEventListener('change', e => { if (e.target.id === 'push_on' && !e.target.checked) pushDisable(); });
 
 // ================= Entwickler-Werkzeuge (nur für Betreiber, also Konten in public.admins) =================
@@ -8962,6 +9176,7 @@ function closeSheet(silent) {
   s.remove(); const cb = S.sheetClose; S.sheetClose = null;
   if (!silent && cb) cb();
   if (!silent && S.sheetFrom && document.contains(S.sheetFrom)) S.sheetFrom.focus({ preventScroll: true });
+  if (LIVE && API.stale) { API.stale = false; loadedRender(); } // unter dem Fenster sind Daten nachgekommen
 }
 function toast(msg, btn, fn, top) { // top: oben anzeigen (Karte: unten liegen Standort und Lia)
   const o = $('.toast'); if (o) o.remove();
@@ -8986,7 +9201,10 @@ function applyTheme() { setThemeAttr(); syncThemeUI(); }
 // Homescreen-App: Meta-Tag (iOS liest es beim Start). Kein schwarzer Balken mehr.
 function setStatusBar(t) {
   const SB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
-  if (SB) { try { SB.setOverlaysWebView && SB.setOverlaysWebView({ overlay: true }); SB.setStyle && SB.setStyle({ style: t === 'light' ? 'LIGHT' : 'DARK' }); } catch (e) { /* ohne Plugin weiter */ } }
+  // Die Aufrufe antworten später (Promise): setOverlaysWebView gibt es auf dem iPhone nicht und lehnt immer ab. Ohne catch
+  // erschien deshalb bei jedem Start „Prüf deine Verbindung“.
+  const call = (fn, o) => { try { SB[fn] && Promise.resolve(SB[fn](o)).catch(() => {}); } catch (e) { /* ohne Plugin weiter */ } };
+  if (SB) { call('setOverlaysWebView', { overlay: true }); call('setStyle', { style: t === 'light' ? 'LIGHT' : 'DARK' }); }
 }
 function setThemeAttr() { const r = document.documentElement; const t = S.theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : S.theme; r.setAttribute('data-theme', t); store.set('theme', S.theme); const mc = $('meta[name=theme-color]'); if (mc) mc.setAttribute('content', t === 'light' ? '#FFFFFF' : '#060B1F'); setStatusBar(t); }
 function setRole(v) { S.role = v; store.set('role', v); S.draft = null; S.ai = null; S.aiText = ''; S.wwMonth = null; S.reviewedDraft = null; closeSheet(true); if (location.hash.slice(1) === HOME[v]) route(); else location.hash = HOME[v]; }
@@ -9401,7 +9619,7 @@ function onInput(e) {
     case 'd_express': S.draft.express = el.checked; wwOwn(S.draft, 'express'); render(); break;
     case 'd_pre': S.draft.pre = el.checked; wwOwn(S.draft, 'pre'); updateDraftUI(); break;
     case 'aiText': S.aiText = el.value; break;
-    case 'ja_on': jaSet(el.checked); break;
+    case 'ja_on': jaSwitch(el.checked); break;
     case 'ja_mine': S.jalarm.mine = el.checked; jaSave(); break;
   }
 }
