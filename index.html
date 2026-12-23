@@ -1079,7 +1079,7 @@ details.faq[open]>summary::after{transform:rotate(-135deg);margin-top:10px}
 .pe-chips .chip svg{width:18px;height:18px}
 
 /* Karte: Aufträge außerhalb des Bildes */
-.mapmore{position:absolute;left:50%;transform:translateX(-50%);z-index:6;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14.5px/1 var(--f-body);box-shadow:var(--shadow);white-space:nowrap;max-width:calc(100% - 132px);overflow:hidden;text-overflow:ellipsis}
+.mapmore{position:absolute;left:50%;transform:translateX(-50%);z-index:6;min-height:44px;padding:7px 16px;border-radius:22px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14.5px/1.25 var(--f-body);box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 132px)}
 .jc .jc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.jc .jc-h h3{margin:0;flex:1;min-width:0;font-size:17px;overflow-wrap:anywhere}
 .jc .jc-h .amt{display:block;margin:0;flex:none;font-size:20px;line-height:1.2;text-align:right;color:var(--moneyInk)}.jc .jc-h .amt small{display:block;font-size:12.5px}
 .jc p.meta{margin:6px 0 10px;flex-direction:column;gap:2px}.jc .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -1865,7 +1865,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = false;
 const SB_CFG = {"url": "https://lxmynsgqtgumxhrqrkbc.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bXluc2dxdGd1bXhocnFya2JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODc5OTgsImV4cCI6MjExMTU2Mzk5OH0.RlK7doiZ1Vqkg2MuBRnhuqGJnIP8VSagLviQCIfYOLk"};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "23.12.2026 18:14";
+const BUILD_TIME = "23.12.2026 23:45";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2333,7 +2333,7 @@ const RISK = [
   [/\b(?:fahren|fahrer\w*|transport(?:er)?|lieferwagen|lkw)\b/, 'proof', 'Fahrtätigkeiten nur mit geprüftem Führerschein, LKW mit Fahrerlaubnis C/CE.'],
   [/security|türsteher|einlass|bewach/, 'proof', 'Bewachung und Einlasskontrolle nur mit Nachweis nach § 34a GewO (Unterrichtung oder Sachkunde, Eintrag im Bewacherregister).'],
   [/kellner|servicekraft|küchenhilfe|spülkraft|catering|barkeeper|\btheke\b|\bzapfen\b|\bbuffet\b/, 'proof', 'In Gastronomie und Catering braucht die Person vor dem ersten Mal eine Belehrung vom Gesundheitsamt (§ 43 Infektionsschutzgesetz).'],
-  [/schwer|klavier|tragen|umzug|kartons/, 'info', 'Schwere Lasten: Bitte festes Schuhwerk verlangen und Tragegurte bereitstellen.']
+  [/schwer|klavier|tragen|umzug|kartons/, 'info', 'Schwere Lasten: Bitte festes Schuhwerk verlangen und Tragegurte bereitstellen.', 1]
 ];
 function nextWeekday(name) {
   const i = WD.findIndex(w => w.toLowerCase() === name); if (i < 0) return null;
@@ -2378,7 +2378,7 @@ const planOf = j => wageOf(j, (j.dur || 0) * (j.days || 1)); // vereinbarter Bet
 const rateOf = b => b?.rate ?? PAY.fee;
 const plusFee = (sum, rate) => cent(sum + cent(sum * rate));
 // Mindestlohn je tatsächlich gearbeitete Stunde (bei Anstellung). Stichtag: letzter Einsatztag.
-const minPayOf = (j, h) => LEGAL[j.legal]?.wage && h > 0 ? cent(h * minWageAt(lastDay(j))) : 0;
+const minPayOf = (j, h) => LEGAL[j.legal]?.wage && h > 0 ? cent(h * minWageAt(lastEnd(j))) : 0;
 const payFor = (j, h) => j.hourlyRate != null ? wageOf(j, h) : Math.max(planOf(j), minPayOf(j, h))
 const topUpOf = (j, h) => j.hourlyRate != null ? 0 : cent(Math.max(0, minPayOf(j, h) - planOf(j))); // Mindestlohn-Ausgleich
 const paidOf = (b, j) => b.paid ?? planOf(j);                     // beim Bestätigen bezahlt, ohne Gebühr
@@ -2644,9 +2644,11 @@ const PIN_SOLO = 70; // ab diesem Maßstab kein Bündeln mehr
 // Liegen Aufträge außerhalb des Bildes, steht es oben auf der Karte (R50)
 function mapMore(out, inn) {
   const col = $('.mapcol'); if (!col) return; let b = $('.mapmore', col);
-  if (!out) { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'mapmore'; b.dataset.act = 'mapmore'; col.appendChild(b); }
-  const t = `${inn ? `${out} ${out === 1 ? 'weiterer' : 'weitere'}` : `${out} ${out === 1 ? 'Auftrag' : 'Aufträge'}`} ${S.nation ? 'in Deutschland' : 'in deinem Umkreis'}`;
+  const none = !out && !inn && !(LIVE && API.loading); // leere Gegend: sagen statt nichts zeigen
+  if (!out && !none) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'mapmore'; col.appendChild(b); }
+  b.dataset.act = none ? activeFilters() ? 'filters' : 'locsheet' : 'mapmore';
+  const t = none ? noJobsTxt() : `${inn ? `${out} ${out === 1 ? 'weiterer' : 'weitere'}` : `${out} ${out === 1 ? 'Auftrag' : 'Aufträge'}`} ${S.nation ? 'in Deutschland' : 'in deinem Umkreis'}`;
   if (b.textContent !== t) b.textContent = t;
   const mt = $('.mtop', col); b.style.top = (mt ? mt.offsetTop + mt.offsetHeight + 8 : 12) + 'px';
 }
@@ -3021,7 +3023,7 @@ function payInfo(j) {
     kurzfristig: [`Über die Lohnabrechnung von ${o}`, 'Üblich mit der nächsten Monatsabrechnung'],
     org: [`Über die Lohnabrechnung von ${o}`, 'Üblich mit der nächsten Monatsabrechnung'],
     aue: ['Über die Lohnabrechnung des Personaldienstleisters', 'Monatlich'],
-    selbst: [`Direkt von ${o}`, 'Als Unternehmer schreibst du eine Rechnung']
+    selbst: [`Direkt von ${o}, nach der Arbeit`, 'Als Unternehmer schreibst du eine Rechnung']
   })[j.legal] || [`Von ${o}`, 'Nach Absprache'];
 }
 // Genaue Adresse erst nach bestätigter Buchung (Leitplanke 5). Ohne eingetragenen Treffpunkt: gekennzeichnete Demo-Adresse.
@@ -3072,8 +3074,9 @@ function locBtn(noFilter) {
 function sortSel() {
   return `<select class="inp" id="sortSel" style="min-height:44px;width:auto" aria-label="Sortierung">${[['empfohlen', 'Empfohlen'], ['effektiv', 'Bester Stundenlohn'], ['betrag', 'Höchster Betrag'], ['naehe', 'Nächste zuerst'], ['start', 'Startet bald']].map(([v, l]) => `<option value="${v}" ${S.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 }
+const noJobsTxt = () => activeFilters() ? 'Keine Aufträge mit diesen Filtern' : S.nation ? 'Noch keine Aufträge' : 'Noch keine Aufträge in deinem Umkreis';
 function statLine(list) {
-  if (!list.length) return LIVE && API.loading ? 'Aufträge werden geladen …' : 'Keine Aufträge mit diesen Filtern';
+  if (!list.length) return LIVE && API.loading ? 'Aufträge werden geladen …' : noJobsTxt();
   const mx = Math.max(...list.map(j => econ(j).gross));
   return `<b>${list.length} ${list.length === 1 ? 'Auftrag' : 'Aufträge'}</b> · bis ${eur(mx)}`;
 }
@@ -3186,7 +3189,7 @@ function locSheet() {
   <label class="f" for="loc_q" style="margin-top:0">Ort, Stadtteil oder PLZ</label><input class="inp" id="loc_q" placeholder="${esc(ME.city)}" autocomplete="off" enterkeyhint="search"><div id="loc_qs" class="geo-list"></div>
   <div class="jb-rows">${jbRow('locate', 'Mein Standort', 'geo')}
     <label class="jb-row">${ic('globe', 'lead')}<span class="grow">Ganz Deutschland</span>${sw('natIn', S.nation)}</label></div>
-  <div class="sec"><div class="rl"><label for="rad">Umkreis</label><b class="num" id="radv">${S.nation ? 'ganz Deutschland' : S.radius + ' km'}</b></div>${rng('radIn', 2, 300, 1, S.radius, S.nation ? 'disabled' : '')}</div>
+  <div class="sec"><div class="rl"><label for="radIn">Umkreis</label><b class="num" id="radv">${S.nation ? 'ganz Deutschland' : S.radius + ' km'}</b></div>${rng('radIn', 2, 300, 1, S.radius, S.nation ? 'disabled' : '')}</div>
   <div class="sfoot"><button class="btn go" data-act="locapply">Aufträge zeigen</button></div>`);
 }
 const secChips = q => `<button class="chip" style="flex:0 0 auto" data-act="fsec" data-v="" aria-pressed="${!q.secs.length}">Alle</button>` + SECTORS.map(([k, n, i]) => `<button class="chip" style="flex:0 0 auto" data-act="fsec" data-v="${k}" aria-pressed="${q.secs.includes(k)}">${ic(i)}${n}</button>`).join('');
@@ -3197,7 +3200,7 @@ function filterSheet() {
   <label class="f">Wann</label>${seg('fwhen', [['all', 'Alle'], ['heute', 'Heute'], ['morgen', 'Morgen'], ['woche', 'Diese Woche'], ['wochenende', 'Wochenende']], q.when)}
   <label class="f">Tageszeit</label>${seg('ftod', [['all', 'Egal'], ['vormittag', 'Vormittag'], ['nachmittag', 'Nachmittag'], ['abend', 'Abend']], q.tod || 'all')}
   <label class="f">Kategorien</label><div class="row2" id="fsecs" style="gap:8px">${secChips(q)}</div>
-  <div class="sec" style="margin-top:18px"><div class="rl"><span>Mindestbetrag</span><b class="num" id="v_minPay">${q.minPay ? 'ab ' + eur(q.minPay) : 'egal'}</b></div>${rng('f_minPay', 0, 250, 10, q.minPay)}
+  <div class="sec" style="margin-top:18px"><div class="rl"><span>Mindestbetrag</span><b class="num" id="v_minPay">${q.minPay ? 'ab ' + eur(q.minPay) : 'egal'}</b></div>${rng('f_minPay', 0, 250, 10, q.minPay, 'aria-label="Mindestbetrag"')}
 </div>
   <details class="faq" id="fmore" ${S.fmore || nMore ? 'open' : ''} style="margin-top:14px"><summary><span>Weitere Filter</span>${nMore ? `<span class="tag g">${nMore} aktiv</span>` : ''}</summary>
   <label class="f">Auftraggeber</label>${seg('fkind', [['all', 'Alle'], ['private', 'Privat', 'home'], ['company', 'Firma', 'building'], ['org', 'Organisation', 'flag']], q.kind)}
@@ -3557,7 +3560,7 @@ function workInfo(v) {
       + row('Und bei falscher Wahl?', 'Gibst du doch Anweisungen, gilt es meist als Anstellung. Dann drohen dir Nachzahlungen und ein Bußgeld.')
     : row('Was heißt das rechtlich?', `<b>Eine Anstellung.</b> ${ihr ? 'Ihr seid' : 'Du bist'} der Arbeitgeber (${WORK_RES[legal]}).`)
       + row('Wer meldet an?', `<b>${ihr ? 'Ihr' : 'Du'}.</b> ${home ? 'Mit dem Haushaltsscheck bei der Minijob-Zentrale.' : 'Über eine Lohnabrechnung.'}`)
-      + row('Was zahlst du?', `<b>Jede gearbeitete Stunde</b>, mindestens den Mindestlohn von ${eur2(minWageAt(d.dateTo || d.date || Date.now()))}.${home ? ' Dazu etwa 15 % Abgaben.' : ' Dazu kommen Abgaben.'}`)
+      + row('Was zahlst du?', `<b>Jede gearbeitete Stunde</b>, mindestens den Mindestlohn von ${eur2(minWageAt(draftEnd(d)))}.${home ? ' Dazu etwa 15 % Abgaben.' : ' Dazu kommen Abgaben.'}`)
       + row('Und ohne Anmeldung?', `Es droht ein Bußgeld bis ${home ? '5.000' : '25.000'} €.`)}
   ${!fest && !ihr && legal === 'kurzfristig' && HHS_NO.includes(d.cat) ? `<p class="small mut" style="margin-top:12px">${esc(HHS_WHY[d.cat] || `${d.cat} läuft laut Minijob-Zentrale nicht über den Haushaltsscheck.`)}</p>` : ''}
   ${only ? '' : `<h3 class="wi-h">Was passt?</h3><div class="wi-t">${WORK_FIT.map(([k, w, n]) => `<div><span>${k}${n ? `<small>${n}</small>` : ''}</span><b>${w}</b></div>`).join('')}</div>
@@ -3604,12 +3607,17 @@ function restDay(d) {
   for (let t = new Date(d.date + 'T12:00'), n = 0; t <= end && n < 15; t.setDate(t.getDate() + 1), n++) { const h = holidays(t.getFullYear())[isoDate(t.getTime())]; if (h) return h; if (t.getDay() === 0) return 'Sonntag'; }
   return '';
 }
+// Letzte Minute der Arbeit im Entwurf: Danach richtet sich der Mindestlohn, auch über Mitternacht und Silvester (R74, gleich wie job_wage)
+function draftEnd(d) {
+  const day = d.dateTo && d.dateTo > d.date ? d.dateTo : d.date; if (!day) return Date.now();
+  return new Date(`${day}T${d.time || '00:00'}`).getTime() + (d.dur > 0 ? d.dur * H - 6e4 : 0);
+}
 function missingDraftFields(d) {
   return draftNeed(d).filter(k => d[k] == null || String(d[k]).trim() === '');
 }
 function draftChecks(d) {
   const c = draftCalc(d), out = [], txt = (d.title + ' ' + d.desc).toLowerCase();
-  const wage = minWageAt(d.dateTo && d.dateTo > d.date ? d.dateTo : d.date || Date.now());
+  const wage = minWageAt(draftEnd(d));
   if (d.editId && !canChangeJob(jobById(d.editId))) out.push({ lvl: 'stop', f: 'title', msg: 'Dieser Auftrag kann nicht mehr geändert werden. Nach einer bestätigten Buchung bleiben die Konditionen verbindlich.' });
   const addr = addrState(d); if (addr) out.push({ lvl: 'stop', ...addr }); // Straße, Stadtteil, Hausnummer (orte.js, R46/R47)
   if (crPartBad(d)) out.push({ lvl: 'stop', f: 'area', msg: 'Hier nur den Stadtteil. Die Straße gehört in das Feld darunter.' });
@@ -3620,7 +3628,8 @@ function draftChecks(d) {
     if (d.dur > 10) out.push({ lvl: 'stop', f: 'dur', msg: 'Bei Anstellung höchstens 10 Stunden am Tag.' });
     else if (avBreak(d.dur)) out.push({ lvl: 'info', msg: `Dazu kommen mindestens ${avBreak(d.dur)} Minuten Pause, nicht bezahlt.` });
   }
-  if (d.kind !== 'private' && d.cat === 'Reinigung' && LEGAL[d.legal]?.wage) out.push({ lvl: 'proof', msg: 'Seid ihr eine Reinigungsfirma? Dann gilt ein höherer Mindestlohn: 15,00 € pro Stunde (Gebäudereinigung, Stand 2026).' });
+  // Gilt nur bis 31.12.2026: Die Verordnung tritt am 1.1.2027 außer Kraft. Kommt eine neue, hier Betrag und Datum eintragen
+  if (d.kind !== 'private' && d.cat === 'Reinigung' && LEGAL[d.legal]?.wage && (d.dateTo && d.dateTo > d.date ? d.dateTo : d.date || isoDate(Date.now())) < '2027-01-01') out.push({ lvl: 'proof', msg: 'Seid ihr eine Reinigungsfirma? Dann gilt ein höherer Mindestlohn: 15,00 € pro Stunde (Gebäudereinigung, Stand 2026).' });
   if (d.kind !== 'private' && LEGAL[d.legal]?.wage && restDay(d)) out.push({ lvl: 'proof', msg: `${restDay(d)}: Arbeit an Sonn- und Feiertagen ist nur in manchen Betrieben erlaubt, zum Beispiel Gastronomie, Messe und Veranstaltungen (§ 10 ArbZG).` });
   for (const k of d.work === 'ich' ? ['rate'] : d.work === 'selbst' ? ['pay'] : []) if (d[k] != null && (!Number.isFinite(d[k]) || d[k] <= 0)) out.push({ lvl: 'stop', f: k, msg: 'Gib einen Betrag über 0 € an.' });
   if (d.express && (!Number.isFinite(d.bonus) || d.bonus < 0)) out.push({ lvl: 'stop', f: 'bonus', msg: 'Gib einen gültigen Eil-Zuschlag ab 0 € an.' });
@@ -3644,7 +3653,7 @@ function draftChecks(d) {
   if (d.cat === 'Nachhilfe' && d.kind === 'private') out.push({ lvl: 'info', msg: 'Reine Hausaufgabenbetreuung statt Fachunterricht? Dann wähle „Hausaufgaben“, die geht auch als Minijob im Haushalt.' });
   if (d.express && d.kind === 'private') out.push({ lvl: 'info', msg: LIVE ? 'Eilaufträge starten bald. Plane genug Zeit ein, damit Helfer dich rechtzeitig erreichen.' : 'Eilaufträge sind nur für verifizierte Auftraggeber möglich. Bezahlt wird beim Bestätigen. Neue Auftraggeber starten mit Vorlauf (Demo-Annahme).' });
   if (d.legal === 'aue') out.push({ lvl: 'info', msg: 'Nur für Personaldienstleister mit eigener AÜG-Erlaubnis. VerdienstDU selbst überlässt keine Arbeitskräfte und prüft die Erlaubnis nicht.' });
-  for (const [re, lvl, msg, only] of RISK) if (re.test(txt) && !(only && d.work !== 'ich')) out.push({ lvl, msg, f: 'title' });
+  for (const [re, lvl, msg, only] of RISK) if ((re.test(txt) || d.cat === 'Gastro' && /§ 43 Inf/.test(msg)) && !(only && d.work !== 'ich')) out.push({ lvl, msg, f: 'title' });
   for (const f of ['title', 'desc', 'skills', 'tools']) { const k = contactHit(d[f], true); if (k) out.push({ lvl: 'stop', f, msg: shPub(k, true) }); } // Kontaktschutz: Nummer, Mail, Link, genaue Adresse gehören nicht in den öffentlichen Text
   return { list: out, blocked: out.some(x => x.lvl === 'stop'), calc: c };
 }
@@ -3652,6 +3661,7 @@ const chkIcon = l => l === 'ok' ? ic('check') : l === 'stop' ? ic('ban') : l ===
 const chkCls = l => l === 'ok' ? 'g' : l === 'stop' ? 'h' : l === 'proof' ? 'w' : '';
 function V_erstellen() {
   if (!S.draft) S.draft = newDraft();
+  if (!S.draft.editId) S.draft.kind = accountKind(); // nach dem Neuladen kommt das Konto erst nach dem Entwurf: sonst gälte eine Firma als Privatperson (R73)
   const d = S.draft, co = d.kind === 'company';
   const mc = k => S.draftErr === d && (d[k] == null || d[k] === '') ? ' miss' : '';
   const free = '<i class="cr-free">(optional)</i>';
@@ -3710,7 +3720,7 @@ function updateDraftUI() {
   // Nummer wird zum Haken, sobald im Abschnitt nichts mehr fehlt
   const STEP = { title: 1, cat: 1, desc: 1, date: 2, dateTo: 2, time: 2, dur: 2, people: 2, addr: 3, hn: 3, meet: 3, city: 3, area: 3, legal: 4, pay: 5, rate: 5, bonus: 5 }, open = new Set(ch.list.filter(x => x.lvl === 'stop').map(x => STEP[x.f])); if (!d.work) open.add(5);
   for (const n of [1, 2, 3, 4, 5]) { const b = $(`.cr-s[data-step="${n}"] .cr-n`); if (b) { b.classList.toggle('ok', !open.has(n)); b.innerHTML = open.has(n) ? n : ic('check'); } }
-  const wage = minWageAt(d.dateTo || d.date || Date.now()), pi = $('#payInfo');
+  const wage = minWageAt(draftEnd(d)), pi = $('#payInfo');
   const jump = (k, t) => `<button class="lnk" type="button" data-act="crjump" data-k="${k}">${t}</button>`;
   if (pi) pi.innerHTML = d.work === 'selbst' ? (d.desc || '').trim() ? '' : jump('desc', 'Beschreibung oben eintragen')
     : !(d.dur > 0) ? jump('dur', 'Dauer oben eintragen') : c.per != null ? `${stdTxt(d.dur)} × ${eur2(d.rate)} = <b>${eur2(c.per)}</b>${c.days > 1 ? ' pro Tag' : ''}` : `Mindestlohn: ${eur2(wage)}`;
@@ -3718,7 +3728,7 @@ function updateDraftUI() {
   $('#draftTotal').textContent = c.per != null && d.people ? eur2(VORAB ? c.base + c.bonus + c.fee : c.total) : '–'; // Abgaben an die Minijob-Zentrale gehen nicht über die App
   const hints = ch.list.filter(x => x.lvl === 'info' || x.lvl === 'proof');
   $('#dchecks').innerHTML = hints.length ? `<details class="faq dhints"><summary><span>Hinweise zu diesem Auftrag</span><span class="tag">${hints.length}</span></summary><ul class="dh-list">${hints.map(x => `<li>${chkIcon(x.lvl)}<span>${esc(x.msg)}${x.act ? ` <button class="lnk" data-act="${x.act[0]}" data-v="${x.act[1]}">${x.act[2]}</button>` : ''}</span></li>`).join('')}</ul></details>` : '';
-  const bk = $('#dbrk'); if (bk) bk.innerHTML = c.per != null ? `${d.legal === 'haushalt' ? hhsCostHtml(c) : `<div class="brk"><span>${c.n} Helfer${c.days > 1 ? ` × ${c.days} Tage` : ''} × ${c.hourly ? `${stdTxt(d.dur)} × ${eur2(c.hourly)}` : eur2(c.per)}</span><span>${eur2(c.base)}</span>${c.bonus ? `<span>Eil-Zuschlag</span><span>${eur2(c.bonus)}</span>` : ''}${c.feeR ? `<span>Vermittlung, ${pct(c.feeR)}</span><span>${eur2(c.fee)}</span>` : ''}${c.abg ? `<span>Abgaben Haushaltsscheck, ca.</span><span>${eur2(c.abg)}</span>` : ''}<span class="tot">Gesamtkosten</span><span class="tot">${eur2(c.total)}</span></div>`}<p class="tiny mut" style="margin-top:8px">${VORAB ? `Veröffentlichen kostet nichts. Du zahlst erst, wenn du jemanden bestätigst. Das Geld liegt beim Zahlungsdienst und geht nach der Arbeit an den Helfer. ${d.legal === 'haushalt' ? 'Die Abgaben zieht die Minijob-Zentrale ein.' : d.legal === 'selbst' ? '' : 'Anmeldung und Lohnabrechnung machst du wie gewohnt selbst.'}${LIVE ? '' : ' Die Gebühr ist ein Beispielwert.'}` : `VerdienstDU ist kostenlos. ${d.work === 'selbst' ? 'Den Festpreis' : 'Den Lohn'} zahlst du direkt an die Helfer.${d.legal === 'haushalt' ? ' Die Abgaben zieht die Minijob-Zentrale ein.' : ''}`}</p>${VORAB ? `<details class="faq" style="margin-top:8px"><summary><span>Wenn etwas dazwischenkommt</span></summary><p class="small mut" style="padding:0 0 12px">Findet der Einsatz nicht statt, bekommst du 100 % zurück, auch die Gebühr. Egal, wer absagt und wann. Sag trotzdem so früh wie möglich ab: Hast du jemanden angestellt, kann ihm bei einer kurzfristigen Absage Lohn zustehen. Das klärt ihr dann direkt.</p></details>` : `<details class="faq" style="margin-top:8px"><summary><span>Wenn etwas dazwischenkommt</span></summary><p class="small mut" style="padding:0 0 12px">Vor Beginn kannst du in der App absagen, danach nur noch „nicht erschienen“ melden.${d.work === 'ich' ? ' Sag so früh wie möglich ab: Bei einer kurzfristigen Absage kann der Person Lohn zustehen. Das klärt ihr direkt miteinander.' : ''}</p></details>`}${d.legal === 'haushalt' && !store.get('privDone') ? `<div class="card flat" style="margin-top:12px"><h3>So läuft es mit dem Haushaltsscheck</h3><ol class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>Helfer sagt zu, du bestätigst${VORAB ? ' und zahlst' : ''}.</li><li>Die Person schickt dir mit einem Tipp ihre Daten. Dann meldest du sie bei der Minijob-Zentrale an (Haushaltsscheck, online, bis 6 Wochen nach Beginn). Die App zeigt dir alle Angaben zum Kopieren.</li><li>Nach dem Einsatz bestätigst du die Zeit${VORAB ? ', dann geht das Geld automatisch an den Helfer' : ' und zahlst den Lohn direkt'}. Die Abgaben (ca. 15 %) zieht die Minijob-Zentrale ein.</li></ol></div>` : ''}` : `<p class="small mut">Die Kosten stehen hier, sobald der Preis feststeht.</p>`;
+  const bk = $('#dbrk'); if (bk) bk.innerHTML = c.per != null ? `${d.legal === 'haushalt' ? hhsCostHtml(c) : `<div class="brk"><span>${c.n} Helfer${c.days > 1 ? ` × ${c.days} Tage` : ''} × ${c.hourly ? `${stdTxt(d.dur)} × ${eur2(c.hourly)}` : eur2(c.per)}</span><span>${eur2(c.base)}</span>${c.bonus ? `<span>Eil-Zuschlag</span><span>${eur2(c.bonus)}</span>` : ''}${c.feeR ? `<span>Vermittlung, ${pct(c.feeR)}</span><span>${eur2(c.fee)}</span>` : ''}${c.abg ? `<span>Abgaben Haushaltsscheck, ca.</span><span>${eur2(c.abg)}</span>` : ''}<span class="tot">Gesamtkosten</span><span class="tot">${eur2(c.total)}</span></div>`}<p class="tiny mut" style="margin-top:8px">${VORAB ? `Veröffentlichen kostet nichts. Du zahlst erst, wenn du jemanden bestätigst. Das Geld liegt beim Zahlungsdienst und geht nach der Arbeit an den Helfer. ${d.legal === 'haushalt' ? 'Die Abgaben zieht die Minijob-Zentrale ein.' : d.legal === 'selbst' ? '' : 'Anmeldung und Lohnabrechnung machst du wie gewohnt selbst.'}${LIVE ? '' : ' Die Gebühr ist ein Beispielwert.'}` : `VerdienstDU ist kostenlos. ${d.work === 'selbst' ? 'Den Festpreis' : 'Den Lohn'} zahlst du direkt an die Helfer.${d.legal === 'haushalt' ? ' Die Abgaben zieht die Minijob-Zentrale ein.' : ''}`}</p>${VORAB ? `<details class="faq" style="margin-top:8px"><summary><span>Wenn etwas dazwischenkommt</span></summary><p class="small mut" style="padding:0 0 12px">Findet der Einsatz nicht statt, bekommst du 100 % zurück, auch die Gebühr. Egal, wer absagt und wann. Sag trotzdem so früh wie möglich ab: Hast du jemanden angestellt, kann ihm bei einer kurzfristigen Absage Lohn zustehen. Das klärt ihr dann direkt.</p></details>` : `<details class="faq" style="margin-top:8px"><summary><span>Wenn etwas dazwischenkommt</span></summary><p class="small mut" style="padding:0 0 12px">Vor Beginn kannst du in der App absagen, danach nur noch „nicht erschienen“ melden.${d.work === 'ich' ? ' Sag so früh wie möglich ab: Bei einer kurzfristigen Absage kann der Person Lohn zustehen. Das klärt ihr direkt miteinander.' : ''}</p></details>`}${d.legal === 'haushalt' && !store.get('privDone') ? `<div class="card flat" style="margin-top:12px"><h3>So läuft es mit dem Haushaltsscheck</h3><ol class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>Helfer sagt zu, du bestätigst${VORAB ? ' und zahlst' : ''}.</li><li>Die Person schickt dir mit einem Tipp ihre Daten. Dann meldest du sie bei der Minijob-Zentrale an (Haushaltsscheck, online, am besten vor der Arbeit, sonst sofort danach). Die App zeigt dir alle Angaben zum Kopieren.</li><li>Nach dem Einsatz bestätigst du die Zeit${VORAB ? ', dann geht das Geld automatisch an den Helfer' : ' und zahlst den Lohn direkt'}. Die Abgaben (ca. 15 %) zieht die Minijob-Zentrale ein.</li></ol></div>` : ''}` : `<p class="small mut">Die Kosten stehen hier, sobald der Preis feststeht.</p>`;
   if (S.reviewedDraft !== JSON.stringify(d)) S.reviewedDraft = null;
   $('#dcost').innerHTML = `<button class="btn go wide" id="pubbtn" data-act="publish">${d.editId ? 'Änderungen speichern' : 'Auftrag veröffentlichen'}</button>`;
   { const t = $('#d_title'); if (t) t.placeholder = autoTitle(d) || t.placeholder; }
@@ -3764,15 +3774,15 @@ function V_verdienst() {
     ${mini ? lim('Minijob', `${eur(mini)} von ${eur(MINIJOB_YEAR)}`, mini / MINIJOB_YEAR * 100, `Im Jahr. Diesen Monat ${eur(miniM)}, im Schnitt sind ${eur(MINIJOB)} erlaubt. Alle Minijobs zählen zusammen.`) : ''}
     ${shortDays ? lim('Kurze Anstellung', `${shortDays} von ${SHORT_DAYS} Tagen`, shortDays / SHORT_DAYS * 100, `Im Kalenderjahr höchstens ${SHORT_DAYS} Arbeitstage oder 3 Monate, sonst fallen Sozialabgaben an.`) : ''}</div></div>` : ''}
   <details class="faq sec" id="vd-tax"><summary><span>Für die Steuer ${year}</span></summary><div class="brk">${Object.entries(LEGAL).map(([k, v]) => [v.n, sumIn(y0, end, p => p.legal === k)]).filter(x => x[1]).map(([l, v]) => `<span>${l}</span><span>${eur2(v)}</span>`).join('')}<span class="tot">Gesamt</span><span class="tot">${eur2(sumIn(y0, end))}</span></div>
-    <p>Einnahmen aus Festpreis-Aufträgen gehören in deine Steuererklärung. Plattformen melden sie nach dem Plattformen-Steuertransparenzgesetz an das Bundeszentralamt für Steuern.</p><div class="jb-rows">${jbRow('copy', 'Liste kopieren (CSV)', 'csv')}</div></details></div>`;
+    <p>Einnahmen aus Festpreis-Aufträgen gehören in deine Steuererklärung.</p><div class="jb-rows">${jbRow('copy', 'Liste kopieren (CSV)', 'csv')}</div></details></div>`;
 }
 const pastOf = b => PAST.find(p => p.id === (LIVE ? 'b-' + b.bid : b.past));
 function receiptSheet(id) {
   const p = PAST.find(x => x.id === id); if (!p) return;
   const b = S.bookings.find(x => pastOf(x) === p), j = b && jobById(b.id);
   openSheet(`<div class="sh"><h2>${j ? 'Auftrag' : 'Beleg'}</h2>${LIVE ? '' : '<span class="demo">Simuliert</span>'}<button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
-  <div class="card"><div class="brk" style="margin:0"><span class="mut">Belegnummer</span><span>GL-${new Date(p.t).getFullYear()}-${p.id.slice(1).padStart(5, '0')}</span><span class="mut">Datum</span><span>${new Date(p.t).toLocaleDateString('de-DE')}</span><span class="mut">Auftraggeber</span><span>${esc(p.org)}</span><span class="mut">Tätigkeit</span><span>${esc(p.title)}</span><span class="mut">Bezahlung</span><span>${p.legal === 'selbst' ? 'Festpreis' : LEGAL[p.legal].n}</span>${p.legal === 'selbst' || !(p.h > 0) ? '' : `<span class="mut">Arbeitszeit</span><span>${stdTxt(p.h)}</span>`}<span class="tot">Brutto</span><span class="tot">${eur2(p.gross)}</span><span class="mut">Status</span><span>${{ ausstehend: 'wird geprüft', bestätigt: VORAB ? 'unterwegs zu dir' : 'abgeschlossen' }[p.status] || p.status}</span></div></div>
-  <p class="tiny mut" style="margin-top:10px">${p.legal === 'selbst' ? 'Arbeitest du als Unternehmer, schreibst du dem Auftraggeber selbst eine Rechnung.' : 'Bei Anstellung erhältst du zusätzlich eine Lohnabrechnung vom Arbeitgeber.'}</p>${j ? helperPast(b, j) : ''}`);
+  <div class="card"><div class="brk vt-brk" style="margin:0"><span class="mut">Belegnummer</span><span>GL-${new Date(p.t).getFullYear()}-${LIVE ? p.id.slice(2, 10).toUpperCase() : p.id.slice(1).padStart(5, '0')}</span><span class="mut">Datum</span><span>${new Date(p.t).toLocaleDateString('de-DE')}</span><span class="mut">Auftraggeber</span><span>${esc(p.org)}</span><span class="mut">Tätigkeit</span><span>${esc(p.title)}</span><span class="mut">Bezahlung</span><span>${p.legal === 'selbst' ? 'Festpreis' : LEGAL[p.legal].n}</span>${p.legal === 'selbst' || !(p.h > 0) ? '' : `<span class="mut">Arbeitszeit</span><span>${stdTxt(p.h)}</span>`}<span class="tot">Brutto</span><span class="tot">${eur2(p.gross)}</span><span class="mut">Status</span><span>${{ ausstehend: 'wird geprüft', bestätigt: VORAB ? 'unterwegs zu dir' : 'abgeschlossen' }[p.status] || p.status}</span></div></div>
+  <p class="tiny mut" style="margin-top:10px">${p.legal === 'selbst' ? b && b.prov === 'privat' ? '' : 'Arbeitest du als Unternehmer, schreibst du dem Auftraggeber selbst eine Rechnung.' : 'Bei Anstellung erhältst du zusätzlich eine Lohnabrechnung vom Arbeitgeber.'}</p>${j ? helperPast(b, j) : ''}`);
 }
 
 // ---------- Gruppen ----------
@@ -3838,7 +3848,7 @@ function V_sicherheit() {
     ['Was kostet VerdienstDU?', 'Nichts, für Helfer und für Auftraggeber. Es gibt keine Gebühr je Einsatz. Später kann es ein freiwilliges Premium für Auftraggeber geben; darüber informieren wir vorher.'],
     ['Was ist, wenn ich absagen muss?', 'Solange du nicht bestätigt bist, ziehst du einfach zurück. Danach sag so früh wie möglich in der App ab und gib im Chat Bescheid. Es gibt nie eine Geldstrafe.'],
     ['Muss ich Steuern zahlen?', 'Bei Stundenlohn regelt das die Anmeldung oder Lohnabrechnung. Einnahmen aus Festpreis-Aufträgen gehören in deine Steuererklärung. Unter „Verdienst“ findest du eine Jahresübersicht.'],
-    ['Wer sieht meinen Standort?', LIVE ? 'Niemand. Die App nutzt ihn auf deinem Gerät für Suche und Entfernungen. Gespeichert wird er nur, wenn du den Auftrags-Alarm mit Push-Mitteilungen einschaltest (gewählter Punkt und Umkreis).' : 'Niemand dauerhaft. Wir nutzen ihn für die Suche und nur, wenn du zustimmst.'],
+    ['Wer sieht meinen Standort?', LIVE ? 'Andere Nutzer nie. Die App nutzt ihn für Suche und Entfernungen und fragt damit bei der Ortssuche den Ortsnamen ab. Gespeichert wird er nur, wenn du den Auftrags-Alarm mit Push-Mitteilungen einschaltest (gewählter Punkt und Umkreis).' : 'Niemand dauerhaft. Wir nutzen ihn für die Suche und nur, wenn du zustimmst.'],
     ['Wer zahlt, wenn etwas kaputtgeht?', ul(['<b>Stundenlohn:</b> Der Helfer ist über die Anmeldung gesetzlich unfallversichert. Ohne Anmeldung fehlt dieser Schutz.', '<b>Schäden beim Auftraggeber:</b> Prüf, ob deine Privat- oder Betriebshaftpflicht Schäden durch Helfer abdeckt. Frag im Zweifel deine Versicherung.', '<b>Festpreis:</b> Frag vorher, ob der Helfer versichert ist, ein Unternehmer braucht eine Betriebshaftpflicht.', '<b>VerdienstDU</b> vermittelt nur und versichert keine Einsätze. Schäden klärt ihr direkt miteinander.']) + '<p class="tiny mut">Allgemeine Hinweise, keine Rechts- oder Versicherungsberatung.</p>']], 'Häufige Fragen')}
   ${faq([['Was ist nicht erlaubt?', ul(['Schwarzarbeit: Stundenlohn ohne Anmeldung', 'Zulassungspflichtiges Handwerk wie Elektro-, Gas- oder Wasserinstallation (nur Fachbetriebe)', 'Arbeitnehmerüberlassung und unbezahlte Hilfe', 'Arbeiten in Höhe: Dach, Gerüst, Leitern über 2 m', 'Umgang mit Gefahrstoffen, Asbest, Schimmelsanierung', 'Erotische oder sexuelle Dienstleistungen', 'Aufträge, bei denen Helfer etwas zahlen sollen', 'Personen unter 18 Jahren'])],
     ['Wofür brauche ich einen Nachweis?', (LIVE ? '<p>Den Nachweis zeigst du dem Auftraggeber vor dem Einsatz. VerdienstDU prüft ihn nicht.</p>' : '') + ul(['Kinderbetreuung: erweitertes Führungszeugnis', 'Elektroarbeiten: Elektrofachkraft', 'Gabelstapler: Staplerschein', 'Motorsäge: Sachkundenachweis', 'Bewachung, Einlass: Sachkunde nach § 34a GewO', 'Fahrten: geprüfter Führerschein', 'Lebensmittel: Belehrung nach § 43 IfSG', 'Festpreis als Unternehmer: Gewerbeanmeldung und Betriebshaftpflicht', 'Helfer ohne deutschen oder EU-Pass: Aufenthaltstitel, der Arbeit erlaubt'])]], 'Regeln')}
@@ -4888,7 +4898,7 @@ function hhSheet(j, x, open = false) {
   const show = (k, v) => k.startsWith('Rentenvers') && /^\d{8}[A-Z]\d{3}$/.test(v) ? `${v.slice(0, 2)} ${v.slice(2, 8)} ${v[8]} ${v.slice(9)}` : v;
   const [vn, nn] = nameParts(d.name || x.n), ad = taxAddrParts(d.addr); // einzeln und in der Reihenfolge des Haushaltsschecks
   const L = [['Vorname', vn], ['Nachname', nn], ...(ad.plz && ad.hn ? [['Straße', ad.str], ['Hausnummer', ad.hn], ['Postleitzahl', ad.plz], ['Wohnort', ad.ort]] : [['Anschrift', d.addr]]), ['Rentenvers.-Nr.', d.svnr], ['Geburtsdatum', d.birth], ['Geburtsname', d.bname], ['Geburtsort', d.bort], ['Geschlecht', d.sex],
-    ...(home ? [] : [['Steuer-ID', d.tid], ['Hauptsächlich', d.main]]), ['Beginn', day(j.t0)], ...(open ? [] : [['Ende', day(lastDay(j))]]), home && open ? ['Arbeitsentgelt', 'schwankt', false] : [home ? 'Arbeitsentgelt' : 'Bruttolohn', eur2(planOf(j) || payOf(j))]].filter(r => r[1]);
+    ...(home ? [] : [['Steuer-ID', d.tid], ['Hauptsächlich', d.main]]), ['Beginn', day(j.t0)], ...(open ? [] : [['Ende', day(lastEnd(j))]]), home && open ? ['Arbeitsentgelt', 'schwankt', false] : [home ? 'Arbeitsentgelt' : 'Bruttolohn', eur2(x.attendance && x.attendance.step >= 10 ? finalOf(x.attendance, j) : planOf(j) || payOf(j))]].filter(r => r[1]);
   const kv = ([k, v, copy = true]) => { const t = `<span class="mut">${k}</span><span class="${k.startsWith('Rentenvers') ? 'num' : ''}">${esc(show(k, v))}</span>`; return copy ? `<button type="button" class="hh-kv hh-copy" data-act="hhcopy" data-v="${esc(v)}" aria-label="${k} kopieren">${t}<i>${ic('copy')}</i></button>` : `<div class="hh-kv">${t}<span></span></div>`; }; // ganze Zeile antippen, danach ein Haken
   const span = home ? `<div class="seg hh-span" role="group" aria-label="Wie oft?">${[['0', 'Nur dieser Einsatz'], ['1', 'Kommt öfter']].map(([v, t]) => `<button type="button" data-act="hhspan" data-v="${v}" data-id="${esc(j.id)}" data-person="${esc(x.id)}" aria-pressed="${open === (v === '1')}">${t}</button>`).join('')}</div>` : '';
   openSheet(`<div class="sh"><h2>${n} anmelden</h2>${LIVE ? '' : '<span class="demo">Demo</span>'}<button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
@@ -4896,7 +4906,7 @@ function hhSheet(j, x, open = false) {
   <ol class="hh-do">
     ${home ? `<li><b>Formular öffnen</b><a class="btn ghost sm" href="${MJZ_URL}" target="_blank" rel="noopener">Minijob-Zentrale ↗</a></li>` : regNow(x) ? `<li><b>Sofortmeldung bis ${whenLc(j.t0)} Uhr</b><a class="btn ghost sm" href="${SV_URL}" target="_blank" rel="noopener">SV-Meldeportal ↗</a></li>` : ''}
     <li><b>${home ? 'Zeile antippen, dort einfügen' : 'Angaben an das Lohnbüro geben'}</b><div class="hh-data">${L.map(kv).join('')}</div>${home ? '' : `<button type="button" class="btn ghost sm hh-all" data-act="hhcopy" data-v="${esc(L.map(([k, v]) => `${k}: ${v}`).join('\n'))}">${ic('copy')}Alles kopieren</button>`}</li>
-    <li><b>Danach hier „Erledigt“ tippen</b><span class="small mut">Dann löschen wir ${gen(n)} Daten.</span></li>
+    <li><b>Danach hier „Erledigt“ tippen</b><span class="small mut">Dann löschen wir ${gen(n)} Daten. Drucke den Arbeitsvertrag vorher aus.</span></li>
   </ol>
   ${!d.svnr ? `<p class="small mut" style="margin-bottom:8px">${home ? `Lass das Feld für die Rentenversicherungsnummer frei. Die Minijob-Zentrale findet sie.` : `Die Rentenversicherungsnummer fragt das Lohnbüro mit diesen Angaben ab.`}</p>` : ''}
   <p class="tiny mut">${home ? (open ? `Kommt ${n} nicht mehr, meldest du ${n} dort wieder ab.` : `Trag das Ende gleich mit ein. Beim nächsten Einsatz meldest du ${n} neu an.`) + ' Die Abgaben bucht die Minijob-Zentrale selbst ab.' : ''} Ohne Anmeldung droht ein Bußgeld bis ${home ? '5.000' : '25.000'} €.${LIVE ? '' : ' Beispielwerte (Demo).'}</p>
@@ -5222,6 +5232,7 @@ const hoursOf = (b, j) => { if (festOf(j)) return null; const h = b.agreedHours 
 const stdTxt = h => { if (h == null) return 'Dauer offen'; const m = Math.round(h * 60), H = Math.floor(m / 60), M = m % 60; return H && M ? `${H} Std. ${M} Min.` : H ? `${H} Std.` : `${M} Min.`; };
 const minToH = m => Math.ceil(m / 60 * 100 - 1e-9) / 100; // aufgerundet: nie zu wenig für den Mindestlohn
 const startFrom = j => j.t0 - PAY.early * H, lastDay = j => j.t0 + ((j.days || 1) - 1) * 24 * H;
+const lastEnd = j => lastDay(j) + (j.dur > 0 ? j.dur * H - 6e4 : 0); // letzte Minute der Arbeit: Schicht über Mitternacht endet am Tag danach (R74)
 const longAgo = j => Date.now() > lastDay(j) + 30 * 24 * H; // nach 30 Tagen nicht mehr oben anzeigen
 const reqOver = (b, j) => b.step < 3 && !live(j); // unbeantwortete Anfrage, Termin vorbei (R66)
 const helperDone = b => { const j = jobById(b.id); return b.step >= 11 || b.step >= 10 && !!j && longAgo(j); };
@@ -5367,7 +5378,7 @@ function ownInfo(j) {
 function ownJobCard(j, I = ownInfo(j)) {
   const { P, N, ns, kind, single } = I, one = single && P.length === 1 && P[0], id = `data-id="${esc(j.id)}"`;
   const stand = one ? flowTxt(one.b) : N.length ? (N.length === 1 ? '1 Anfrage' : `${N.length} Anfragen`) : j.slots > 1 && P.length ? `${P.length} von ${j.slots} bestätigt` : kind === 'done' ? (P.length ? 'Abgeschlossen' : 'Ohne Helfer') : 'Noch keine Anfrage';
-  const none = !P.length && !N.length ? { kind: kind === 'done' ? 'done' : 'wait', say: kind === 'done' ? 'Der Termin ist vorbei. Niemand war bestätigt.' : 'Noch keine Anfrage.' } : null;
+  const none = !P.length && !N.length ? { kind: kind === 'done' ? 'done' : 'wait', say: kind === 'done' ? `Der Termin ist vorbei. ${j.hadOk ? 'Der Einsatz fiel aus.' : 'Niemand war bestätigt.'}` : 'Noch keine Anfrage.' } : null;
   const rows = jbRow('list', 'Auftrag ansehen', 'job', id)
     + (canEditJob(j) ? jbRow('gear', 'Bearbeiten', 'ownedit', id) : '')
     + jbRow('copy', 'Nochmal anlegen', 'owndup', id)
@@ -5503,7 +5514,7 @@ function probMenu(j, b, side, key, name) {
   <div class="jb-rows">${L.map(([k, i, t, no]) => canReport(k, b, j, side) ? jbRow(i, t, 'probopen', `${at} data-kind="${k}"`) : jbRow(i, t, '', '', no, 'off')).join('')}${jbRow('chat', 'Etwas anderes', 'supportchat', '', 'Dem Support schreiben')}</div>`);
 }
 function arriveSheet(id) {
-  const j = jobById(id); if (!j) return; const early = Date.now() < j.t0 - 5 * MINU;
+  const j = jobById(id); if (!j) return; const early = !festOf(j) && Date.now() < j.t0 - 5 * MINU;
   openSheet(`<div class="sh"><h2>Bist du wirklich da?</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <p>${bossOf(j)} bekommt sofort Bescheid.${early ? ` Deine Arbeitszeit zählt ab <b>${hhmm(j.t0)} Uhr</b>, wie vereinbart.` : ''}</p>
   <p class="small mut" style="margin-top:8px">${bossOf(j)} kann ${PAY.arrive} Minuten lang widersprechen.</p>
@@ -5738,6 +5749,7 @@ function vtProvOf(x) {
   }
   return x.prov || '';
 }
+const vtDay = t => new Date(t).toLocaleString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr'; // im Vertrag nie „Morgen“
 const vtWhen = t => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const vtRowHtml = (k, v) => `<span class="mut">${k}</span><span>${v}</span>`;
 
@@ -5805,7 +5817,7 @@ function vtTermsHtml(j, x) {
   const c = contractOf(j), first = esc(firstOf(x.n)), prov = vtProvOf(src), wr = vtWr(j, prov), p = src.provider || {};
   const amount = planOf(j), days = (j.days || 1) > 1 ? `, ${j.days} Tage` : '';
   const who = j.legal !== 'selbst' ? '' : prov === 'unternehmer'
-    ? vtRowHtml(`${first} handelt`, `als Unternehmer: ${esc(p.name || x.n)}, ${esc(p.address || '')}, ${esc(p.email || '')}`)
+    ? vtRowHtml(`${first} handelt`, `als Unternehmer: ${[p.name || x.n, p.address, p.email, p.phone].filter(Boolean).map(esc).join(', ')}`)
     : vtRowHtml(`${first} handelt`, 'privat (eigene Angabe). Für diesen Vertrag gelten keine besonderen Verbraucherrechte aus Verträgen mit Unternehmern, zum Beispiel kein gesetzliches Widerrufsrecht.');
   const wtxt = wr ? 'Du hast 14 Tage Widerrufsrecht. Widerrufen kannst du in der App mit „Vertrag widerrufen“ (bei der Person oder unter Konto › Verträge & Widerruf). <button type="button" class="linkbtn" data-act="vtbelehrung" data-id="' + esc(j.id) + '" data-a="' + esc(x.id || '') + '">Widerrufsbelehrung</button>'
     : j.legal === 'selbst' ? (j.kind !== 'private' ? 'Kein Verbraucher-Widerrufsrecht: Du beauftragst als Firma oder Verein.' : 'Kein gesetzliches Widerrufsrecht, weil die Person privat handelt.') : '';
@@ -5813,7 +5825,7 @@ function vtTermsHtml(j, x) {
     ${vtRowHtml('Vertrag', `zwischen dir und ${esc(x.n)}${/\.$/.test(x.n || '') ? '' : '.'} VerdienstDU vermittelt nur und ist nicht Vertragspartner.`)}
     ${vtRowHtml('Art', esc(c.n) + (c.emp ? `. Arbeitgeber: du (${esc(c.emp)})` : ''))}
     ${who}
-    ${vtRowHtml('Leistung', `${esc(j.title)}, ${when(j.t0)}, ${durTxt(j)}`)}
+    ${vtRowHtml('Leistung', `${esc(j.title)}, ${vtDay(j.t0)}, ${durTxt(j)}`)}
     ${vtRowHtml('Preis', `${j.hourlyRate != null ? `<b>${eur2(j.hourlyRate)}</b> pro Stunde, bei ${stdTxt(planH(j))} ` : ''}<b>${eur2(amount)}</b> ${c.price === 'Endpreis' ? 'Endpreis, Umsatzsteuer ist enthalten, falls die Person sie berechnet' : 'Bruttolohn'}${days}${j.express && j.bonus ? `, darin ${eur2(j.bonus)} Eil-Zuschlag` : ''}`)}
     ${vtRowHtml('Bezahlen', `direkt an ${first}. VerdienstDU ist kostenlos und bekommt nichts.`)}
     ${vtRowHtml('Absagen', 'bis zum Beginn in der App, ohne Gebühr.')}
@@ -5823,13 +5835,23 @@ function vtTermsHtml(j, x) {
   ${wr ? `<label class="sh-chk"><input type="checkbox" id="vt_early"><span><b>${first} soll vor Ende der Widerrufsfrist anfangen.</b> Mir ist bekannt: Widerrufe ich danach, zahle ich für das bis dahin Geleistete einen anteiligen Betrag. Ist alles erledigt, erlischt mein Widerrufsrecht.</span></label>` : ''}`;
 }
 const vtBtn = j => j.legal === 'selbst' ? 'Zahlungspflichtig beauftragen' : 'Bestätigen'; // Anstellung: gilt erst mit dem unterschriebenen Arbeitsvertrag (R58)
+// Ende der Widerrufsfrist: 14 Tage, bis 24 Uhr, fällt sie auf Samstag, Sonntag oder Feiertag, der nächste Werktag (R33, gleich wie withdraw_until in vertrag.sql)
+function vtUntil(at) {
+  const d = new Date(at); d.setHours(23, 59, 59, 0); d.setDate(d.getDate() + 14);
+  const frei = () => {
+    const y = d.getFullYear(), H9 = holidays(y), k = isoDate(d.getTime()), md = k.slice(5), fr = new Date(Object.keys(H9).find(x => H9[x] === 'Christi Himmelfahrt') + 'T12:00'); fr.setDate(fr.getDate() + 21); // Fronleichnam
+    return [0, 6].includes(d.getDay()) || H9[k] || k === isoDate(fr.getTime()) || ['01-06', '03-08', '08-15', '09-20', '10-31', '11-01'].includes(md) || (d.getDay() === 3 && md >= '11-16' && md <= '11-22');
+  };
+  while (frei()) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
 // Unveränderliche Übersicht (Demo; die echte App speichert sie auf dem Server in confirm_booking)
 function vtSnap(j, x, { early = false, reg = false } = {}) {
   const prov = j.legal === 'selbst' ? vtProvOf(x) || null : null, wr = vtWr(j, prov), emp = vtEmp(j);
   return { v: 1, at: new Date().toISOString(), fassung: LEGAL_VERSION, art: j.legal, auftraggeber: { name: j.org, art: j.kind }, helfer: { name: x.n, status: prov, angaben: x.provider || {} }, arbeitgeber: emp ? j.org : null,
     leistung: { titel: j.title, taetigkeit: j.cat, beginn: new Date(j.t0).toISOString(), dauer_std: j.dur || null, tage: j.days || 1 },
     preis: { betrag: j.pay, eil_zuschlag: j.express ? j.bonus || 0 : 0, waehrung: 'EUR', ...(j.hourlyRate != null ? { stundenlohn: j.hourlyRate } : {}), basis: j.hourlyRate != null ? 'Stundenlohn für die gearbeiteten Stunden' : `${festOf(j) ? 'Festpreis' : 'fester Betrag'} pro Person${(j.days || 1) > 1 ? ' und Tag' : ''}`, art: emp ? 'Bruttolohn' : 'Endpreis' },
-    gebuehr: 0, zahlung: 'direkt zwischen Auftraggeber und Helfer', widerruf: wr, widerruf_bis: wr ? new Date(Date.now() + 14 * 24 * H).toISOString() : null, frueher_beginn: wr && !!early, anmeldung_zugesagt: emp && !!reg, sofortmeldung: secNeed(j) && !['', 'andere'].includes(secOf()) };
+    gebuehr: 0, zahlung: 'direkt zwischen Auftraggeber und Helfer', widerruf: wr, widerruf_bis: wr ? new Date(vtUntil(Date.now())).toISOString() : null, frueher_beginn: wr && !!early, anmeldung_zugesagt: emp && !!reg, sofortmeldung: secNeed(j) && !['', 'andere'].includes(secOf()) };
 }
 // Demo: nach „Bestätigen“ die Übersicht an der Person speichern
 function vtDemoAfterConfirm(j, x) {
@@ -5847,7 +5869,7 @@ function vtTermsSheet(t, ctx = {}) {
     ${vtRowHtml('Auftraggeber', esc((t.auftraggeber || {}).name || ''))}
     ${vtRowHtml('Helfer', esc(h.name || '') + (h.status === 'unternehmer' ? ` (Unternehmer: ${esc(a.name || '')}, ${[a.address, a.email, a.phone].filter(Boolean).map(esc).join(', ')})` : h.status === 'privat' ? ' (privat, eigene Angabe)' : ''))}
     ${vtRowHtml('Art', esc(art) + (t.arbeitgeber ? `. Arbeitgeber: ${esc(t.arbeitgeber)}` : ''))}
-    ${vtRowHtml('Leistung', `${esc(L.titel || '')}, ${L.beginn ? when(Date.parse(L.beginn)) : ''}`)}
+    ${vtRowHtml('Leistung', `${esc(L.titel || '')}, ${L.beginn ? vtDay(Date.parse(L.beginn)) : ''}`)}
     ${vtRowHtml('Preis', P.stundenlohn != null ? `${eur2(+P.stundenlohn)} pro Stunde ${esc(P.art || '')}, geplant ${eur2(+P.betrag + (+P.eil_zuschlag || 0))}${L.tage > 1 ? ' pro Tag' : ''}. ${esc(P.basis || '')}` : `${eur2(+P.betrag + (+P.eil_zuschlag || 0))} ${esc(P.art || '')}, ${esc(P.basis || '')}`)}
     ${vtRowHtml('Gebühr', 'keine, VerdienstDU ist kostenlos')}
     ${t.art !== 'selbst' ? vtRowHtml('Arbeitsvertrag', 'gilt erst mit beiden Unterschriften auf Papier, vor Arbeitsbeginn') : vtRowHtml('Widerruf', t.widerruf ? `möglich bis ${vtWhen(t.widerruf_bis)}${t.frueher_beginn ? '. Früher Beginn verlangt: nach vollständiger Leistung erlischt das Widerrufsrecht.' : '. Kein früher Beginn verlangt.'}` : 'kein gesetzliches Widerrufsrecht')}
@@ -5935,7 +5957,7 @@ async function vtListSheet() {
   const W = !LIVE ? store.get('withdrawals', []) || [] : [];
   openSheet(`<div class="sh"><h2>Verträge & Widerruf</h2>${LIVE ? '' : '<span class="demo">Simuliert</span>'}<button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <p class="small mut">Jeder bestätigte Einsatz hat eine Vertragsübersicht. Widerrufen kannst du hier auch, wenn dein Konto gesperrt ist.</p>
-  <div class="list" style="margin-top:10px">${rows.map((r, i) => { const t = r.x.terms, L = t.leistung || {}; return `<div class="row"><span class="grow"><b>${esc(L.titel || 'Einsatz')}</b><br><span class="small mut">${r.owner ? 'Du beauftragst ' + esc(r.x.n) : 'Du hilfst ' + esc((t.auftraggeber || {}).name || '')} · ${L.beginn ? when(Date.parse(L.beginn)) : ''}${r.x.withdrawn ? ' · widerrufen' : ''}</span></span><span class="reg-acts"><button class="btn ghost sm" data-act="vtlistterms" data-v="${i}">Übersicht</button>${r.owner && vtCanWithdraw(r.x, r.x.attendance) ? `<button class="btn ghost sm" data-act="vtlistwd" data-v="${i}">Vertrag widerrufen</button>` : ''}</span></div>`; }).join('') || '<p class="small mut">Noch keine bestätigten Einsätze.</p>'}</div>
+  <div class="list" style="margin-top:10px">${rows.map((r, i) => { const t = r.x.terms, L = t.leistung || {}; return `<div class="row"><span class="grow"><b>${esc(L.titel || 'Einsatz')}</b><br><span class="small mut">${r.owner ? 'Du beauftragst ' + esc(r.x.n) : 'Du hilfst ' + esc((t.auftraggeber || {}).name || '')} · ${L.beginn ? vtDay(Date.parse(L.beginn)) : ''}${r.x.withdrawn ? ' · widerrufen' : r.status === 'cancelled' ? ' · abgesagt' : ''}</span></span><span class="reg-acts"><button class="btn ghost sm" data-act="vtlistterms" data-v="${i}">Übersicht</button>${r.owner && vtCanWithdraw(r.x, r.x.attendance) ? `<button class="btn ghost sm" data-act="vtlistwd" data-v="${i}">Vertrag widerrufen</button>` : ''}</span></div>`; }).join('') || '<p class="small mut">Noch keine bestätigten Einsätze.</p>'}</div>
   ${W.length ? `<h3 style="margin-top:14px">Deine Widerrufe</h3><div class="list">${W.map(w => `<div class="row"><span class="grow small">${esc(w.contract)}<br><span class="mut">eingegangen ${vtWhen(w.received_at)}</span></span></div>`).join('')}</div>` : ''}`);
   API.vtList = rows;
 }
@@ -6002,10 +6024,10 @@ async function vtMineSheet() {
 
 // ----- Betreiber: Entscheidung immer mit Begründung -----
 function vtDecideSheet(m, v) {
-  const block = v === 'block';
-  openSheet(`<div class="sh"><h2>${block ? 'Auftrag entfernen' : 'Meldung ablehnen'}</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
+  const block = v === 'block', done = v === 'done';
+  openSheet(`<div class="sh"><h2>${block ? 'Auftrag entfernen' : done ? 'Meldung erledigt' : 'Meldung ablehnen'}</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <p class="small mut">${esc(m.t)}</p>
-  <label class="f" for="dc_t">Begründung in ein, zwei Sätzen</label><textarea class="inp" id="dc_t" maxlength="1000" placeholder="${block ? 'z. B. Schließt Menschen nach Herkunft aus (§ 11 AGG), Nutzungsbedingungen § 6.' : 'z. B. Kein Verstoß erkennbar: Der Auftrag beschreibt nur die Tätigkeit.'}"></textarea>
+  <label class="f" for="dc_t">Begründung in ein, zwei Sätzen</label><textarea class="inp" id="dc_t" maxlength="1000" placeholder="${block ? 'z. B. Schließt Menschen nach Herkunft aus (§ 11 AGG), Nutzungsbedingungen § 6.' : done ? 'z. B. Der Auftraggeber hat den Text berichtigt.' : 'z. B. Kein Verstoß erkennbar: Der Auftrag beschreibt nur die Tätigkeit.'}"></textarea>
   <p class="tiny mut" style="margin-top:6px">${block ? 'Die meldende Person und der Auftraggeber sehen diese Begründung und können Einspruch einlegen.' : 'Die meldende Person sieht diese Begründung und kann Einspruch einlegen.'}</p>
   <p class="small sh-err" id="dc_err" role="alert"></p>
   <div class="sfoot"><button class="btn go" data-act="vtdecideok" data-id="${esc(m.id)}" data-v="${esc(v)}" data-k="${m.pub ? 'pub' : ''}">Entscheiden</button></div>`);
@@ -6016,7 +6038,7 @@ async function vtDecide(a) {
   const block = a.dataset.v === 'block';
   if (LIVE) {
     if (block && m.job) { const { error } = await API.sb.from('jobs').update({ status: 'cancelled', mod_reason: text }).eq('id', m.job); if (error) { $('#dc_err').textContent = dbErr(error); return; } }
-    const { error } = await API.sb.rpc('decide_report', { p_id: Number(m.id), p_public: !!m.pub, p_status: block ? 'done' : 'rejected', p_decision: text });
+    const { error } = await API.sb.rpc('decide_report', { p_id: Number(m.id), p_public: !!m.pub, p_status: a.dataset.v === 'ok' ? 'rejected' : 'done', p_decision: text });
     if (error) { $('#dc_err').textContent = dbErr(error); return; }
   } else if (block && m.job) { const j = jobById(m.job); if (j) { j.status = 'cancelled'; j.modReason = text; } }
   m.done = a.dataset.v; m.decision = text; closeSheet(true); toast('Entschieden, mit Begründung.'); render();
@@ -6027,6 +6049,10 @@ async function vtAnswerAppeal(a) {
   const ans = ($('#apa_' + ap.id)?.value || '').trim(); if (ans.length < 5) return toast('Bitte antworte in ein, zwei Sätzen.');
   const { error } = await API.sb.from('appeals').update({ status: a.dataset.v, answer: ans }).eq('id', ap.id); if (error) return toast(dbErr(error));
   if (a.dataset.v === 'done' && ap.kind === 'sperre') await API.sb.rpc('admin_unsuspend', { p_user: ap.user_id });
+  if (a.dataset.v === 'done' && ap.kind === 'auftrag') { // Einspruch berechtigt: Auftrag wieder online, nach Beginn nur noch die Begründung weg
+    const { data: r } = await API.sb.from('jobs').select('t0').eq('id', ap.ref).maybeSingle();
+    if (r) { const { error: e } = await API.sb.from('jobs').update({ mod_reason: '', ...(Date.parse(r.t0) > Date.now() ? { status: 'open' } : {}) }).eq('id', ap.ref); if (e) toast(dbErr(e)); await apiLoadJobs(true); }
+  }
   ap.status = a.dataset.v; ap.answer = ans; toast('Antwort gespeichert.'); render();
 }
 function vtAdminHtml() {
@@ -6201,7 +6227,7 @@ function pdfDoc(foot) {
 const avBreak = h => h > 9 ? 45 : h > 6 ? 30 : 0; // Mindestpause in Minuten (§ 4 ArbZG)
 const avMe = () => LIVE ? (API.prof?.kind !== 'private' && API.prof?.org_name || API.priv?.full_name || ME.name) : S.role === 'company' ? COMPANY.name : ME.name;
 function avPdf(j, x, o) {
-  const d = taxIn(j, x) || {}, home = j.legal === 'haushalt', kurz = j.legal === 'kurzfristig', days = j.days || 1, end = lastDay(j), h = +o.dur || j.dur || 0, br = avBreak(h), now = regNow(x);
+  const d = taxIn(j, x) || {}, home = j.legal === 'haushalt', kurz = j.legal === 'kurzfristig', days = j.days || 1, end = lastEnd(j), h = +o.dur || j.dur || 0, br = avBreak(h), now = regNow(x);
   const day = t => new Date(t).toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }), num = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const bonus = j.express && j.bonus ? j.bonus : 0, wage = minWageAt(end), monthEnd = num(new Date(new Date(end).getFullYear(), new Date(end).getMonth() + 1, 0));
   const D = pdfDoc('Ausgefüllt mit VerdienstDU nach den Angaben im Auftrag. Hilfe zum Ausfüllen, keine Rechtsberatung. VerdienstDU vermittelt nur und ist nicht Vertragspartner.');
@@ -6230,7 +6256,7 @@ function avPdf(j, x, o) {
   D.text('Änderungen meldet die Aushilfe sofort.', { after: 6 });
   D.h('10. Unterschriften').text('Der Arbeitsvertrag kommt erst mit beiden Unterschriften zustande. Vorher beginnt die Arbeit nicht.')
     .sign('Ort, Datum, Unterschrift Arbeitgeber', 'Ort, Datum, Unterschrift Aushilfe');
-  if (!home) D.page().text('Stundenzettel', { size: 18, bold: true, after: 2 }).text(`${avMe()} · ${j.title}`, { gray: .3 })
+  if (!home) D.page().text('Stundenzettel', { size: 18, bold: true, after: 2 }).text(`${avMe()} · ${j.title}${d.name ? ` · Aushilfe: ${d.name}` : ''}`, { gray: .3 })
     .text('Beginn, Ende und Dauer jeder Schicht innerhalb von 7 Tagen eintragen und 2 Jahre aufbewahren (§ 17 MiLoG).', { after: 8 })
     .table(['Datum', 'Beginn', 'Ende', 'Pause', 'Stunden', 'Unterschrift Aushilfe'], [.18, .12, .12, .12, .12, .34], Math.min(14, Math.max(6, days)));
   return D.out(`Arbeitsvertrag ${j.title}`);
@@ -6361,7 +6387,7 @@ const IDEAS_ACT = {
 const LIA_STIMMUNG = { froh: { happy: .1, brow: .15 }, mit: { sad: .55, brow: .25, rot: -2.5, happy: -.15 }, ernst: { ernst: 1, brow: -.15, lean: .25 } };
 // Thema: [Reaktion beim Nachdenken, Stimmung, Gesten bei der Antwort]
 const LIA_THEMEN = {
-  geld: ['denken', 'froh', ['erklaeren', 'unten']], buchen: ['nachsehen', '', ['aufzaehlen', 'unten']], absagen: ['zuhoeren', '', ['erklaeren', 'nein', 'unten']],
+  geld: ['denken', 'froh', ['erklaeren', 'unten']], unbezahlt: ['leid', 'mit', ['herz', 'erklaeren', 'unten']], buchen: ['nachsehen', '', ['aufzaehlen', 'unten']], absagen: ['zuhoeren', '', ['erklaeren', 'nein', 'unten']],
   verify: ['nachsehen', 'froh', ['erklaeren', 'nicken']], adresse: ['suchen', '', ['erklaeren', 'unten']], karte: ['nachsehen', '', ['aufzaehlen', 'unten']],
   nichts: ['suchen', '', ['aufzaehlen', 'unten']], checkin: ['nicken', 'froh', ['aufzaehlen', 'daumen']], vorort: ['leid', 'mit', ['herz', 'erklaeren', 'unten']],
   sicher: ['', 'ernst', ['achtung', 'herz', 'unten']], erstellen: ['nicken', 'froh', ['willkommen', 'erklaeren', 'unten']], anmeldedaten: ['denken', '', ['erklaeren', 'herz']], arbeitsvertrag: ['nicken', '', ['erklaeren', 'unten']],
@@ -6621,12 +6647,15 @@ const mascotAv = (cls = '') => `<span class="as-av ${cls}">${mascotImg()}</span>
 // Wissensbasis: Stichwörter (ohne Umlaute, Wortanfänge) → Antwort + passende Knöpfe.
 // Antworten nennen nur, was in der App gilt; Zahlen kommen aus core.js.
 const AS_KB = [
-  { id: 'geld', t: 'Wann kommt mein Geld?', k: ['geld', 'kohle', 'knete', 'gehalt', 'verguetung', 'bezahl', 'zahlung', 'lohn', 'ueberweis', 'auszahl', 'verdien', 'nicht bekommen', 'kein geld'],
+  { id: 'geld', t: 'Wann kommt mein Geld?', k: ['geld', 'kohle', 'knete', 'gehalt', 'verguetung', 'bezahl', 'zahlung', 'lohn', 'ueberweis', 'auszahl', 'verdien', 'kein geld'],
     a: () => `Dein Geld bekommst du <b>direkt vom Auftraggeber</b>, nicht über VerdienstDU: bei <b>Festpreis</b> der feste Betrag, bei <b>Stundenlohn</b> jede gearbeitete Stunde. Wann, steht in jedem Auftrag unter „Mehr“. Nach der Arbeit tippst du <b>Fertig melden</b>.${LIVE ? '' : ' In der Demo ist alles simuliert.'}`,
     b: [['go:verdienst', 'wallet', 'Mein Verdienst']] , f: ['gebuehr', 'recht'] },
+  { id: 'unbezahlt', t: 'Ich habe kein Geld bekommen', k: ['nicht bezahlt', 'zahlt nicht', 'bezahlt nicht', 'geld nicht bekommen', 'kein geld bekommen', 'nicht ueberwiesen', 'geld fehlt', 'geld kommt nicht', 'nicht gezahlt'],
+    a: () => `Frag zuerst kurz im Chat nach. Kommt nichts, setz schriftlich eine Frist, zum Beispiel 14 Tage. Dein Beleg ist die <b>Vertragsübersicht</b> beim Auftrag. Zahlt der Auftraggeber dann immer noch nicht, hilft bei Stundenlohn das Arbeitsgericht, bei Festpreis das Amtsgericht. Melde ihn auch uns. VerdienstDU hält kein Geld und kann es nicht eintreiben.`,
+    b: [['go:verdienst', 'wallet', 'Verdienst'], ['human', 'chat', 'Mit Support sprechen']] , f: ['geld', 'recht'] },
   { id: 'buchen', t: 'Ich kann nicht buchen', k: ['buch', 'annehm', 'zusag', 'bewerb', 'geht nicht', 'klappt nicht', 'funktioniert nicht', 'knopf', 'button'],
     a: () => asDiagBooking(), b: () => asDiagButtons() , f: ['verify', 'sofort'] },
-  { id: 'absagen', t: 'Auftrag absagen', k: ['absag', 'storn', 'kann nicht kommen', 'krank', 'verschieb', 'abbrech', 'ruecktritt'],
+  { id: 'absagen', t: 'Auftrag absagen', k: ['absag', 'storn', 'kann nicht kommen', 'krank', 'verschieb', 'abbrech', 'ruecktritt', 'zurueckzieh', 'zurueck zieh'],
     a: () => `Absagen geht unter <b>Verdienst</b> beim Auftrag über <b>Mehr › Absagen</b>. Solange du nicht bestätigt bist, ziehst du einfach zurück. Danach sag bitte so früh wie möglich ab und gib im Chat kurz Bescheid. Es gibt <b>nie eine Geldstrafe</b>.`,
     b: [['go:verdienst', 'wallet', 'Verdienst']] , f: ['schutz', 'meine'] },
   { id: 'verify', t: 'Verifizierung', k: ['verifi', 'ausweis', 'identit', 'selfie', 'pruef', 'steuer-id', 'steuerid'],
@@ -6644,23 +6673,23 @@ const AS_KB = [
   { id: 'checkin', t: 'Ich bin da und Fertig', k: ['ich bin da', 'angekommen', 'start-code', 'startcode', 'check', 'pin', 'code', 'einchecken', 'auschecken', 'arbeitszeit', 'zeit bestaet', 'stunden', 'fertig'],
     a: () => `Vor Ort tippst du <b>Ich bin da</b>. Der Auftraggeber bestätigt mit einem Tipp. Widerspricht er nicht in ${PAY.arrive} Minuten, gilt deine Ankunft. Nach der Arbeit tippst du <b>Fertig melden</b> und trägst deine Stunden ein. Antwortet der Auftraggeber nicht in ${PAY.auto} Stunden, gilt es als bestätigt. Einen Code braucht es nicht.`,
     b: [['go:verdienst', 'wallet', 'Verdienst']] , f: ['geld', 'vorort'] },
-  { id: 'vorort', t: 'Auftraggeber ist nicht da', k: ['nicht da', 'nicht vor ort', 'niemand', 'keiner da', 'warte', 'verspaet', 'zu spaet', 'nicht erschienen', 'abgesagt'],
-    a: () => `Schreib zuerst kurz im Chat. Kommt niemand, tippst du unter <b>Verdienst</b> beim Auftrag auf <b>Niemand da?</b> und schreibst kurz, was passiert ist. Stimmt der Auftraggeber zu oder antwortet nicht in ${PAY.auto} Stunden, fällt der Einsatz aus. Ob dir trotzdem Lohn zusteht, klärt ihr direkt miteinander, der Support hilft beim Vermitteln. Für dich zählt es <b>nicht als Absage</b>. Du verspätest dich selbst? Gib im Chat kurz Bescheid.`,
+  { id: 'vorort', t: 'Auftraggeber ist nicht da', k: ['nicht da', 'nicht vor ort', 'niemand', 'keiner da', 'warte', 'verspaet', 'zu spaet', 'nicht erschienen', 'helfer kommt nicht', 'auftraggeber kommt nicht', 'niemand kommt', 'nicht gekommen', 'taucht nicht auf', 'abgesagt'],
+    a: () => `Schreib zuerst kurz im Chat. Kommt niemand, tippst du unter <b>Verdienst</b> beim Auftrag auf <b>Niemand da?</b> und schreibst kurz, was passiert ist. Stimmt der Auftraggeber zu oder antwortet nicht in ${PAY.auto} Stunden, fällt der Einsatz aus. Ob dir trotzdem Lohn zusteht, klärt ihr direkt miteinander, der Support hilft beim Vermitteln. Für dich zählt es <b>nicht als Absage</b>. Du verspätest dich selbst? Gib im Chat kurz Bescheid. Als Auftraggeber meldest du unter <b>Auftrag erstellen</b> bei der Person <b>Problem melden › nicht erschienen</b>.`,
     b: [['go:verdienst', 'wallet', 'Verdienst'], ['go:nachrichten', 'chat', 'Chat öffnen']] , f: ['schutz', 'mensch'] },
   { id: 'sicher', t: 'Ich fühle mich unsicher', k: ['gefahr', 'unsicher', 'bedroh', 'belaestig', 'angst', 'notfall', 'unfall', 'verletz', 'polizei', 'betrug', 'scam', 'melden', 'blockier'],
     a: () => `<b>Bist du in Gefahr, ruf sofort 110 (Polizei) oder 112 (Notruf).</b> Verlasse die Situation, Geld ist nie wichtiger. Danach kannst du den Auftrag oder die Person melden und blockieren; jede Meldung prüft ein Mensch, innerhalb von 24 Std.`,
     b: [['report', 'flag', 'Problem melden'], ['go:sicherheit', 'shield', 'Hilfe']] },
-  { id: 'erstellen', t: 'Auftrag erstellen', k: ['erstell', 'organisation', 'verein', 'privat', 'haushaltsscheck', 'inserier', 'hilfe gesucht', 'helfer finden', 'veroeffentlich', 'anzeige', 'suche jemand', 'brauche hilfe'],
+  { id: 'erstellen', t: 'Auftrag erstellen', k: ['erstell', 'organisation', 'verein', 'privat', 'inserier', 'hilfe gesucht', 'helfer finden', 'veroeffentlich', 'anzeige', 'suche jemand', 'brauche hilfe'],
     a: () => `Tippe unten auf <b>Auftrag erstellen</b> und trag ein, was zu tun ist. Vor dem Preis wählst du <b>Festpreis</b> (ohne Anmeldung) oder <b>Stundenlohn</b> (mit Anmeldung, mindestens ${eur2(MIN_WAGE)}). Das Fragezeichen erklärt beides.`,
     b: [['go:erstellen', 'plus', 'Auftrag erstellen']] , f: ['gebuehr', 'recht'] },
-  { id: 'anmeldedaten', t: 'Anmeldung (Haushaltsscheck)', k: ['steuer-id', 'steuerid', 'steuernummer', 'sozialversicherungsnummer', 'sv-nummer', 'svnr', 'rentenversicherungsnummer', 'haushaltsscheck', 'anmelden helfer', 'minijob-zentrale', 'anmeldedaten'],
-    a: () => `So läuft die Anmeldung, immer in dieser Reihenfolge: <b>1.</b> Der Auftraggeber bestätigt dich und sagt dabei zu, dich anzumelden. <b>2.</b> Dann ist es <b>Pflicht</b>: Du tippst im Auftrag auf <b>„Daten schicken“</b>, vor dem Einsatz. Erst danach geht „Ich bin da“: Geburtsdatum, Anschrift und Rentenversicherungsnummer sieht nur dieser Auftraggeber (bei Firmen auch die Steuer-ID). Du weißt deine Nummer nicht? Dann reichen Geburtsname, Geburtsort und Geschlecht. <b>3.</b> Erst dann meldet er dich an, am besten vor der Arbeit, beim Haushaltsscheck bei der Minijob-Zentrale. Tippt er „Erledigt“, <b>löschen wir die Daten</b> bei uns. Auf deinem Gerät bleiben sie, ändern kannst du sie unter <b>Konto › Profil</b>. Allgemeine Infos, keine Steuerberatung.`,
+  { id: 'anmeldedaten', t: 'Anmeldung (Haushaltsscheck)', k: ['steuer-id', 'steuerid', 'steuernummer', 'sozialversicherungsnummer', 'sv-nummer', 'svnr', 'rentenversicherungsnummer', 'haushaltsscheck', 'anmelden', 'helfer an', 'helfer anmelden', 'person anmelden', 'person an', 'minijob-zentrale', 'anmeldedaten'],
+    a: () => `So läuft die Anmeldung, immer in dieser Reihenfolge: <b>1.</b> Der Auftraggeber bestätigt dich und sagt dabei zu, dich anzumelden. <b>2.</b> Dann ist es <b>Pflicht</b>: Du tippst im Auftrag auf <b>„Daten schicken“</b>, vor dem Einsatz. Erst danach geht „Ich bin da“: Geburtsdatum, Anschrift und Rentenversicherungsnummer sieht nur dieser Auftraggeber (bei Firmen auch die Steuer-ID). Du weißt deine Nummer nicht? Dann reichen Geburtsname, Geburtsort und Geschlecht. <b>3.</b> Erst dann meldet er dich an, am besten vor der Arbeit, beim Haushaltsscheck bei der Minijob-Zentrale. Tippt er „Erledigt“, <b>löschen wir die Daten</b> bei uns. Auf deinem Gerät bleiben sie, ändern kannst du sie unter <b>Konto › Profil</b>. Als Auftraggeber tippst du dafür bei der bestätigten Person auf <b>Anmelden</b>. Allgemeine Infos, keine Steuerberatung.`,
     b: [['go:profil', 'lock', 'Daten für die Anmeldung']], f: ['recht'] },
   { id: 'arbeitsvertrag', t: 'Arbeitsvertrag, Ausweis, Pause', k: ['arbeitsvertrag', 'unterschreib', 'unterschrift', 'ausdrucken', 'befrist', 'sofortmeldung', 'ausweis mitnehmen', 'zoll', 'pause', 'arbeitszeit', 'stundenzettel'],
     a: () => `Bei einer Anstellung unterschreibt ihr <b>vor der Arbeit</b> einen Arbeitsvertrag auf Papier. Erst dann gilt er. Der Auftraggeber findet ihn fertig ausgefüllt unter <b>Auftrag erstellen</b> bei der bestätigten Person. In manchen Branchen, zum Beispiel Gastronomie, Logistik und Messebau, meldet die Firma dich zusätzlich sofort an. Dann nimm deinen <b>Ausweis</b> mit. Pause: ab mehr als 6 Stunden 30 Minuten, ab mehr als 9 Stunden 45 Minuten. Mehr als 10 Stunden am Tag sind nicht erlaubt.`,
     b: [['go:auftraege', 'plus', 'Auftrag erstellen']], f: ['anmeldedaten', 'recht'] },
   { id: 'recht', t: 'Minijob, Steuern & Recht', k: ['steuer', 'minijob', 'kurzfristig', 'selbststaend', 'gewerbe', 'anstell', 'versicher', 'recht', 'legal', 'mindestlohn', 'grenze', 'schwarz'],
-    a: () => `<b>Stundenlohn</b> heißt: Der Auftraggeber meldet dich an, als Minijob (bis ${eur(MINIJOB)} im Monat) oder kurzfristig (bis ${SHORT_DAYS} Arbeitstage im Jahr), mindestens ${eur2(MIN_WAGE)} pro Stunde. <b>Festpreis</b> heißt: ohne Anmeldung, die Einnahme gehört in deine Steuererklärung. VerdienstDU vermittelt nur: Anmeldung, Versicherung und Steuern regeln Auftraggeber und Helfer selbst. Für deine persönliche Steuerfrage frag bitte eine Steuerberatung, das kann ich nicht verbindlich beantworten.`,
+    a: () => `<b>Stundenlohn</b> heißt: Der Auftraggeber meldet dich an, als Minijob (bis ${eur(MINIJOB)} im Monat) oder kurzfristig (bis ${SHORT_DAYS} Arbeitstage im Jahr), mindestens ${eur2(MIN_WAGE)} pro Stunde${Y27 ? '' : ` (ab 1. Januar 2027: ${eur2(minWageAt('2027-01-01'))})`}. <b>Festpreis</b> heißt: ohne Anmeldung, die Einnahme gehört in deine Steuererklärung. VerdienstDU vermittelt nur: Anmeldung, Versicherung und Steuern regeln Auftraggeber und Helfer selbst. Für deine persönliche Steuerfrage frag bitte eine Steuerberatung, das kann ich nicht verbindlich beantworten.`,
     b: [['go:recht', 'scale', 'Arten der Beschäftigung'], ['go:verdienst', 'wallet', 'Grenzen im Verdienst']] , f: ['geld', 'gebuehr'] },
   { id: 'gebuehr', t: 'Was kostet VerdienstDU?', k: ['kostet', 'gebuehr', 'provision', 'preis', 'kosten', 'abzug', 'prozent'],
     a: () => `VerdienstDU ist <b>kostenlos</b>, für Helfer und für Auftraggeber. Es gibt keine Gebühr je Einsatz, den Lohn zahlt der Auftraggeber direkt an den Helfer. Später kann es ein <b>freiwilliges Premium</b> für Auftraggeber geben, mit Extras. Darüber informieren wir vorher.`, b: [] , f: ['schutz', 'geld'] },
@@ -6685,7 +6714,7 @@ const AS_KB = [
   { id: 'stamm', t: 'Stammhelfer', k: ['stammhelfer', 'stammteam', 'stamm', 'wieder buchen', 'nochmal buchen', 'gleiche person', 'favorit', 'anstellen', 'fest anstellen'],
     a: () => `Warst du mit jemandem zufrieden, tippst du nach dem Abschluss beim Helfer unter <b>Mehr</b> auf <b>Als Stammhelfer merken</b>. So lädst du sie später schnell wieder ein. Deine Stammhelfer stehen unter <b>Auftrag erstellen</b>. Sie sehen die Liste nicht und entscheiden bei jedem Auftrag frei.`,
     b: [['go:auftraege', 'plus', 'Auftrag erstellen']], f: ['gebuehr', 'bewert'] },
-  { id: 'konto', t: 'Konto, Daten & Datenschutz', k: ['konto', 'account', 'loesch', 'daten', 'datenschutz', 'passwort', 'anmeld', 'login', 'einlogg', 'profil'],
+  { id: 'konto', t: 'Konto, Daten & Datenschutz', k: ['konto', 'account', 'loesch', 'daten', 'datenschutz', 'passwort', 'anmeld', 'mich anmelden', 'mich nicht anmelden', 'mich an', 'login', 'einlogg', 'profil'],
     a: () => LIVE ? `Du meldest dich ${appleOk() ? 'mit Apple, Google oder einem Code per E-Mail' : oauthOk() ? 'mit Google oder einem Code per E-Mail' : 'in der App mit einem Code per E-Mail'} an, ohne Passwort. Dein Konto löschst du unter Konto › Konto löschen. Konto und private Profildaten werden sofort gelöscht; abgeschlossene Einsätze und Bewertungen bleiben für die andere Seite ohne deinen Namen erhalten. Deinen Standort nutzt die App auf deinem Gerät für Suche und Entfernungen; gespeichert wird er nur, wenn du den Auftrags-Alarm mit Push-Mitteilungen nutzt. Dein Profil änderst du unter Konto › dein Name.` : `In diesem Prototyp gibt es noch keine echten Konten. Deine Eingaben bleiben nur in diesem Browser gespeichert. Den Standort nutzt die App für die Suche und nur, wenn du zustimmst. Dein Profil änderst du unter Konto › dein Name.`,
     b: [['go:einstellungen', 'gear', 'Konto']] },
   { id: 'theme', t: 'Hell oder dunkel', k: ['hell', 'dunkel', 'dark', 'light', 'farbe', 'design', 'modus'],
@@ -6735,7 +6764,7 @@ const AS_KB = [
     a: () => `Die Auftragsleiste unten (Handy) bzw. die Liste rechts (Desktop) klappst du mit dem Griffstrich oben an der Leiste (tippen oder nach unten wischen) bzw. „Liste ausblenden“ ein. Die App merkt sich das. Tippst du auf einen Preis auf der Karte, klappt sie mit genau diesem Auftrag wieder auf.`,
     b: [['railtg', 'down', 'Jetzt ein-/ausklappen']], f: ['karte', 'filter'] },
   { id: 'jalarm', t: 'Auftrags-Alarm', k: ['job-alarm', 'jobalarm', 'job alarm', 'in der naehe melden', 'bescheid sagen', 'benachrichtigt werden', 'umkreis melden', 'glocke'],
-    a: () => `Mit dem <b>Auftrags-Alarm</b> ${ic('bell')} auf der Karte meldet die App neue passende Aufträge in deinem Umkreis (1 bis 25 km), ${S.jalarm.on ? `gerade an mit ${S.jalarm.km} km` : 'gerade aus'}. ${LIVE ? 'Er gehört zu den Mitteilungen und kommt auch bei geschlossener App; dafür speichern wir deinen gewählten Punkt und Umkreis. Ohne Push bleibt dein Standort auf dem Gerät.' : 'Dein Standort bleibt auf dem Gerät. Im Prototyp sind Mitteilungen simuliert.'}`,
+    a: () => `Mit dem <b>Auftrags-Alarm</b> ${ic('bell')} auf der Karte meldet die App neue passende Aufträge in deinem Umkreis (1 bis 25 km), ${S.jalarm.on ? `gerade an mit ${S.jalarm.km} km` : 'gerade aus'}. ${LIVE ? 'Er gehört zu den Mitteilungen und kommt auch bei geschlossener App; dafür speichern wir deinen gewählten Punkt und Umkreis. Ohne Push speichern wir deinen Standort nicht.' : 'Dein Standort bleibt auf dem Gerät. Im Prototyp sind Mitteilungen simuliert.'}`,
     b: [['japanel', 'bell', 'Auftrags-Alarm einstellen']], f: ['filter', 'sofort'] },
   { id: 'meinedaten', t: 'Meine Daten', k: ['meine daten', 'personalien', 'daten gespeichert', 'nochmal ausweis', 'wieder verifizieren', 'jedes mal', 'daten loeschen', 'daten aendern'],
     a: () => LIVE ? `Deine Daten (Name, Geburtsdatum, Stadt, Profil) siehst und änderst du unter Profil. Eine Ausweisprüfung gibt es noch nicht, es werden also keine Ausweisdaten gespeichert. Alles löschen: Konto › Konto löschen.` : `Bei der ersten Buchung prüfst du einmal deine Identität und kannst die Daten für künftige Aufträge sichern; dann geht jede weitere Buchung ohne diesen Schritt. Gespeichert werden nur Name, Geburtsdatum, Anschrift und das Prüfdatum, keine Fotos. Ansehen, ändern oder löschen: Konto › Meine Daten & Verifizierung.`,
@@ -7154,7 +7183,7 @@ function dbErr(e) {
   if (/mindestlohn/i.test(m)) return 'Die Vergütung liegt unter dem Mindestlohn.';
   if (/konto gesperrt/i.test(m)) return 'Dein Konto ist gesperrt. Grund und Widerspruch findest du unter Konto.';
   if (/birth|18/i.test(m)) return 'Du musst mindestens 18 Jahre alt sein.';
-  if (/[äöüÄÖÜß]|Auftrag|Platz|Profil|Statuswechsel|Berechtigung/.test(m)) return m; // Meldungen aus der Datenbank sind schon deutsch
+  if (e?.code === 'P0001' || /[äöüÄÖÜß]|Auftrag|Platz|Profil|Statuswechsel|Berechtigung/.test(m)) return m.replace(/^[A-Z_]{6,}: /, ''); // eigene Meldungen aus der Datenbank (P0001) sind schon deutsch; Kennung davor weglassen
   return 'Das hat nicht geklappt. Bitte versuch es noch einmal.';
 }
 // Einstieg: fragt nur, was fehlt, und macht danach mit „after“ weiter
@@ -7565,7 +7594,7 @@ function suspInfo() {
   return `<p>Ein Mensch aus unserem Team hat dein Konto am ${new Date(s.created_at).toLocaleDateString('de-DE')} gesperrt.</p>
   <div class="card flat" style="margin-top:10px"><p class="small"><b>Grund:</b> ${esc(s.reason)}</p>${s.rule ? `<p class="small" style="margin-top:6px"><b>Regel:</b> ${esc(s.rule)}</p>` : ''}</div>
   <p class="small mut" style="margin-top:10px">Du kannst Aufträge weiter ansehen und dein Konto löschen, aber nichts einstellen, buchen, schreiben oder bewerten. Deine offenen Aufträge wurden zurückgezogen.</p>
-  <p class="small mut" style="margin-top:8px">Du bist anderer Meinung? Leg in der App Einspruch ein (oder schreib an ${esc(OPERATOR.email)}). Ein anderer Mensch prüft den Fall erneut und antwortet dir.</p>
+  <p class="small mut" style="margin-top:8px">Du bist anderer Meinung? Leg in der App Einspruch ein (oder schreib an ${esc(OPERATOR.email)}). Ein Mensch prüft den Fall neu und antwortet dir.</p>
   <p class="small mut" style="margin-top:8px">Einen Vertrag widerrufen, Inhalte melden und deine Daten herunterladen kannst du weiterhin: Konto › Verträge & Daten.</p>`;
 }
 // Betreiber: Konto sperren (immer mit Grund und Regel) und Sperren aufheben
@@ -7737,6 +7766,7 @@ async function apiLoadBookings() {
         PAST.push({ id: 'b-' + b.id, t: b.in_at ? Date.parse(b.in_at) : j.t0, title: j.title, cat: j.cat, legal: j.legal, h, gross: b.final_sum != null ? +b.final_sum : payFor(j, h || 0), cost: econ(j).cost, org: j.org, status: b.agreed_hours == null && !festOf(j) ? 'geplante Zeit (Altbestand)' : 'bestätigt', rated: API.reviewed.has(b.id) });
       }
     } else if (j.mine) {
+      if (b.confirmed_at || b.terms) j.hadOk = true; // jemand war bestätigt, auch wenn der Einsatz dann ausfiel
       if (['declined', 'cancelled'].includes(b.status)) continue;
       const w = API.profiles.get(b.worker) || {};
       const att = { step: { confirmed: 5, checked_in: 7, checked_out: 8, done: 10 }[b.status] || 5, proposedHours: b.proposed_hours, agreedHours: b.agreed_hours, inAt: b.in_at ? Date.parse(b.in_at) : 0, outAt: b.out_at ? Date.parse(b.out_at) : 0, bid: b.id, ...flowOf(b) };
@@ -7752,16 +7782,17 @@ async function apiLoadBookings() {
     const j = jobById(b.job_id); if (!j) continue;
     const ts = Date.parse(b.updated_at || b.created_at); if (ts < cut) continue;
     if (b.worker === API.uid) {
-      if (b.status === 'cancelled' || j.status === 'cancelled') N.push({ i: 'x', t: 'Auftrag abgesagt', s: `${j.title} · bitte nicht mehr hinfahren`, ts, to: 'verdienst' });
+      if (b.status === 'cancelled' && b.cancellation_source === 'worker') N.push({ i: 'x', t: b.confirmed_at || b.terms ? 'Du hast abgesagt' : 'Anfrage zurückgezogen', s: j.title, ts, to: 'verdienst' });
+      else if (b.status === 'cancelled' || j.status === 'cancelled') N.push({ i: 'x', t: 'Auftrag abgesagt', s: j.title + ((b.confirmed_at || b.terms) && Date.now() < j.t0 ? ' · bitte nicht mehr hinfahren' : ''), ts, to: 'verdienst' });
       else if (b.status === 'confirmed') N.push({ i: 'check', t: 'Zusage bestätigt', s: `${j.title} · ${when(j.t0)}`, ts, to: 'verdienst' });
       else if (b.status === 'waitlist') N.push({ i: 'clock', t: 'Auf der Warteliste', s: j.title, ts, to: 'verdienst' });
       else if (b.status === 'declined') N.push({ i: 'x', t: 'Leider abgesagt', s: `${j.title} · such dir einfach einen anderen Auftrag`, ts, to: 'entdecken' });
-      else if (b.status === 'done') N.push({ i: 'check', t: 'Abgeschlossen', s: `${j.title} · Stunden bestätigt`, ts, to: 'verdienst' });
+      else if (b.status === 'done') N.push({ i: 'check', t: 'Abgeschlossen', s: festOf(j) ? j.title : `${j.title} · Stunden bestätigt`, ts, to: 'verdienst' });
       if (b.prob_kind && b.prob_by === 'owner' && !['done', 'cancelled'].includes(b.status)) N.push({ i: 'info', t: b.prob_streit_at ? 'Streitfall' : 'Problem gemeldet', s: `${j.title} · bitte antworten`, ts, to: 'verdienst' });
     } else if (j.mine) {
       const who = b.worker_name || 'Jemand';
       if (b.status === 'requested') N.push({ i: 'users', t: 'Neue Zusage', s: `${who} für „${j.title}“`, ts: Date.parse(b.created_at), to: ownTo });
-      else if (b.status === 'cancelled') N.push({ i: 'x', t: 'Helfer hat abgesagt', s: `${who} · ${j.title}`, ts, to: ownTo });
+      else if (b.status === 'cancelled') N.push({ i: 'x', t: b.withdrawn_at ? 'Du hast widerrufen' : { owner: 'Du hast abgesagt', job: 'Du hast abgesagt', noshow: 'Nicht erschienen, Einsatz fällt aus', absent: 'Einsatz fällt aus', rule: 'Einsatz fällt aus' }[b.cancellation_source] || 'Helfer hat abgesagt', s: `${who} · ${j.title}`, ts, to: ownTo });
       else if (b.status === 'checked_in') N.push({ i: 'check', t: 'Helfer ist da', s: `${who} · ${j.title}`, ts, to: ownTo });
       else if (b.status === 'checked_out') N.push({ i: 'clock', t: 'Fertig gemeldet, bitte prüfen', s: `${who} · ${j.title}`, ts, to: ownTo });
       if (b.prob_kind && b.prob_by === 'helper' && !['done', 'cancelled'].includes(b.status)) N.push({ i: 'info', t: b.prob_streit_at ? 'Streitfall' : 'Problem gemeldet', s: `${who} · ${j.title}`, ts, to: ownTo });
@@ -7779,14 +7810,16 @@ async function apiSetBooking(bid, status) {
   if (error) { toast(dbErr(error)); return false; }
   await Promise.all([apiLoadJobs(true)]); await apiLoadBookings(); return true;
 }
-async function liveAccept(j) {
+// Zweimal schnell getippt zählt einmal: solange die Antwort des Servers aussteht, passiert nichts Neues
+const once = fn => { let busy = false; return async (...a) => { if (busy) return; busy = true; try { return await fn(...a); } finally { busy = false; } }; };
+const liveAccept = once(async j => {
   if (j.mine) return toast('Das ist dein eigener Auftrag.');
   if (API.priv?.terms_version !== LEGAL_VERSION) return authFlow(() => liveAccept(j));
   const { error } = await API.sb.rpc('rebook', { p_job: j.id });
   if (error) { closeSheet(true); return /Platz/.test(error.message) ? stateSheet('taken') : toast(dbErr(error)); }
   await apiLoadJobs(true); await apiLoadBookings(); await apiLoadChats();
   closeSheet(true); buzz(18); if (j.legal === 'selbst') provSheet(j); else bookedSheet(j.id); render();
-}
+});
 function liveBookingFor(id) { return S.bookings.find(x => x.id === id && x.bid); }
 
 // ----- Nachrichten (ein Gespräch je Auftrag und Helfer) -----
@@ -7795,7 +7828,7 @@ function convEnsure(jobId, worker) {
   const id = convId(jobId, worker); let c = CHATS.find(x => x.id === id);
   if (!c) {
     const j = jobById(jobId), iAmWorker = worker === API.uid, w = API.profiles.get(worker) || {};
-    c = { id, jobId, worker, live: true, with: iAmWorker ? (j?.org || 'Auftraggeber') : (w.display_name || 'Helfer'), other: iAmWorker ? j?.owner : worker, sub: j ? `${j.title} · ${dayName(dayIdx(j.t0))}, ${hhmm(j.t0)}` : '', msgs: [], last: 0 };
+    c = { id, jobId, worker, live: true, with: iAmWorker ? (j?.org || 'Auftraggeber') : (w.display_name || 'Helfer'), other: iAmWorker ? j?.owner : worker, sub: j ? `${j.title} · ${when(j.t0)}` : '', msgs: [], last: 0 };
     CHATS.push(c);
   }
   return c;
@@ -7845,13 +7878,32 @@ async function apiLoadReports() {
   await apiProfiles([...MOD.map(m => m.user), ...API.appeals.map(a => a.user_id)]); await apiLoadSusps();
 }
 
+// ----- Zurück aus dem Hintergrund -----
+// Im Hintergrund trennt das iPhone die Verbindung, Echtzeit-Nachrichten von dort kommen nicht nach. Deshalb beim Zurückkehren
+// und sobald wieder Netz da ist alles einmal neu laden (R44). Wer gerade etwas eintippt, wird nicht gestört.
+let apiAway = 0;
+async function apiCatchUp() {
+  if (!API.uid || API.loading || !navigator.onLine || Date.now() - apiAway < 5000) return;
+  apiAway = Date.now();
+  await apiLoadMine();
+  const e = document.activeElement; if (e && e.closest?.('#main') && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && e.id !== 'chatIn') { renderNav(); return; }
+  const chat = e?.id === 'chatIn'; loadedRender(); if (chat) $('#chatIn')?.focus();
+}
+if (LIVE) {
+  document.addEventListener('visibilitychange', () => { if (document.hidden) apiAway = Date.now(); else if (apiAway) apiCatchUp(); });
+  addEventListener('online', () => { apiAway = 0; apiCatchUp(); });
+}
+
 // ----- Echtzeit -----
 function apiRealtime() {
   API.sb.channel('vd').on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, () => later('jobs', async () => { const known = new Set(JOBS.map(j => j.id)); await apiLoadJobs(true); rerender(); for (const j of JOBS) if (!known.has(j.id) && !j.mine && typeof jaCheck === 'function') jaCheck(j); }, 800))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, p => later('bk', async () => {
-      if (!API.uid) return; const before = new Map(S.bookings.map(b => [b.bid, b.status])), own = new Map(Object.values(S.apps).flat().map(x => [x.id, x.attendance.step]));
+      if (!API.uid) return; const before = new Map(S.bookings.map(b => [b.bid, b.status])), jobOf = new Map(S.bookings.map(b => [b.bid, jobById(b.id)])), own = new Map(Object.values(S.apps).flat().map(x => [x.id, x.attendance.step]));
       await apiLoadJobs(true); await apiLoadBookings(); await apiLoadChats();
-      for (const [bid, status] of before) if (['confirmed', 'requested', 'waitlist'].includes(status) && !S.bookings.some(b => b.bid === bid)) toast('<b>Ein Einsatz wurde abgesagt.</b> Fahr nicht los.', 'Neuigkeiten', () => go('nachrichten'));
+      for (const [bid, status] of before) if (['confirmed', 'checked_in', 'requested', 'waitlist'].includes(status) && !S.bookings.some(b => b.bid === bid)) { // immer mit Namen des Auftrags; „Fahr nicht los“ nur, wenn er bestätigt war und noch bevorsteht
+        const j = jobOf.get(bid), n = j ? `„${esc(j.title)}“` : 'Ein Auftrag', ok = ['confirmed', 'checked_in'].includes(status);
+        toast(ok ? j && Date.now() > j.t0 ? `<b>${n} fällt aus.</b>` : `<b>${n} wurde abgesagt.</b> Fahr nicht los.` : `<b>${n}:</b> Deine Anfrage wurde nicht angenommen.`, 'Neuigkeiten', () => go('nachrichten'));
+      }
       for (const b of S.bookings) if (before.get(b.bid) === 'requested' && b.status === 'confirmed') if (!bookedRefresh(b.id)) jobToast(`<b>Bestätigt:</b> ${esc(jobById(b.id)?.title || '')}. Adresse und Chat sind frei.`, 'Ansehen', () => go('verdienst'));
       for (const b of S.bookings) if (before.get(b.bid) === 'checked_out' && b.status === 'done') jobToast('<b>Deine Stunden sind bestätigt.</b>', 'Ansehen', () => go('verdienst'));
       for (const x of Object.values(S.apps).flat()) {
@@ -7890,7 +7942,7 @@ function liveWire(ACT) {
     if (error) return toast(dbErr(error));
     await apiLoadBookings(); closeSheet(true); render(); jobToast(`<b>Fertig gemeldet.</b> ${esc(j.org)} prüft es.`);
   });
-  ACT.questionsend = need(async a => {
+  ACT.questionsend = need(once(async a => {
     const field = $('#jobQuestion'), text = (field?.value || '').trim();
     if (!text) { $('#questionError').textContent = 'Bitte schreibe eine Frage.'; return field?.focus(); }
     const j = jobById(a.dataset.id); if (!j || j.mine) return;
@@ -7898,10 +7950,10 @@ function liveWire(ACT) {
     if (bad) { drop(); $('#questionError').textContent = bad; return field.focus(); }
     if (!await liveSend(c, text)) return drop(); // Frage bleibt im Fenster stehen
     ACT.openchat({ dataset: { id: c.id } });
-  });
+  }));
   ACT.askjob = need(a => askJob(jobById(a.dataset.id)));
   // Ablauf: „Ich bin da“, Ankunft bestätigen, Problem melden, zustimmen, widersprechen, zurücknehmen (supabase/ablauf.sql)
-  const flowRpc = async (fn, args, ok) => { const { error } = await API.sb.rpc(fn, args); if (error) { toast(dbErr(error)); return false; } await apiLoadJobs(true); await apiLoadBookings(); closeSheet(true); render(); if (ok) jobToast(ok); return true; };
+  const flowRpc = once(async (fn, args, ok) => { const { error } = await API.sb.rpc(fn, args); if (error) { toast(dbErr(error)); return false; } await apiLoadJobs(true); await apiLoadBookings(); closeSheet(true); render(); if (ok) jobToast(ok); return true; });
   const bidOf = a => a.dataset.person != null ? assignmentFor(a).b?.bid : liveBookingFor(a.dataset.id)?.bid;
   ACT.arriveok = need(a => {
     const bid = bidOf(a.dataset.self ? { dataset: { id: a.dataset.id } } : a); if (!bid) return;
@@ -7920,9 +7972,9 @@ function liveWire(ACT) {
   ACT.appok = need(a => { const j = jobById(a.dataset.id), x = (S.apps[a.dataset.id] || []).find(y => y.id === a.dataset.a); if (!j || !x || x.st === 'ok') return; if (free(j) <= 0) return toast('Kein Platz mehr frei.'); confirmSheet(j, x); });
   ACT.confirmok = need(async a => {
     const j = jobById(a.dataset.id), x = (S.apps[a.dataset.id] || []).find(y => y.id === a.dataset.a); if (!j || !x || x.st === 'ok') return;
-    const bad = feeChecks(); if (bad) { $('#sh_err').textContent = bad.msg; return bad.el.focus(); }
+    const bad = feeChecks(); if (bad) { $('#sh_err').textContent = bad.msg; bad.el.focus(); return $('#sh_err').scrollIntoView({ block: 'center' }); }
     const { error } = await API.sb.rpc('confirm_booking', { p_booking: x.bid, p_reg_ack: !!$('#sh_reg')?.checked, p_early: !!$('#vt_early')?.checked, p_sector: $('#sh_sec')?.value || null });
-    if (error) { if (/MODELL_FEHLT/.test(error.message)) return vtModelSheet(j, x.id); $('#sh_err').textContent = dbErr(error).replace(/^(MODELL|ANBIETER|BRANCHE)_FEHLT:\s*/, ''); return; }
+    if (error) { if (/MODELL_FEHLT/.test(error.message)) return vtModelSheet(j, x.id); $('#sh_err').textContent = dbErr(error).replace(/^(MODELL|ANBIETER|BRANCHE)_FEHLT:\s*/, ''); return $('#sh_err').scrollIntoView({ block: 'center' }); }
     if ($('#sh_sec') && API.priv) API.priv.sector = $('#sh_sec').value;
     await apiLoadJobs(true); await apiLoadBookings(); await apiLoadChats(); convEnsure(j.id, x.worker); render();
     const now = (S.apps[j.id] || []).find(y => y.id === x.id);
@@ -7970,7 +8022,7 @@ function liveWire(ACT) {
     const { error } = await API.sb.rpc('admin_suspend', { p_user: a.dataset.user, p_reason: why, p_rule: rule });
     if (error) { if (err) err.textContent = dbErr(error); return; }
     const m = MOD.find(x => String(x.id) === a.dataset.report);
-    if (m) { await API.sb.from('reports').update({ status: 'done' }).eq('id', m.id); m.done = 'susp'; }
+    if (m) { await API.sb.rpc('decide_report', { p_id: Number(m.id), p_public: false, p_status: 'done', p_decision: 'Wir haben das Konto gesperrt.' }); m.done = 'susp'; }
     closeSheet(true); await apiLoadSusps(); await apiLoadJobs(true); toast('Konto gesperrt. Die Person sieht die Begründung in der App.'); render();
   };
   ACT.unsusp = async a => {
@@ -7982,7 +8034,7 @@ function liveWire(ACT) {
   // Helfer sagt ab: Status in der Datenbank auf „abgesagt“, ohne Statistik oder Gebühr
   ACT.cancelb = a => { const b = liveBookingFor(a.dataset.id), j = jobById(a.dataset.id); if (!b || !j) return; openSheet(`<div class="sh"><h2>Wirklich absagen?</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><p>${ruleText(j, b)}</p><div class="sfoot"><button class="btn hot" data-act="docancel" data-id="${j.id}">Absagen</button></div>`); };
   ACT.docancel = async a => { const b = liveBookingFor(a.dataset.id); if (!b) return; if (await apiSetBooking(b.bid, 'cancelled')) { closeSheet(true); toast('Abgesagt. Der Auftraggeber sieht es sofort.'); render(); } };
-  ACT.adminview = () => { if (!API.admin) return; const own = API.prof && API.prof.kind !== 'private' ? 'company' : 'worker'; setRole(S.role === 'admin' ? own : 'admin'); };
+  ACT.adminview = () => { if (!API.admin) return; const own = API.prof && API.prof.kind !== 'private' ? 'company' : 'worker'; setRole(S.role === 'admin' ? own : 'admin'); if (S.role === 'admin') apiLoadReports().then(rerender); }; // neue Meldungen sofort, nicht erst beim nächsten Start
   ACT.supportchat = () => { location.href = 'mailto:' + OPERATOR.email + '?subject=' + encodeURIComponent('VerdienstDU Support'); };
 }
 
@@ -8116,8 +8168,10 @@ function V_profil() {
 async function profileSheet(uid) {
   if (!LIVE || !uid) return;
   if (uid === API.uid) { closeSheet(true); return go('profil'); }
-  const paint = all => { const d = profData(uid); d.uid = uid; d.sheet = true; openSheet(`<div class="sh"><h2>Profil</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${profBody(d, all)}
-    <div class="jb-rows">${jbRow('flag', 'Melden oder blockieren', 'report', `data-user="${esc(uid)}"`)}</div>`, () => { S.profSheet = null; }, true); };
+  const paint = all => { const d = profData(uid); d.uid = uid; d.sheet = true; const html = `<div class="sh"><h2>Profil</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${profBody(d, all)}
+    <div class="jb-rows">${jbRow('flag', 'Melden oder blockieren', 'report', `data-user="${esc(uid)}"`)}</div>`, box = $('.scrim .pf-in-sheet') && $('.scrim .sheet');
+    if (box) { const y = box.scrollTop; box.innerHTML = box.firstElementChild.outerHTML + html; box.scrollTop = y; } // nachgeladen: gleiches Fenster, kein zweites darüber
+    else openSheet(html, () => { S.profSheet = null; }, true); };
   S.profSheet = uid; paint(false);
   await profLoad(uid);
   if (S.profSheet === uid && $('.scrim .pf-in-sheet')) paint(false);
@@ -9601,7 +9655,7 @@ const ACT = {
     <div class="list">${['Falsche oder irreführende Angaben', 'Gefährliche oder unzulässige Tätigkeit', 'Betrug oder Vorkasse', 'Belästigung oder Diskriminierung', 'Etwas anderes'].map((r, i) => `<label class="row"><input type="radio" name="rr" value="${i}" ${i ? '' : 'checked'} style="width:20px;height:20px"><span class="grow">${r}</span></label>`).join('')}</div>
     <label class="f" for="rr_t">Was ist passiert?</label><textarea class="inp" id="rr_t"></textarea>
     <div class="sfoot"><button class="btn" data-act="reportsend">Absenden</button></div>`),
-  reportsend: () => { closeSheet(true); toast('Danke. Ein Mensch prüft das, meist innerhalb von 2 Stunden.'); },
+  reportsend: () => { closeSheet(true); toast('Danke. Ein Mensch prüft das.'); },
   locsheet: () => locSheet(),
   filters: () => filterSheet(),
   geo: () => {
@@ -9676,7 +9730,7 @@ const ACT = {
     const rows = a.dataset.kind === 'times' ? [['Person', 'Tag', 'Da (Ich bin da)', 'Fertig', 'Stunden', 'Status'], ...COMPANY.times] : [['Datum', 'Tätigkeit', 'Auftraggeber', 'Modell', 'Stunden', 'Brutto', 'Status'], ...PAST.map(p => [new Date(p.t).toLocaleDateString('de-DE'), p.title, p.org, LEGAL[p.legal].n, p.h ?? '', fmt(p.gross, 2), p.status])];
     const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
     try { await navigator.clipboard.writeText(csv); toast('CSV in die Zwischenablage kopiert.'); }
-    catch (e) { openSheet(`<div class="sh"><h2>CSV-Export</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><p class="small mut">Kopieren war nicht möglich. Markiere den Text und kopiere ihn selbst.</p><textarea class="inp num" style="min-height:260px;margin-top:10px;font-size:13px" readonly>${esc(csv)}</textarea>`); }
+    catch (e) { openSheet(`<div class="sh"><h2>CSV-Export</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><p class="small mut">Kopieren war nicht möglich. Markiere den Text und kopiere ihn selbst.</p><textarea class="inp num" aria-label="Liste als Text" style="min-height:260px;margin-top:10px;font-size:13px" readonly>${esc(csv)}</textarea>`); }
   },
   openchat: a => { S.chat = a.dataset.id; S.keepChat = true; S.chatIn = S.tab === 'nachrichten'; closeSheet(true); if (S.tab === 'nachrichten') { S.keepChat = false; render(); } else go('nachrichten'); },
   newgroup: () => openSheet(`<div class="sh"><h2>Neue Gruppe</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
