@@ -1716,7 +1716,8 @@ body.lp-on .tabbar{display:none!important}
 .cv-head .av{width:40px;height:40px}
 .cv-who{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
 .cv-name{font-size:16.5px;font-weight:700;color:var(--ink);text-decoration:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cv-job{display:inline-flex;align-items:center;gap:2px;max-width:100%;padding:0;border:0;background:none;font:inherit;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cv-job{display:inline-flex;align-items:center;gap:2px;max-width:100%;padding:0;border:0;background:none;font:inherit;font-size:12.5px;color:var(--mut);white-space:nowrap;cursor:pointer}
+.cv-job>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .cv-job .ic{width:13px;height:13px;flex:none}
 /* Material vor Ort: angeheftete Leiste, Liste in der Nachricht, Auswahl im Fenster */
 .cv-mat{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px max(16px,env(safe-area-inset-left));border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;text-align:left}
@@ -1875,7 +1876,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = true;
 const SB_CFG = {"url": "", "key": ""};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "23.12.2026 14:35";
+const BUILD_TIME = "23.12.2026 15:50";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -8522,7 +8523,7 @@ function chatView(c) {
   return `<div class="page cv">
     <div class="cv-top"><div class="cv-head">${navBtn('nachrichten')}${c.group ? `<span class="av">${ic('users')}</span>` : whoAv(c.other, c.with)}
       <span class="cv-who">${LIVE && c.other ? `<button class="cv-name linkbtn" data-act="profile" data-u="${esc(c.other)}">${esc(c.with)}</button>` : `<b class="cv-name">${esc(c.with)}</b>`}
-      ${j ? `<button class="cv-job" data-act="job" data-id="${esc(c.jobId)}">${esc(j.title)} · ${when(j.t0)} ${ic('chev')}</button>` : `<span class="cv-job">${esc(c.sub || '')}</span>`}</span>
+      ${j ? `<button class="cv-job" data-act="job" data-id="${esc(c.jobId)}"><span>${esc(j.title)} · ${when(j.t0)}</span>${ic('chev')}</button>` : `<span class="cv-job"><span>${esc(c.sub || '')}</span></span>`}</span>
       <button class="iconbtn" data-act="report" aria-label="Melden oder blockieren">${ic('flag')}</button></div>${shBar(c)}${matBar(c)}</div>
     <div class="cv-msgs" id="msgs">${LIVE ? '' : '<div class="cv-sys"><span>Demo-Chat · Antworten sind simuliert</span></div>'}${shFreeNote(c)}${html}</div>
     <form class="cv-compose" data-form="chat">${open ? '' : '<p class="small sh-err" id="shErr" role="status"></p>'}<textarea class="cv-in" id="chatIn" rows="1" maxlength="${open ? 2000 : SH.len}" placeholder="${open ? 'Nachricht schreiben' : convLeft(c) ? 'Kurze Frage zur Arbeit' : 'Frei nach der Bestätigung'}" aria-label="Nachricht" enterkeyhint="send"${open || convLeft(c) ? '' : ' disabled'}>${esc(dr)}</textarea><button class="cv-send" aria-label="Senden"${dr.trim() ? '' : ' disabled'}>${ic('send')}</button></form></div>`;
