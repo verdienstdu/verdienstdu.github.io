@@ -1012,7 +1012,7 @@ details.faq[open]>summary::after{transform:rotate(-135deg);margin-top:10px}
 .who .av{width:28px;height:28px;font-size:11px}.who>span:not(.av){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who>.ic{width:16px;height:16px;color:var(--mut);flex:none}
 .avs .who-av{margin-left:-8px}.avs .who-av .av{margin-left:0}
 .pf-pick{cursor:pointer;display:block}.pf-pick .av-cam{right:-6px;bottom:-6px;width:36px;height:36px;border-width:3px}.pf-pick .av-cam .ic{width:18px;height:18px}
-.pf-avdel{display:block;margin:8px auto 0}
+.pf-avdel{display:block;margin:8px auto 0}.pf-rm{color:var(--err);margin-right:16px}.pf-card>.pf-rm{display:block;margin:8px auto 0}
 .ph-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .ph{position:relative;width:84px;height:84px;border-radius:var(--r-m);overflow:hidden;border:1px solid var(--line);background:var(--bg2);flex:none;padding:0}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1865,7 +1865,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = false;
 const SB_CFG = {"url": "https://lxmynsgqtgumxhrqrkbc.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bXluc2dxdGd1bXhocnFya2JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODc5OTgsImV4cCI6MjExMTU2Mzk5OH0.RlK7doiZ1Vqkg2MuBRnhuqGJnIP8VSagLviQCIfYOLk"};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "23.12.2026 23:45";
+const BUILD_TIME = "24.12.2026 00:20";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2448,8 +2448,23 @@ function draftFromJob(j, dup) {
   const [adr, meet = ''] = (j.meeting || '').split(MEET);
   return Object.assign(newDraft(), { work: j.legal === 'selbst' ? 'selbst' : 'ich', own: { legal: 1 }, noHn: !!meet, meet, photos: ((LIVE ? API.photos?.get(j.id) : j.photos) || []).slice(), geo: LIVE && j.mine ? { lat: j.lat, lon: j.lon, city: j.city, label: adr || j.city, blurred: true, sure: true } : null, title: j.title, desc: j.desc, kind: j.kind, kindSet: true, cat: j.cat, city: j.city, ortLL: [j.lat, j.lon], area: j.area || '', addr: adr, date: iso, dateTo: !dup && (j.days || 1) > 1 ? isoDate(t.getTime() + ((j.days || 1) - 1) * 24 * H) : '', time: hhmm(t.getTime()), dur: j.dur, people: j.slots, pay: festOf(j) ? j.pay : null, rate: festOf(j) ? null : j.hourlyRate ?? (j.dur > 0 ? Math.ceil(j.pay / j.dur * 100 - 1e-6) / 100 : null), skills: (j.skills || []).join(', '), pre: !!j.pre, phys: j.phys, tools: j.tools === 'Alles Nötige mitbringen' ? '' : j.tools, express: j.express, bonus: j.bonus || 15, mode: dup ? 'bestaetigung' : j.mode, legal: j.legal, editId: dup ? null : j.id, touched: true });
 }
+function redoSheet(j) {
+  const n = openAsks(j).length;
+  openSheet(`<div class="sh"><h2>Auftrag ändern</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
+  <p>${n === 1 ? 'Jemand hat' : `${n} Personen haben`} schon angefragt. Deshalb stehen Preis und Termin fest.</p>
+  <p class="small mut" style="margin-top:8px">Zum Ändern stellst du den Auftrag neu ein. ${n === 1 ? 'Die Anfrage fällt' : 'Die Anfragen fallen'} dabei weg.</p>
+  <div class="sfoot"><button class="btn go" data-act="ownredo" data-id="${esc(j.id)}">Zurückziehen und neu einstellen</button></div>`);
+}
 Object.assign(PROTECT_ACT, {
-  ownedit: async a => { const j = jobById(a.dataset.id); if (!canEditJob(j)) return; if (LIVE) await apiPhotos(j.id); S.draft = draftFromJob(j, false); S.wwMonth = null; S.reviewedDraft = null; go('erstellen'); },
+  ownedit: async a => { const j = jobById(a.dataset.id); if (canRedoJob(j)) return redoSheet(j); if (!canEditJob(j)) return; if (LIVE) await apiPhotos(j.id); S.draft = draftFromJob(j, false); S.wwMonth = null; S.reviewedDraft = null; go('erstellen'); },
+  // Zurückziehen und mit denselben Angaben neu einstellen (R88). Der Entwurf entsteht zuerst, danach ist der alte Auftrag weg.
+  ownredo: async a => {
+    const j = jobById(a.dataset.id); if (!canRedoJob(j)) return closeSheet(true);
+    if (LIVE) await apiPhotos(j.id);
+    const d = Object.assign(draftFromJob(j, false), { editId: null, dateTo: '', mode: 'bestaetigung' });
+    if (LIVE) { if (!await apiSetJobStatus(j.id, 'cancelled')) return; } else JOBS.splice(JOBS.indexOf(j), 1);
+    S.draft = d; S.wwMonth = null; S.reviewedDraft = null; closeSheet(true); go('erstellen'); toast('Zurückgezogen. Ändere, was du möchtest, und veröffentliche neu.');
+  },
   owndup: async a => { const j = jobById(a.dataset.id); if (!j) return; if (LIVE) await apiPhotos(j.id); S.draft = draftFromJob(j, true); S.wwMonth = null; S.reviewedDraft = null; go('erstellen'); toast('Kopie angelegt, eine Woche später. Kurz prüfen, dann veröffentlichen.'); },
   ownwithdraw: a => { const j = jobById(a.dataset.id); if (!canWithdrawJob(j)) return; const L = assignments(j).filter(p => p.b.step >= 3), n = L.length;
     openSheet(`<div class="sh"><h2>Auftrag zurückziehen?</h2><span class="demo">Simuliert</span><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><p><b>${esc(j.title)}</b><br><span class="small mut">${when(j.t0)}${n ? ` · ${n} bestätigt` : ''}</span></p>${n ? (VORAB ? backLine(cent(L.reduce((x, p) => x + backOf(j, p.b), 0))) : `<p class="small" style="margin-top:8px">${n === 1 ? 'Die bestätigte Person bekommt' : `Die ${n} bestätigten Personen bekommen`} sofort Bescheid. Sag so früh wie möglich ab, sie planen mit dir.</p>`) : ''}<div class="sfoot"><button class="btn hot" data-act="ownwithdrawok" data-id="${j.id}">Zurückziehen</button></div>`); },
@@ -3531,11 +3546,14 @@ function crWorkHtml(d) {
 }
 const crWorkSig = d => [d.work, d.legal, stdOnly(d) ? stdWhy(d) : ''].join();
 // Der Preis fragt nur, was zur Wahl passt
-const crPaySig = d => [d.work, wwMulti(d), !!d.express].join();
+// Haus und Garten zum Festpreis: ein Hinweis, Festpreis bleibt möglich (R48). Quelle: Zoll, Privatperson als Arbeitgeber
+const HAUS = ['Reinigung', 'Garten', 'Betreuung'];
+const hausTxt = d => d.work === 'selbst' && d.kind === 'private' && HAUS.includes(d.cat) ? 'Hilfe in Haus und Garten ist laut Zoll meist eine Anstellung. Unsicher? Nimm Stundenlohn.' : '';
+const crPaySig = d => [d.work, wwMulti(d), !!d.express, !!hausTxt(d)].join();
 function crPayHtml(d) {
   if (!d.work) return '<p class="cr-hint">Wähle zuerst Festpreis oder Stundenlohn.</p>';
   const inp = (k, unit, ph, label) => `<div class="cr-pay"><input class="inp num" type="number" inputmode="decimal" min="0.01" step="0.01" id="d_${k}" data-in="${k}" value="${d[k] ?? ''}" placeholder="${ph}" aria-label="${label}"><span aria-hidden="true">${unit}</span></div>`;
-  return `${d.work === 'selbst' ? `<p class="cr-hint">Fester Betrag pro Person${wwMulti(d) ? ' und Tag' : ''}.</p>${inp('pay', '€', 'Betrag', 'Festpreis in Euro')}<p class="cr-hint" id="payInfo" aria-live="polite"></p>`
+  return `${d.work === 'selbst' ? `<p class="cr-hint">Fester Betrag pro Person${wwMulti(d) ? ' und Tag' : ''}.</p>${inp('pay', '€', 'Betrag', 'Festpreis in Euro')}<p class="cr-hint" id="payInfo" aria-live="polite"></p>${hausTxt(d) ? `<p class="cr-hint cr-haus">${hausTxt(d)}</p>` : ''}`
     : `<p class="cr-hint">Lohn pro Stunde, brutto.</p>${inp('rate', '€ / Std.', 'Lohn', 'Lohn pro Stunde in Euro')}<p class="cr-sum" id="payInfo" aria-live="polite"></p>`}
     <label class="cr-sw"><span class="grow"><b>Eilt</b><small>Blaulicht auf der Karte, mit Zuschlag für den Helfer</small></span>${sw('d_express', d.express)}</label>
     ${d.express ? `<label class="f" for="d_bonus">Eil-Zuschlag pro Person (€)</label><input class="inp num" type="number" inputmode="decimal" min="0" step="0.01" id="d_bonus" data-in="bonus" value="${d.bonus}">` : ''}`;
@@ -3618,6 +3636,8 @@ function missingDraftFields(d) {
 function draftChecks(d) {
   const c = draftCalc(d), out = [], txt = (d.title + ' ' + d.desc).toLowerCase();
   const wage = minWageAt(draftEnd(d));
+  // Während des Bearbeitens hat jemand angefragt (R88)
+  if (d.editId && canChangeJob(jobById(d.editId)) && openAsks(jobById(d.editId)).length) out.push({ lvl: 'stop', f: 'title', msg: 'Inzwischen hat jemand angefragt, deshalb steht der Auftrag fest. Zum Ändern zieh ihn zurück und stell ihn neu ein.' });
   if (d.editId && !canChangeJob(jobById(d.editId))) out.push({ lvl: 'stop', f: 'title', msg: 'Dieser Auftrag kann nicht mehr geändert werden. Nach einer bestätigten Buchung bleiben die Konditionen verbindlich.' });
   const addr = addrState(d); if (addr) out.push({ lvl: 'stop', ...addr }); // Straße, Stadtteil, Hausnummer (orte.js, R46/R47)
   if (crPartBad(d)) out.push({ lvl: 'stop', f: 'area', msg: 'Hier nur den Stadtteil. Die Straße gehört in das Feld darunter.' });
@@ -3872,7 +3892,7 @@ const suspCard = () => LIVE && API.susp ? `<div class="card" style="margin-botto
 // Konto: alles auf einer Seite, jede Zeile ganz antippbar (R54). „Einstellungen“ ist keine eigene Seite mehr.
 function V_einstellungen() {
   const inn = LIVE ? !!API.uid : !!acct() || S.demo;
-  return `<div class="page">${pageHead('Konto')}${suspCard()}${liveAccountCard()}
+  return `<div class="page">${pageHead('Konto')}${suspCard()}${vtContentHtml()}${liveAccountCard()}
   <div class="jb-rows sec">${S.role !== 'admin' ? moreRow(['sicherheit', 'Hilfe', '', 'info']) : ''}${moreRow(['ideen', 'Ideen & Wünsche', '', 'bulb'])}${pushRow()}
     <div class="jb-row kt-th">${ic(isLight() ? 'sun' : 'moon', 'lead')}<span class="grow">Darstellung</span>${seg('theme', [['light', 'Hell'], ['dark', 'Dunkel']], S.theme, 'aria-label="Darstellung"')}</div></div>
   ${inn || !LIVE ? `<h2 class="kt-h">Verträge & Daten</h2><div class="jb-rows">${vtAccountRows()}</div>` : ''}
@@ -3978,7 +3998,7 @@ const STATUS = {
 };
 // Store-Version: ehrlicher Stand der echten App (Leitplanke 3)
 if (LIVE) Object.assign(STATUS, {
-  real: ['Konto ohne Passwort (Google, Code per E-Mail, in der iPhone-App auch Apple), Konto löschen in der App', 'Aufträge einstellen und finden (Karte, Liste, Filter); Mindestlohn prüft auch der Server', 'Annehmen, Bestätigen, Absagen; freie Plätze zählt der Server; genaue Adresse nur für bestätigte Helfer', 'Ablauf „Ich bin da“ und „Fertig melden“, Probleme mit Zustimmung oder Widerspruch, Fristen prüft der Server', 'VerdienstDU ist kostenlos und vermittelt nur: Auftraggeber und Helfer bezahlen sich direkt. Genaue Adresse und freier Chat erst nach der Bestätigung (prüft der Server)', 'Bei Anstellung: Bestätigen nur mit Zusage zur Anmeldung, „Ich bin da“ erst nach geschickten Anmeldedaten (prüft der Server)', 'Anmeldedaten sieht nur dieser Auftraggeber; nach „Erledigt“ löscht der Server sie', 'Hinweis auf Sofortmeldung und Ausweis in den Branchen, in denen sie Pflicht ist', 'Stammhelfer merken nach einem abgeschlossenen Einsatz', 'Bewertungen mit Stichworten, verdeckt bis beide bewertet haben, eine Antwort; Abzeichen aus abgeschlossenen Einsätzen', 'Nachrichten in Echtzeit je Auftrag: vor der Bestätigung kurze Fragen ohne Kontaktdaten, danach frei', 'Melden und Blockieren, Prüfung durch einen Menschen', 'Push-Mitteilungen bei Zusagen, Nachrichten und Auftrags-Alarm (Web; iPhone-App nach Freischaltung bei Apple)'],
+  real: ['Anmelden mit Google oder Code per E-Mail, in der iPhone-App auch mit Apple; Konto löschen in der App', 'Aufträge einstellen und finden (Karte, Liste, Filter); Mindestlohn prüft auch der Server', 'Annehmen, Bestätigen, Absagen; freie Plätze zählt der Server; genaue Adresse nur für bestätigte Helfer', 'Ablauf „Ich bin da“ und „Fertig melden“, Probleme mit Zustimmung oder Widerspruch, Fristen prüft der Server', 'VerdienstDU ist kostenlos und vermittelt nur: Auftraggeber und Helfer bezahlen sich direkt. Genaue Adresse und freier Chat erst nach der Bestätigung (prüft der Server)', 'Bei Anstellung: Bestätigen nur mit Zusage zur Anmeldung, „Ich bin da“ erst nach geschickten Anmeldedaten (prüft der Server)', 'Anmeldedaten sieht nur dieser Auftraggeber; nach „Erledigt“ löscht der Server sie', 'Hinweis auf Sofortmeldung und Ausweis in den Branchen, in denen sie Pflicht ist', 'Stammhelfer merken nach einem abgeschlossenen Einsatz', 'Bewertungen mit Stichworten, verdeckt bis beide bewertet haben, eine Antwort; Abzeichen aus abgeschlossenen Einsätzen', 'Nachrichten in Echtzeit je Auftrag: vor der Bestätigung kurze Fragen ohne Kontaktdaten, danach frei', 'Melden und Blockieren, Prüfung durch einen Menschen; einzelne Bewertungen, Bilder und Texte entfernt der Betreiber mit Begründung und Einspruch', 'Auftrag ändern bis zur ersten Anfrage, danach nur zurückziehen und neu einstellen (prüft der Server)', 'E-Mails: Vertragsübersicht mit Widerrufsbelehrung, neue Anfragen, Sperren, entfernte Inhalte, neue Nutzungsbedingungen', 'Push-Mitteilungen bei Zusagen, Nachrichten und Auftrags-Alarm (Web; iPhone-App nach Freischaltung bei Apple)'],
   sim: ['Anmelden selbst passiert auf der Seite der Minijob-Zentrale oder im Lohnbüro; die App zeigt dafür alle Angaben zum Kopieren', 'Arbeitsvertrag: Die App füllt ihn aus, unterschrieben wird auf Papier', 'Lia beantwortet Fragen nach festen Regeln, ohne Sprachmodell', 'Ideen gehen als Meldung an das Team, öffentliches Abstimmen fehlt noch'],
   plan: ['Premium für Auftraggeber (freiwillig): Auftrag hervorheben, Stammhelfer zuerst, wiederkehrende Aufträge, Belege für die Steuer', '„Geld gesichert“: Bezahlung vorab, später als Premium', 'Anmeldedaten zusätzlich Ende-zu-Ende verschlüsselt', 'Identitätsprüfung über einen Dienstleister (Ausweis, Selfie)', 'Stammhelfer zuerst fragen, Gruppenbuchungen, Firmenportal mit Team und Rechnungen']
 });
@@ -4771,7 +4791,6 @@ const TAX_PRE = 'Meine Daten für die Anmeldung';
 const REG_PRE = 'Ich habe dich angemeldet'; // Bescheid an den Helfer nach „Erledigt“ (schreibt der Server in reg_done)
 const TAX_SEX = [['w', 'weiblich'], ['m', 'männlich'], ['d', 'divers'], ['x', 'ohne Angabe']];
 const SV_URL = 'https://www.sv-meldeportal.de';
-const REG_DAYS = 42; // Firma, Verein: Anmeldung mit der ersten Lohnabrechnung, spätestens 6 Wochen nach Beginn (Minijob-Zentrale)
 const taxData = () => store.get('taxdata', null) || {};
 const taxClean = v => String(v || '').replace(/\s+/g, '').toUpperCase();
 const taxIdOk = v => /^\d{11}$/.test(taxClean(v));
@@ -4793,8 +4812,7 @@ const taxDone = j => { const d = taxData(); return taxNr(d) && birthOk(taxBirth(
 const taxMask = v => { const c = taxClean(v); return c ? '•'.repeat(Math.max(0, c.length - 2)).replace(/(.{3})/g, '$1 ').trim() + ' ' + c.slice(-2) : '–'; };
 const taxMainLabel = k => (TAX_MAIN.find(m => m[0] === k) || [, '–'])[1];
 const taxDate = v => v ? new Date(v + (String(v).length === 10 ? 'T12:00' : '')).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
-const regDue = j => j.legal === 'haushalt' ? lastDay(j) + 24 * H : j.t0 + REG_DAYS * 24 * H; // Haushaltsscheck: sofort
-const regBy = j => j.legal === 'haushalt' ? 'sonst sofort danach' : `spätestens bis ${whenD(regDue(j))}`;
+const regDue = j => j.legal === 'haushalt' ? lastDay(j) + 24 * H : j.t0; // Haushaltsscheck: sofort. Firma, Verein: vor dem Einsatz, wie beim Bestätigen zugesagt (R10)
 
 // Profil: Karte „Daten für die Anmeldung“ – nur du siehst das. Nur zeigen, wenn sie gebraucht wird (Daten da oder Einsatz mit Anmeldung)
 const taxNeeded = () => S.role === 'worker' && (!!taxData().addr || !!taxData().svnr || S.bookings.some(b => needsTax(jobById(b.id))));
@@ -4889,7 +4907,7 @@ function regState(j, x, b) {
 // Sofortmeldung nötig? Steht in der Vertragsübersicht (Branche nach § 28a Abs. 4 SGB IV, R57)
 const regNow = x => !!x?.terms?.sofortmeldung;
 const regSay = (j, x, n) => regNow(x) && Date.now() < j.t0 ? `Melde ${n} vor Arbeitsbeginn an.` : `Melde ${n} jetzt an.`;
-const regHint = (j, x) => regNow(x) && Date.now() < j.t0 ? `Mit Sofortmeldung, spätestens ${whenLc(j.t0)} Uhr.` : Date.now() < j.t0 ? `Am besten vor der Arbeit, ${regBy(j)}.` : j.legal === 'haushalt' ? 'Das muss sofort passieren.' : `Spätestens bis ${whenD(regDue(j))}.`;
+const regHint = (j, x) => regNow(x) && Date.now() < j.t0 ? `Mit Sofortmeldung, spätestens ${whenLc(j.t0)} Uhr.` : Date.now() < j.t0 ? (j.legal === 'haushalt' ? 'Am besten vor der Arbeit, sonst sofort danach.' : 'Vor dem Einsatz, wie zugesagt.') : j.legal === 'haushalt' ? 'Das muss sofort passieren.' : 'Bitte heute nachholen.';
 // Anmelden in drei Schritten, mit allen Angaben zum Kopieren. Haushalt: Minijob-Zentrale. Firma, Verein: Lohnabrechnung, je nach Branche vorher Sofortmeldung
 function hhSheet(j, x, open = false) {
   const d = taxIn(j, x), n = firstOf(x.n), home = j.legal === 'haushalt', day = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -4902,7 +4920,7 @@ function hhSheet(j, x, open = false) {
   const kv = ([k, v, copy = true]) => { const t = `<span class="mut">${k}</span><span class="${k.startsWith('Rentenvers') ? 'num' : ''}">${esc(show(k, v))}</span>`; return copy ? `<button type="button" class="hh-kv hh-copy" data-act="hhcopy" data-v="${esc(v)}" aria-label="${k} kopieren">${t}<i>${ic('copy')}</i></button>` : `<div class="hh-kv">${t}<span></span></div>`; }; // ganze Zeile antippen, danach ein Haken
   const span = home ? `<div class="seg hh-span" role="group" aria-label="Wie oft?">${[['0', 'Nur dieser Einsatz'], ['1', 'Kommt öfter']].map(([v, t]) => `<button type="button" data-act="hhspan" data-v="${v}" data-id="${esc(j.id)}" data-person="${esc(x.id)}" aria-pressed="${open === (v === '1')}">${t}</button>`).join('')}</div>` : '';
   openSheet(`<div class="sh"><h2>${n} anmelden</h2>${LIVE ? '' : '<span class="demo">Demo</span>'}<button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
-  <p class="small mut">${home ? 'Haushaltsscheck bei der Minijob-Zentrale. ' : 'Über eure Lohnabrechnung. '}${regNow(x) ? `Spätestens bis ${whenD(regDue(j))}.` : regHint(j, x)}</p>${span}
+  <p class="small mut">${home ? 'Haushaltsscheck bei der Minijob-Zentrale. ' : 'Über eure Lohnabrechnung. '}${regNow(x) && Date.now() < j.t0 ? 'Vor dem Einsatz, wie zugesagt.' : regHint(j, x)}</p>${span}
   <ol class="hh-do">
     ${home ? `<li><b>Formular öffnen</b><a class="btn ghost sm" href="${MJZ_URL}" target="_blank" rel="noopener">Minijob-Zentrale ↗</a></li>` : regNow(x) ? `<li><b>Sofortmeldung bis ${whenLc(j.t0)} Uhr</b><a class="btn ghost sm" href="${SV_URL}" target="_blank" rel="noopener">SV-Meldeportal ↗</a></li>` : ''}
     <li><b>${home ? 'Zeile antippen, dort einfügen' : 'Angaben an das Lohnbüro geben'}</b><div class="hh-data">${L.map(kv).join('')}</div>${home ? '' : `<button type="button" class="btn ghost sm hh-all" data-act="hhcopy" data-v="${esc(L.map(([k, v]) => `${k}: ${v}`).join('\n'))}">${ic('copy')}Alles kopieren</button>`}</li>
@@ -5292,7 +5310,10 @@ function canChangeJob(j) {
 }
 // Zurückziehen nur vor Beginn: danach ist der Einsatz gelaufen oder läuft (der Server sperrt das auch, job_cancel_guard)
 const canWithdrawJob = j => canChangeJob(j) && Date.now() < j.t0;
-const canEditJob = j => canChangeJob(j) && assignments(j).every(p => p.b.step < 3); // nach einer Bestätigung bleiben die Konditionen fest
+// Ab der ersten Anfrage steht der Auftrag fest (R88, Server job_release_guard): Wer anfragt, bekommt genau das, was er gesehen hat
+const openAsks = j => appsFor(j).filter(a => a.st === 'neu' || a.st === 'warte');
+const canEditJob = j => canChangeJob(j) && assignments(j).every(p => p.b.step < 3) && !openAsks(j).length;
+const canRedoJob = j => canWithdrawJob(j) && assignments(j).every(p => p.b.step < 3) && openAsks(j).length > 0; // zurückziehen und neu einstellen
 const ownerSettled = b => b.step >= 10;
 const canFinishJob = j => { const L = assignments(j); return !j.completedAt && L.length > 0 && L.every(p => ownerSettled(p.b)); };
 // „Erledigt“ erst, wenn nichts mehr offen ist: nach dem Termin fehlt oft noch die Meldung „Fertig“
@@ -5380,7 +5401,7 @@ function ownJobCard(j, I = ownInfo(j)) {
   const stand = one ? flowTxt(one.b) : N.length ? (N.length === 1 ? '1 Anfrage' : `${N.length} Anfragen`) : j.slots > 1 && P.length ? `${P.length} von ${j.slots} bestätigt` : kind === 'done' ? (P.length ? 'Abgeschlossen' : 'Ohne Helfer') : 'Noch keine Anfrage';
   const none = !P.length && !N.length ? { kind: kind === 'done' ? 'done' : 'wait', say: kind === 'done' ? `Der Termin ist vorbei. ${j.hadOk ? 'Der Einsatz fiel aus.' : 'Niemand war bestätigt.'}` : 'Noch keine Anfrage.' } : null;
   const rows = jbRow('list', 'Auftrag ansehen', 'job', id)
-    + (canEditJob(j) ? jbRow('gear', 'Bearbeiten', 'ownedit', id) : '')
+    + (canEditJob(j) || canRedoJob(j) ? jbRow('gear', 'Bearbeiten', 'ownedit', id) : '')
     + jbRow('copy', 'Nochmal anlegen', 'owndup', id)
     + (canFinishJob(j) ? jbRow('check', 'Auftrag abschließen', 'finishjob', id) : '')
     + (canWithdrawJob(j) ? jbRow('ban', 'Auftrag zurückziehen', 'ownwithdraw', id) : '');
@@ -5928,17 +5949,38 @@ function vtReceipt(w) {
   <div class="sfoot"><button class="btn ghost" data-act="vtreceiptdl" data-v="${esc(JSON.stringify(w))}">${ic('doc')}Speichern</button><button class="btn go" data-act="close">Fertig</button></div>`);
 }
 // Widerrufsbelehrung: Wortlaut Anlage 1 und 2 zu Art. 246a EGBGB, geprüft am 22.12.2026. Nur mit neuem amtlichem Muster ändern.
+// Derselbe Text steht in der Vertrags-E-Mail (supabase/functions/mail/index.ts); widerspruch.py vergleicht beide Wort für Wort (R33).
+// p = Angaben des Unternehmers. Ergebnis: [Überschrift, [Absätze]], reiner Text
+function vtBelehrungText(p, name, titel) {
+/* WORTLAUT-ANFANG */
+  const who = p.name || name, to = `${who}, ${p.address || '[Anschrift]'}, ${p.phone || '[Telefon]'}, ${p.email || '[E-Mail]'}`, form = `${who}, ${p.address || '[Anschrift]'}, ${p.email || '[E-Mail]'}`;
+  return [
+    ['Widerrufsrecht', [
+      'Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.',
+      'Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.',
+      `Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (${to}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.`,
+      'Sie können Ihr Widerrufsrecht auch online unter „Vertrag widerrufen“ in der App VerdienstDU (beim Einsatz oder unter Konto › Verträge & Widerruf) ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.',
+      'Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.']],
+    ['Folgen des Widerrufs', [
+      'Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.',
+      'Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen soll, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.']],
+    ['Muster-Widerrufsformular', [
+      '(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)',
+      `– An ${form}:`,
+      `– Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Erbringung der folgenden Dienstleistung (*): ${titel}`,
+      '– Bestellt am (*)/erhalten am (*): …',
+      '– Name des/der Verbraucher(s): …',
+      '– Anschrift des/der Verbraucher(s): …',
+      '– Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier): …',
+      '– Datum: …',
+      '(*) Unzutreffendes streichen.']]];
+/* WORTLAUT-ENDE */
+}
 function vtBelehrung(j, x) {
-  const own = !x.id && S.bookings.find(b => b.id === j.id), p = ((own || x).provider) || {};
-  const to = `${esc(p.name || x.n)}, ${esc(p.address || '[Anschrift]')}, ${esc(p.phone || '[Telefon]')}, ${esc(p.email || '[E-Mail]')}`, form = `${esc(p.name || x.n)}, ${esc(p.address || '[Anschrift]')}, ${esc(p.email || '[E-Mail]')}`;
+  const own = !x.id && S.bookings.find(b => b.id === j.id), T = vtBelehrungText(((own || x).provider) || {}, x.n, j.title), P = L => L.map(t => `<p class="small" style="margin-top:6px;line-height:1.6">${esc(t)}</p>`).join('');
   openSheet(`<div class="sh"><h2>Widerrufsbelehrung</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <p class="tiny mut">Nach dem gesetzlichen Muster. Die Belehrung gibt der Unternehmer, VerdienstDU stellt sie nur bereit.</p>
-  <h3 style="margin-top:12px">Widerrufsrecht</h3>
-  <p class="small" style="margin-top:6px;line-height:1.6">Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.</p><p class="small" style="margin-top:6px;line-height:1.6">Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.</p><p class="small" style="margin-top:6px;line-height:1.6">Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (${to}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.</p><p class="small" style="margin-top:6px;line-height:1.6">Sie können Ihr Widerrufsrecht auch online unter „Vertrag widerrufen“ in der App VerdienstDU (beim Einsatz oder unter Konto › Verträge & Widerruf) ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.</p><p class="small" style="margin-top:6px;line-height:1.6">Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.</p>
-  <h3 style="margin-top:12px">Folgen des Widerrufs</h3>
-  <p class="small" style="margin-top:6px;line-height:1.6">Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.</p><p class="small" style="margin-top:6px;line-height:1.6">Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen soll, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.</p>
-  <h3 style="margin-top:12px">Muster-Widerrufsformular</h3>
-  <p class="small" style="margin-top:6px;line-height:1.6">(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)<br>– An ${form}:<br>– Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Erbringung der folgenden Dienstleistung (*): ${esc(j.title)}<br>– Bestellt am (*)/erhalten am (*): …<br>– Name des/der Verbraucher(s): …<br>– Anschrift des/der Verbraucher(s): …<br>– Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier): …<br>– Datum: …<br>(*) Unzutreffendes streichen.</p>`);
+  ${T.map(([h, L]) => `<h3 style="margin-top:12px">${h}</h3>${h.startsWith('Muster') ? `<p class="small" style="margin-top:6px;line-height:1.6">${L.map(esc).join('<br>')}</p>` : P(L)}`).join('')}`);
 }
 
 // Konto › Verträge & Widerruf: alle Verträge, auch nach Sperre oder Absage des Auftrags
@@ -5991,7 +6033,7 @@ async function vtReportSend() {
 }
 
 // ----- Einspruch gegen Sperre, entfernten Auftrag oder Entscheidung über eine Meldung (Art. 20 DSA) -----
-const VT_APPEAL = { sperre: 'Einspruch gegen die Sperre', auftrag: 'Einspruch: Auftrag entfernt', meldung: 'Einspruch gegen die Entscheidung' };
+const VT_APPEAL = { sperre: 'Einspruch gegen die Sperre', auftrag: 'Einspruch: Auftrag entfernt', meldung: 'Einspruch gegen die Entscheidung', inhalt: 'Einspruch: Inhalt entfernt' };
 function vtAppealSheet(kind, ref = '') {
   openSheet(`<div class="sh"><h2>${VT_APPEAL[kind] || 'Einspruch'}</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <p class="small mut">Ein Mensch prüft den Fall neu und antwortet dir in der App unter Konto › Meldungen & Einsprüche.</p>
@@ -6049,6 +6091,7 @@ async function vtAnswerAppeal(a) {
   const ans = ($('#apa_' + ap.id)?.value || '').trim(); if (ans.length < 5) return toast('Bitte antworte in ein, zwei Sätzen.');
   const { error } = await API.sb.from('appeals').update({ status: a.dataset.v, answer: ans }).eq('id', ap.id); if (error) return toast(dbErr(error));
   if (a.dataset.v === 'done' && ap.kind === 'sperre') await API.sb.rpc('admin_unsuspend', { p_user: ap.user_id });
+  if (a.dataset.v === 'done' && ap.kind === 'inhalt') { const { error: e } = await API.sb.rpc('restore_content', { p_id: Number(ap.ref) }); if (e) toast(dbErr(e)); PROF.clear(); } // Inhalt wieder da (R89)
   if (a.dataset.v === 'done' && ap.kind === 'auftrag') { // Einspruch berechtigt: Auftrag wieder online, nach Beginn nur noch die Begründung weg
     const { data: r } = await API.sb.from('jobs').select('t0').eq('id', ap.ref).maybeSingle();
     if (r) { const { error: e } = await API.sb.from('jobs').update({ mod_reason: '', ...(Date.parse(r.t0) > Date.now() ? { status: 'open' } : {}) }).eq('id', ap.ref); if (e) toast(dbErr(e)); await apiLoadJobs(true); }
@@ -6058,7 +6101,7 @@ async function vtAnswerAppeal(a) {
 function vtAdminHtml() {
   const P = API.pubReports || [], A = (API.appeals || []).filter(a => a.status === 'open');
   return `<div class="sec"><h2>Meldungen ohne Konto</h2><div class="grid">${P.map(m => `<div class="card"><b>${esc(m.reason)}</b><p class="small" style="margin-top:6px">${esc(m.what)}</p>${m.details ? `<p class="small mut">${esc(m.details)}</p>` : ''}<p class="tiny mut">${new Date(m.created_at).toLocaleString('de-DE')}${m.email ? ' · Antwort an ' + esc(m.email) : ''}</p><div class="row2" style="margin-top:10px"><button class="btn ghost sm" data-act="vtdecide" data-id="${esc(m.id)}" data-k="pub" data-v="ok">Ablehnen</button><button class="btn go sm" data-act="vtdecide" data-id="${esc(m.id)}" data-k="pub" data-v="done">Erledigt</button></div></div>`).join('') || '<p class="small mut">Keine offenen Meldungen ohne Konto.</p>'}</div></div>
-  <div class="sec"><h2>Einsprüche</h2><div class="grid">${A.map(a => `<div class="card"><b>${esc(VT_APPEAL[a.kind] || a.kind)}</b><p class="small" style="margin-top:6px">${esc(a.body)}</p><p class="tiny mut">${esc(API.profiles.get(a.user_id)?.display_name || 'Konto')} · ${new Date(a.created_at).toLocaleString('de-DE')}</p><textarea class="inp" id="apa_${esc(a.id)}" maxlength="2000" placeholder="Antwort mit Begründung"></textarea><div class="row2" style="margin-top:10px"><button class="btn ghost sm" data-act="vtappans" data-id="${esc(a.id)}" data-v="rejected">Zurückweisen</button><button class="btn go sm" data-act="vtappans" data-id="${esc(a.id)}" data-v="done">Stattgeben</button></div></div>`).join('') || '<p class="small mut">Keine offenen Einsprüche.</p>'}</div></div>
+  <div class="sec"><h2>Einsprüche</h2><div class="grid">${A.map(a => `<div class="card"><b>${esc(VT_APPEAL[a.kind] || a.kind)}</b>${(r => r ? `<p class="small mut" style="margin-top:6px">${RM_KIND[r.kind]}, entfernt weil: ${esc(r.reason)}</p>` : '')(a.kind === 'inhalt' && API.removedFor?.get(a.ref))}<p class="small" style="margin-top:6px">${esc(a.body)}</p><p class="tiny mut">${esc(API.profiles.get(a.user_id)?.display_name || 'Konto')} · ${new Date(a.created_at).toLocaleString('de-DE')}</p><textarea class="inp" id="apa_${esc(a.id)}" maxlength="2000" placeholder="Antwort mit Begründung"></textarea><div class="row2" style="margin-top:10px"><button class="btn ghost sm" data-act="vtappans" data-id="${esc(a.id)}" data-v="rejected">Zurückweisen</button><button class="btn go sm" data-act="vtappans" data-id="${esc(a.id)}" data-v="done">Stattgeben</button></div></div>`).join('') || '<p class="small mut">Keine offenen Einsprüche.</p>'}</div></div>
   <div class="sec"><h2>DAC7 (Vorbereitung)</h2><p class="small mut" style="margin:-4px 0 8px">Abgeschlossene Festpreis-Aufträge je Helfer und Quartal. Anstellungen meldet der Arbeitgeber selbst. Keine Meldung an das Bundeszentralamt für Steuern; was meldepflichtig ist, klärt die Steuerberatung.</p><button class="btn ghost sm" data-act="vtdac7">Übersicht ${new Date().getFullYear()}</button></div>`;
 }
 async function vtDac7() {
@@ -6069,7 +6112,7 @@ async function vtDac7() {
 
 // ----- Datenexport (Art. 15 und 20 DSGVO) -----
 const VT_EXPORT = [['profiles', q => q.eq('id', API.uid)], ['profile_private', q => q.eq('id', API.uid)], ['jobs', q => q.eq('owner', API.uid)], ['job_private'], ['job_photos'], ['bookings'], ['messages'],
-  ['reviews', q => q.or(`author.eq.${API.uid},target.eq.${API.uid}`)], ['reports', q => q.eq('reporter', API.uid)], ['public_reports'], ['appeals'], ['withdrawals'], ['mail_outbox'], ['regulars'], ['blocks', q => q.eq('blocker', API.uid)],
+  ['reviews', q => q.or(`author.eq.${API.uid},target.eq.${API.uid}`)], ['reports', q => q.eq('reporter', API.uid)], ['public_reports'], ['appeals'], ['removed_content', q => q.eq('user_id', API.uid)], ['withdrawals'], ['mail_outbox'], ['regulars'], ['blocks', q => q.eq('blocker', API.uid)],
   ['account_blocks', q => q.eq('user_id', API.uid)], ['push_prefs'], ['push_subs'], ['group_members', q => q.eq('user_id', API.uid)], ['groups', q => q.eq('owner', API.uid)], ['group_messages', q => q.eq('sender', API.uid)], ['reg_data', q => q.eq('worker', API.uid)]];
 async function vtExport() {
   const out = { erstellt: new Date().toISOString(), hinweis: 'Deine Daten bei VerdienstDU (Art. 15 und 20 DSGVO). Fragen: ' + OPERATOR.email, konto: {}, auf_diesem_geraet: {} };
@@ -6087,6 +6130,8 @@ async function vtExport() {
 }
 // Vom Betreiber entfernte eigene Aufträge: immer mit Begründung und Einspruch (Art. 17 DSA)
 const vtRemovedHtml = () => JOBS.filter(j => j.mine && j.status === 'cancelled' && j.modReason && j.t0 > Date.now() - 30 * 24 * H).map(j => `<div class="card" style="margin-bottom:12px;border-color:var(--warn)"><h3>${ic('flag')} Auftrag entfernt: ${esc(j.title)}</h3><p class="small" style="margin-top:6px"><b>Begründung:</b> ${esc(j.modReason)}</p><p class="small mut" style="margin-top:6px">Ein Mensch aus dem Team hat entschieden. Du bist anderer Meinung?</p><button class="btn ghost sm" data-act="vtappeal" data-k="auftrag" data-v="${esc(j.id)}" style="margin-top:8px">Einspruch einlegen</button></div>`).join('');
+// Einzeln entfernte Inhalte (R89): gleiche Karte, oben unter Konto, 30 Tage lang
+const vtContentHtml = () => (LIVE && API.removed || []).filter(r => !r.restored_at && Date.parse(r.created_at) > Date.now() - 30 * 24 * H).map(r => `<div class="card" style="margin-bottom:12px;border-color:var(--warn)"><h3>${ic('flag')} ${RM_KIND[r.kind]} entfernt</h3><p class="small" style="margin-top:6px"><b>Begründung:</b> ${esc(r.reason)}</p><p class="small mut" style="margin-top:6px">Ein Mensch aus dem Team hat entschieden. Du bist anderer Meinung?</p><button class="btn ghost sm" data-act="vtappeal" data-k="inhalt" data-v="${esc(r.id)}" style="margin-top:8px">Einspruch einlegen</button></div>`).join('');
 // Konto: drei Zeilen (Verträge, Meldungen, Daten)
 const vtAccountRows = () => jbRow('doc', 'Verträge & Widerruf', 'vtlist') + jbRow('flag', 'Meldungen & Einsprüche', 'vtmine') + jbRow('receipt', 'Meine Daten herunterladen', 'vtexport');
 
@@ -6715,7 +6760,7 @@ const AS_KB = [
     a: () => `Warst du mit jemandem zufrieden, tippst du nach dem Abschluss beim Helfer unter <b>Mehr</b> auf <b>Als Stammhelfer merken</b>. So lädst du sie später schnell wieder ein. Deine Stammhelfer stehen unter <b>Auftrag erstellen</b>. Sie sehen die Liste nicht und entscheiden bei jedem Auftrag frei.`,
     b: [['go:auftraege', 'plus', 'Auftrag erstellen']], f: ['gebuehr', 'bewert'] },
   { id: 'konto', t: 'Konto, Daten & Datenschutz', k: ['konto', 'account', 'loesch', 'daten', 'datenschutz', 'passwort', 'anmeld', 'mich anmelden', 'mich nicht anmelden', 'mich an', 'login', 'einlogg', 'profil'],
-    a: () => LIVE ? `Du meldest dich ${appleOk() ? 'mit Apple, Google oder einem Code per E-Mail' : oauthOk() ? 'mit Google oder einem Code per E-Mail' : 'in der App mit einem Code per E-Mail'} an, ohne Passwort. Dein Konto löschst du unter Konto › Konto löschen. Konto und private Profildaten werden sofort gelöscht; abgeschlossene Einsätze und Bewertungen bleiben für die andere Seite ohne deinen Namen erhalten. Deinen Standort nutzt die App auf deinem Gerät für Suche und Entfernungen; gespeichert wird er nur, wenn du den Auftrags-Alarm mit Push-Mitteilungen nutzt. Dein Profil änderst du unter Konto › dein Name.` : `In diesem Prototyp gibt es noch keine echten Konten. Deine Eingaben bleiben nur in diesem Browser gespeichert. Den Standort nutzt die App für die Suche und nur, wenn du zustimmst. Dein Profil änderst du unter Konto › dein Name.`,
+    a: () => LIVE ? `Du meldest dich ${appleOk() ? 'mit Apple, Google oder einem Code per E-Mail' : oauthOk() ? 'mit Google oder einem Code per E-Mail' : 'in der App mit einem Code per E-Mail'} an. Dein Konto löschst du unter Konto › Konto löschen. Konto und private Profildaten werden sofort gelöscht; abgeschlossene Einsätze und Bewertungen bleiben für die andere Seite ohne deinen Namen erhalten. Deinen Standort nutzt die App auf deinem Gerät für Suche und Entfernungen; gespeichert wird er nur, wenn du den Auftrags-Alarm mit Push-Mitteilungen nutzt. Dein Profil änderst du unter Konto › dein Name.` : `In diesem Prototyp gibt es noch keine echten Konten. Deine Eingaben bleiben nur in diesem Browser gespeichert. Den Standort nutzt die App für die Suche und nur, wenn du zustimmst. Dein Profil änderst du unter Konto › dein Name.`,
     b: [['go:einstellungen', 'gear', 'Konto']] },
   { id: 'theme', t: 'Hell oder dunkel', k: ['hell', 'dunkel', 'dark', 'light', 'farbe', 'design', 'modus'],
     a: () => `Hell/Dunkel wechselst du auf der Karte mit dem Sonne-/Mond-Knopf in der Leiste links. Oder unter Konto › Darstellung.`, b: [['dtheme', 'swap', 'Jetzt wechseln']] },
@@ -7005,7 +7050,9 @@ function bkPassTap(e) {
 // Bei jeder inhaltlichen Änderung LEGAL_VERSION hochsetzen: Nutzer bestätigen dann beim nächsten Öffnen neu (ein Klick).
 const LEGAL_VERSION = '2026-12-23';
 const LEGAL_DATE = '23.12.2026'; // angezeigtes Datum der Fassung // 23.12.: Festpreis auch mit gestelltem Werkzeug möglich (3c) // 22.12. (.2): Festpreis oder Stundenlohn // 22.12.: Arbeitsvertrag auf Papier, Anmeldedaten getrennt vom Chat und danach gelöscht, Sofortmeldung, Schweigen, Bewertungen, Reihenfolge, Datenzugang, Löschfristen, Empfänger // 11.12.: Änderungen 15 Tage vorher, Löschfristen, E-Mails über Brevo. // 10.12. (3): Vertragsart je Auftrag, Unternehmer oder privat, Vertragsübersicht, Widerruf in der App, Melden ohne Konto, Einspruch, Datenexport // 10.12. (2): Arbeitserlaubnis, Versicherung, Nachweis bei Rechnung, Abzeichen keine Garantie // 10.12.: kostenlos, keine Bezahlung über die App, Anmelde-Zusage, Bilder, Gruppen // geändert: Ablauf eines Einsatzes (3b), fester Betrag und Mindestlohn-Ausgleich, Stammhelfer, Bewertungen (8), Profil-Zahlen // muss zu public.legal_version() passen (zuletzt gesetzt in supabase/recht.sql)
-// Geplante Änderung der Nutzungsbedingungen (P2B-Verordnung Art. 3, Regel R38): mindestens 15 Tage vorher ankündigen.
+const PRIVACY_DATE = '24.12.2026'; // Datenschutzhinweise: eigenes Datum, Berichtigungen dort brauchen keinen Vorlauf (R38)
+// Geplante Änderung der Nutzungsbedingungen (P2B-Verordnung Art. 3, Regel R38): mindestens 15 ganze Tage vorher ankündigen, dann im
+// Betreiber-Bereich „Per E-Mail ankündigen“ tippen (announce_terms in supabase/recht.sql).
 // Bis zum Tag „ab“ gilt die bisherige Fassung. Erst ab diesem Tag die neuen Texte, LEGAL_VERSION und legal_version() einspielen.
 // Beispiel: { angekuendigt: '2027-01-02', ab: '2027-01-20', was: ['Neue Regel für …', 'Geänderte Frist für …'] }
 // Ohne Vorlauf nur, wenn ein Gesetz oder eine Behörde es verlangt oder um akute Gefahr (z. B. Betrug) abzuwehren.
@@ -7050,11 +7097,11 @@ function legalBody(k) {
       'Supabase JS 2.45.4 · © 2020 Supabase · MIT-Lizenz',
       'MapLibre GL JS 4.7.1 · © 2023 MapLibre contributors, © 2020 Mapbox · BSD-3-Clause-Lizenz (enthält Teile © 2011 Evan Wallace, © 2010–2016 Mike Bostock)',
       'Schrift DM Sans · © 2014 The DM Sans Project Authors · SIL Open Font License 1.1',
-      'Kartendaten © OpenStreetMap-Mitwirkende (Open Database License), Kacheln von OpenFreeMap; Stadtteile ebenfalls von OpenStreetMap; Orts- und Adresssuche mit Photon'])
+      'Kartendaten © OpenStreetMap-Mitwirkende (Open Database License), Kacheln von OpenFreeMap © OpenMapTiles; Stadtteile ebenfalls von OpenStreetMap; Orts- und Adresssuche mit Photon'])
     + lgP('Die vollständigen Lizenztexte liegen der App bei (Ordner „vendor“). Die Software wird ohne Gewähr bereitgestellt, wie in den Lizenzen beschrieben.');
   if (k === 'agb') return lgP(`Stand: ${LEGAL_DATE}. Anbieter: ${esc(O.name)}, ${esc(O.street)}, ${esc(O.city)} („VerdienstDU“, „wir“).`)
     + lgH('1. Was VerdienstDU ist') + lgP('VerdienstDU ist ein Marktplatz, auf dem Auftraggeber (Privatpersonen, Unternehmen, Organisationen) kurze bezahlte Einsätze anbieten und Helfer sie annehmen. <b>Wir vermitteln nur.</b> Wir sind nicht Arbeitgeber, nicht Auftragnehmer und nicht Vertragspartner des Einsatzes. Der Vertrag über den Einsatz kommt ausschließlich zwischen Auftraggeber und Helfer zustande. Ob ein Auftrag besetzt wird oder du einen Einsatz bekommst, können wir nicht versprechen.')
-    + lgH('2. Konto') + lgL(['Nutzen darf VerdienstDU nur, wer mindestens 18 Jahre alt ist.', 'Deine Angaben müssen wahr sein. Pro Person ein Konto.', 'Die Anmeldung erfolgt ohne Passwort mit deinem Google- oder Apple-Konto oder mit einem Code per E-Mail. Halte den Zugang zu diesen Konten geschützt.', 'Du kannst dein Konto jederzeit in der App löschen (Konto › Konto löschen).'])
+    + lgH('2. Konto') + lgL(['Nutzen darf VerdienstDU nur, wer mindestens 18 Jahre alt ist.', 'Deine Angaben müssen wahr sein. Pro Person ein Konto.', 'Du meldest dich mit deinem Google- oder Apple-Konto oder mit einem Code per E-Mail an. Halte den Zugang zu diesen Konten geschützt.', 'Du kannst dein Konto jederzeit in der App löschen (Konto › Konto löschen).'])
     + lgH('3. Kosten') + (VORAB ? lgP(`Für Helfer ist VerdienstDU immer kostenlos. Auftraggeber zahlen für jede vermittelte Person eine Gebühr von ${pct(PAY.fee)} des Betrags, den der Helfer bekommt, zusätzlich zum vereinbarten Betrag. Für Personen, die du als Stammhelfer gemerkt oder mit „Nochmal buchen“ eingeladen hast, sind es ${pct(SH.again)}. Einen Auftrag zu veröffentlichen kostet nichts. Bekommt der Helfer kein Geld, fällt auch keine Gebühr an.`)
       + lgH('3a. Bezahlung vorab') + lgL([
         'Der Auftraggeber zahlt den vereinbarten Betrag und die Gebühr, wenn er einen Helfer bestätigt. Erst dann ist der Helfer fest gebucht.',
@@ -7087,7 +7134,7 @@ function legalBody(k) {
       '<b>Absage, Widerruf, Reklamation und Kündigung sind verschieden:</b> Absagen geht bis zum Beginn in der App (3b). Der Widerruf ist das gesetzliche Recht oben. Probleme mit einem Einsatz meldet man in der App (3b). Den Nutzungsvertrag mit VerdienstDU kündigt man, indem man sein Konto löscht (10).',
       '<b>Helfer zahlen nie etwas.</b> VerdienstDU verlangt und nimmt von Helfern keine Vergütung und keinen Vorschuss für die Vermittlung.'])
     + lgH('4. Pflichten der Auftraggeber') + lgL(['Wahre Angaben zu Tätigkeit, Ort, Zeit, Vergütung und Risiken.', 'Ein Auftrag darf niemanden benachteiligen, zum Beispiel wegen Herkunft, Geschlecht, Religion, Behinderung, Alter oder sexueller Identität (Allgemeines Gleichbehandlungsgesetz).', 'Bei Stundenlohn gilt der gesetzliche Mindestlohn. Angebote darunter lässt die App nicht zu.', 'Du erfüllst deine Pflichten als Arbeitgeber bzw. Auftraggeber selbst, z. B. Anmeldung bei der Minijob-Zentrale (Haushaltsscheck), Lohnabrechnung, Sozialversicherung, Arbeitsschutz und Unfallversicherung.', 'Um den Versicherungsschutz für den Einsatz kümmerst du dich selbst, soweit er gesetzlich nötig ist. Prüfe zum Beispiel, ob deine Privat- oder Betriebshaftpflicht Schäden durch Helfer abdeckt. Arbeitet jemand zum Festpreis als Unternehmer, lass dir vor dem ersten Einsatz Gewerbeanmeldung und Betriebshaftpflicht zeigen. Arbeitet jemand privat, klärt vorher, wer für Schäden aufkommt.', 'Bei Anstellung sagst du beim Bestätigen zu, die Person vor dem Einsatz anzumelden. Wir speichern, wann du das zugesagt hast. Der Helfer kann erst „Ich bin da“ melden, wenn er dir seine Daten für die Anmeldung geschickt hat. In manchen Branchen, zum Beispiel Bau, Gastronomie, Transport, Logistik oder Gebäudereinigung, ist zusätzlich eine Sofortmeldung spätestens bei Arbeitsbeginn Pflicht.', 'Bei Anstellung außerdem: Arbeitsvertrag vor Arbeitsbeginn unterschreiben, höchstens 10 Stunden am Tag, Pausen einhalten und vor Beginn prüfen, ob die Person in Deutschland arbeiten darf.', 'Die Daten für die Anmeldung nutzt du nur für die Anmeldung und Abrechnung dieses Einsatzes. Für deinen Umgang damit bist du selbst verantwortlich.', VORAB ? 'Du zahlst die vereinbarte Vergütung nur über die App, siehe 3a.' : 'Du zahlst die vereinbarte Vergütung direkt an den Helfer. VerdienstDU nimmt kein Geld entgegen und zahlt nichts aus.'])
-    + lgH('5. Pflichten der Helfer') + lgL(['Nimm nur Einsätze an, für die du die Voraussetzungen erfüllst.', 'Du sorgst selbst dafür, dass du in Deutschland arbeiten darfst (zum Beispiel Aufenthaltstitel mit Arbeitserlaubnis), und zeigst den Nachweis auf Nachfrage dem Auftraggeber.', 'Bei selbstständiger Tätigkeit bist du selbst für Gewerbe, Rechnung, Steuern und Versicherung verantwortlich. Zeig dem Auftraggeber vor dem ersten Einsatz Gewerbeanmeldung und Betriebshaftpflicht, wenn er danach fragt.', 'Beachte Grenzen wie Minijob-Verdienstgrenze und 70 Arbeitstage bei kurzfristiger Beschäftigung. Sag deinem Arbeitgeber ehrlich, wenn du noch andere Jobs hast; er braucht das für die Anmeldung.', 'Nimm zu jedem Einsatz mit Anstellung deinen Ausweis oder Pass mit. In manchen Branchen ist das Pflicht.', 'Sag rechtzeitig über die App ab, wenn du nicht kommen kannst.', 'Melde „Ich bin da“ und „Fertig“ nur, wenn es stimmt, und die gearbeiteten Stunden ehrlich.'])
+    + lgH('5. Pflichten der Helfer') + lgL(['Nimm nur Einsätze an, für die du die Voraussetzungen erfüllst.', 'Du sorgst selbst dafür, dass du in Deutschland arbeiten darfst (zum Beispiel Aufenthaltstitel mit Arbeitserlaubnis), und zeigst den Nachweis auf Nachfrage dem Auftraggeber.', 'Bei selbstständiger Tätigkeit bist du selbst für Gewerbe, Rechnung, Steuern und Versicherung verantwortlich. Zeig dem Auftraggeber vor dem ersten Einsatz Gewerbeanmeldung und Betriebshaftpflicht, wenn er danach fragt.', 'Beachte Grenzen wie Minijob-Verdienstgrenze und 70 Arbeitstage bei kurzfristiger Beschäftigung. Sag deinem Arbeitgeber ehrlich, wenn du noch woanders arbeitest; er braucht das für die Anmeldung.', 'Nimm zu jedem Einsatz mit Anstellung deinen Ausweis oder Pass mit. In manchen Branchen ist das Pflicht.', 'Sag rechtzeitig über die App ab, wenn du nicht kommen kannst.', 'Melde „Ich bin da“ und „Fertig“ nur, wenn es stimmt, und die gearbeiteten Stunden ehrlich.'])
     + lgH('6. Verbotene Inhalte und Aufträge') + lgL(['Schwarzarbeit oder Bezahlung ohne Anmeldung, wo eine Anmeldung nötig ist', 'Vergütung unter dem Mindestlohn bei Anstellung', 'Gefährliche Arbeiten (z. B. in der Höhe, mit Asbest oder Feuerwerk) und zulassungspflichtiges Handwerk (z. B. Elektro, Gas, Dach)', 'Personen gegen Geld fahren, Steuer- oder Rechtsberatung, medizinische Pflege, Kinderbetreuung ohne nötige Nachweise', 'Sexuelle, diskriminierende, beleidigende oder rechtswidrige Inhalte, Vorkasse-Forderungen an Helfer', 'Weitergabe fremder Daten, Spam, Angriffe auf die Technik oder auf fremde Konten'])
     + lgH('6a. Fragen, Bestätigung und Chat') + lgL([
       `<b>Vor der Bestätigung</b> gehen kurze Fragen zur Arbeit: höchstens ${SH.max} Nachrichten je Seite mit bis zu ${SH.len} Zeichen, ohne Telefonnummer, E-Mail-Adresse, Link, anderen Messenger, Kontodaten und genaue Adresse. Das schützt beide Seiten vor Betrug und davor, private Daten an Fremde zu geben.`,
@@ -7110,7 +7157,7 @@ function legalBody(k) {
     + lgH('10. Änderungen und Kündigung') + lgP('Ändern wir diese Bedingungen, kündigen wir das mindestens 15 Tage vorher in der App an, mit den Änderungen und dem Tag, ab dem sie gelten. Bis dahin gilt die bisherige Fassung. Ab dem Stichtag stimmst du der neuen Fassung mit einem Klick zu oder löschst dein Konto. Ohne Vorlauf ändern wir nur, wenn ein Gesetz oder eine Behörde es verlangt oder um eine akute Gefahr wie Betrug abzuwehren. Du kannst jederzeit kostenlos kündigen, indem du dein Konto löschst. Wir können mit 30 Tagen Frist kündigen, aus wichtigem Grund sofort; den Grund nennen wir dir.')
     + lgH('11. Daten für gewerbliche Nutzer') + lgP('Bietest du deine Leistung als Unternehmer an, siehst du in der App deine eigenen Aufträge, Verträge, Nachrichten und Bewertungen und kannst sie herunterladen. Daten anderer Nutzer oder Auswertungen über alle Nutzer bekommst du nicht. Wir selbst nutzen die Daten nur für den Betrieb der App, wie im Datenschutz beschrieben, und geben sie nicht zu Werbezwecken weiter. Nach dem Löschen deines Kontos hast du keinen Zugriff mehr; lade vorher herunter, was du brauchst.')
     + lgH('12. Schluss') + lgP('Vertragssprache ist Deutsch. Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften deines Wohnsitzstaates bleiben unberührt.');
-  if (k === 'datenschutz') return lgP(`Stand: ${LEGAL_DATE}. Wir verarbeiten nur, was für die Vermittlung nötig ist. Keine Werbung, kein Tracking, kein Verkauf von Daten.`)
+  if (k === 'datenschutz') return lgP(`Stand: ${PRIVACY_DATE}. Wir verarbeiten nur, was für die Vermittlung nötig ist. Keine Werbung, kein Tracking, kein Verkauf von Daten.`)
     + lgH('Verantwortlicher') + lgP(`${opAddr()}<br>E-Mail: ${esc(O.email)}`)
     + lgH('Welche Daten und wozu') + lgL([
       '<b>Konto:</b> E-Mail-Adresse, Name, Geburtsdatum (nur zur Prüfung der Volljährigkeit), Stadt, Zeitpunkt deiner Zustimmung. Zweck: Konto und Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO). Firmen und Vereine zusätzlich ihre Branche, damit die App auf die Pflicht zur Sofortmeldung hinweisen kann (lit. b und f); die Branche ist nicht öffentlich.',
@@ -7125,29 +7172,29 @@ function legalBody(k) {
       ...(VORAB ? ['<b>Zahlungen:</b> Betrag, Gebühr, Zeitpunkt und Stand (gesichert, ausgezahlt, zurückgezahlt) je Buchung, zur Durchführung der Vermittlung (lit. b) und für gesetzliche Aufzeichnungs- und Meldepflichten (lit. c).'] : []),
       '<b>Melden und Fragen:</b> Meldest du dich für einen Auftrag oder stellst eine Frage, sieht dieser Auftraggeber dein öffentliches Profil. Das erlaubst du mit dem jeweiligen Tipp (lit. a und b).',
       '<b>Prüfung vor der Bestätigung:</b> Fragen vor der Bestätigung und öffentliche Texte (Auftrag, Profil, Bewertung) prüft ein Programm auf deinem Gerät und noch einmal beim Speichern auf Telefonnummern, E-Mail-Adressen, Links, andere Messenger, Kontodaten und genaue Adressen. Abgelehnter Text wird nicht gespeichert. Es entsteht kein Eintrag über dich und keine Bewertung deiner Person. Zweck ist der Schutz vor Betrug und vor der Weitergabe privater Daten (lit. b und f). Nach der Bestätigung prüfen wir Nachrichten nicht.',
-      '<b>Meldungen, Entscheidungen, Sperren und Einsprüche:</b> Meldungen mit Grund und Begründung der Entscheidung, bei einer Kontosperre Grund, verletzte Regel und Zeitpunkt, Einsprüche mit Antwort und wer von uns wann entschieden hat, zur Sicherheit der Plattform und Erfüllung des Digital Services Act (lit. c und f). Meldest du ohne Konto, speichern wir den gemeldeten Inhalt, den Grund, deine Begründung und, wenn du sie angibst, Name und E-Mail für Eingangsbestätigung und Entscheidung. Über eine Sperre entscheidet ein Mensch, nicht ein Programm.',
+      '<b>Meldungen, Entscheidungen, Sperren und Einsprüche:</b> Meldungen mit Grund und Begründung der Entscheidung, bei einer Kontosperre Grund, verletzte Regel und Zeitpunkt, bei einem entfernten Inhalt diesen Inhalt und den Grund, Einsprüche mit Antwort und wer von uns wann entschieden hat, zur Sicherheit der Plattform und Erfüllung des Digital Services Act (lit. c und f). Meldest du ohne Konto, speichern wir den gemeldeten Inhalt, den Grund, deine Begründung und, wenn du sie angibst, Name und E-Mail für Eingangsbestätigung und Entscheidung. Über eine Sperre entscheidet ein Mensch, nicht ein Programm.',
       '<b>Verträge:</b> Art des Vertrags, die Wahl „Festpreis oder Stundenlohn“ mit Zeitpunkt, die Angabe „Unternehmer oder privat“ und bei Unternehmern Name, Anschrift, E-Mail und Telefonnummer, außerdem die Vertragsübersicht beim Bestätigen (lit. b und c, Art. 246d EGBGB). Die Angaben des Unternehmers sieht nur der Auftraggeber dieses Auftrags.',
       '<b>Widerruf:</b> Name, Vertragsangaben, Inhalt der Erklärung, Zeitpunkt des Eingangs und die E-Mail-Adresse für die Eingangsbestätigung (lit. c, § 356a BGB). Beide Vertragsparteien sehen den Eingang. Ein eingegangener Widerruf bleibt als Nachweis gespeichert, auch wenn du dein Konto löschst (dann ohne Verknüpfung zum Konto).',
-      '<b>E-Mails zu Verträgen, Anfragen und Meldungen:</b> Vertragsübersicht, Hinweis auf eine neue Anfrage zu deinem Auftrag, Eingangsbestätigung eines Widerrufs, Eingang und Entscheidung einer Meldung. Wir merken uns, welche E-Mail wann an wen ging (lit. b und c).',
+      '<b>E-Mails zu Verträgen, Anfragen und Entscheidungen:</b> Vertragsübersicht mit Widerrufsbelehrung, Hinweis auf eine neue Anfrage zu deinem Auftrag, Eingangsbestätigung eines Widerrufs, Eingang und Entscheidung einer Meldung, Begründung einer Sperre oder eines entfernten Inhalts, Ankündigung neuer Nutzungsbedingungen. Wir merken uns, welche E-Mail wann an wen ging (lit. b und c).',
       '<b>Steuerliche Vorbereitung:</b> Aus abgeschlossenen Einsätzen ermitteln wir je Helfer, Quartal und Vertragsart Anzahl und Summe, um eine mögliche Meldepflicht nach dem Plattformen-Steuertransparenzgesetz zu prüfen (lit. c). Eine Meldung findet derzeit nicht statt.',
-      '<b>Standort:</b> Wenn du ihn freigibst, wird er auf deinem Gerät genutzt, um Entfernungen zu berechnen. Um den Ortsnamen anzuzeigen, gehen die Koordinaten an die Ortssuche (Photon, siehe unten). An uns übertragen wird er nur, wenn du den Job-Alarm mit Push-Mitteilungen nutzt (dann als gewählter Punkt mit Umkreis).',
+      '<b>Standort:</b> Wenn du ihn freigibst, wird er auf deinem Gerät genutzt, um Entfernungen zu berechnen. Um den Ortsnamen anzuzeigen, gehen die Koordinaten an die Ortssuche (Photon, siehe unten). An uns übertragen wird er nur, wenn du den Auftrags-Alarm mit Push-Mitteilungen nutzt (dann als gewählter Punkt mit Umkreis).',
       '<b>Einstellungen auf dem Gerät:</b> Darstellung, Filter und Anmeldestatus speichern wir im lokalen Speicher deines Geräts (§ 25 Abs. 2 TDDDG, technisch notwendig).'])
     + lgH('Empfänger') + lgL([
       '<b>Supabase</b> (Supabase Pte. Ltd., Singapur, mit verbundenen Unternehmen, etwa in den USA) betreibt Datenbank und Anmeldung für uns als Auftragsverarbeiter. Server-Standort: Frankfurt am Main (EU). Für mögliche Zugriffe von außerhalb der EU gelten EU-Standardvertragsklauseln; eine Kopie bekommst du auf Anfrage.',
       ...(VORAB ? ['<b>Zahlungsdienst</b> (Anbieter steht noch nicht fest): bekommt, was er zum Einziehen, Halten und Auszahlen braucht, etwa Name, Betrag und Auszahlungskonto. Er ist dafür selbst verantwortlich. Karten- und Kontodaten sehen wir nicht.'] : []),
-      '<b>E-Mail-Versand</b> der Anmeldecodes und der E-Mails zu Verträgen, Anfragen und Meldungen über Brevo (Brevo SAS, Paris, Frankreich) als Auftragsverarbeiter. Dabei werden deine E-Mail-Adresse und der Inhalt der E-Mail übertragen.',
+      '<b>E-Mail-Versand</b> der Anmeldecodes und der E-Mails zu Verträgen, Anfragen und Entscheidungen über Brevo (Brevo SAS, Paris, Frankreich) als Auftragsverarbeiter. Dabei werden deine E-Mail-Adresse und der Inhalt der E-Mail übertragen.',
       '<b>Webseite:</b> Die Web-Version der App liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf wird deine IP-Adresse an GitHub übertragen und dort kurz für Sicherheit und Betrieb gespeichert (lit. f). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert.',
       '<b>Kartendarstellung:</b> Beim Laden der Karte ruft dein Gerät Kartenkacheln von OpenFreeMap ab (Hyperknot Software Kft., Ungarn, dafür selbst verantwortlich). Dabei werden deine IP-Adresse und der angezeigte Kartenausschnitt übertragen, nicht dein Standort. OpenFreeMap liefert über Cloudflare aus und löscht Protokolle nach eigenen Angaben nach 7, bei Störungen nach höchstens 30 Tagen (lit. f, Interesse: eine Karte ohne Werbung und Tracking). Alle Programmbibliotheken liefern wir selbst mit aus; dafür wird kein fremder Dienst aufgerufen.',
       '<b>Wegbeschreibung:</b> Tippst du auf „Route“, öffnet sich Google Maps mit der Zieladresse. Dann gelten die Datenschutzhinweise von Google.',
       '<b>Orts- und Adresssuche:</b> Was du in die Suche nach Ort oder Adresse tippst, geht an den Dienst Photon (komoot GmbH, Deutschland), bei kleineren Orten auch der gewählte Ort, um seine Stadtteile zu laden. Photon nutzt OpenStreetMap; dabei wird deine IP-Adresse übertragen (lit. b und f). Name und Konto gehen nicht mit.',
-      '<b>Push-Mitteilungen</b> (nur wenn du sie einschaltest): Wir speichern die Geräte-Kennung für Mitteilungen und für den Job-Alarm deinen gewählten Ort und Umkreis. Zugestellt werden sie über den Mitteilungsdienst deines Geräts bzw. Browsers (z. B. Apple, Google, Mozilla); dieser erhält dabei den Inhalt der Mitteilung, etwa Auftragstitel oder die ersten Worte einer Nachricht. Ausschalten kannst du sie jederzeit im Konto.',
+      '<b>Push-Mitteilungen</b> (nur wenn du sie einschaltest): Wir speichern die Geräte-Kennung für Mitteilungen und für den Auftrags-Alarm deinen gewählten Ort und Umkreis. Zugestellt werden sie über den Mitteilungsdienst deines Geräts bzw. Browsers (z. B. Apple, Google, Mozilla); dieser erhält dabei den Inhalt der Mitteilung, etwa Auftragstitel oder die ersten Worte einer Nachricht. Ausschalten kannst du sie jederzeit im Konto.',
       '<b>Andere Nutzer</b> sehen dein öffentliches Profil; Auftraggeber und gebuchte Helfer sehen zusätzlich, was für den Einsatz nötig ist.'])
     + lgH('Speicherdauer') + lgL([
-      '<b>Konto, Profil, Aufträge, Buchungen, Bewertungen, Gruppen:</b> bis du sie oder dein Konto löschst.',
+      '<b>Konto, Profil, Aufträge, Buchungen, Bewertungen, Gruppen:</b> bis du dein Konto löschst. Deinen Profiltext und Bilder kannst du auch einzeln entfernen.',
       '<b>Chats zu einem Einsatz und die genaue Adresse:</b> bis 6 Monate nach dem Einsatz.',
       '<b>Daten für die Anmeldung:</b> bis der Auftraggeber „Erledigt“ tippt oder der Einsatz abgesagt wird, spätestens 8 Wochen nach dem Einsatz.',
       '<b>Vertragsübersichten, Angaben als Unternehmer und Widerrufe:</b> 3 Jahre ab Ende des Jahres, als Nachweis bis zur Verjährung.',
-      '<b>Meldungen, erledigte Einsprüche und unser Protokoll dazu</b> löschen wir nach 6 Monaten.',
+      '<b>Meldungen, erledigte Einsprüche, entfernte Inhalte und unser Protokoll dazu</b> löschen wir nach 6 Monaten.',
       '<b>E-Mails in der Versandliste:</b> 30 Tage nach dem Versand, nicht zugestellte 90 Tage.',
       '<b>Löschst du dein Konto,</b> löschen wir Konto, Profil, Bilder, deine Nachrichten und die Bewertungen über dich sofort und sagen laufende Zusagen ab. Von dir geschriebene Bewertungen und die Buchung bleiben für die andere Seite ohne deinen Namen. Dein Name steht dann nur noch in der Vertragsübersicht und in einem Widerruf, bis die Frist oben endet.',
       'Sicherungskopien werden nach ihrer Aufbewahrungszeit automatisch überschrieben. Verlangt ein Gesetz eine längere Frist, gilt diese.'])
@@ -7608,6 +7655,19 @@ function suspAdminSheet(uid, rid) {
   <p class="small wel-err" id="su_err" role="alert"></p>
   <div class="sfoot"><button class="btn go" data-act="suspok" data-user="${esc(uid)}" data-report="${esc(rid || '')}">Sperren</button></div>`);
 }
+// Vom Betreiber entfernte Inhalte dieser Person (R89): Begründung und Einspruch unter Konto
+async function apiLoadRemoved() {
+  const { data } = await API.sb.from('removed_content').select('id,kind,reason,created_at,restored_at').eq('user_id', API.uid).order('created_at', { ascending: false }).limit(20);
+  API.removed = data || [];
+}
+const RM_KIND = { bewertung: 'Bewertung', antwort: 'Antwort', profilbild: 'Profilbild', profiltext: 'Profiltext' };
+function rmSheet(k, ref, uid) {
+  openSheet(`<div class="sh"><h2>${RM_KIND[k]} entfernen</h2><button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
+  <label class="f" for="rm_why">Begründung in ein, zwei Sätzen</label><textarea class="inp" id="rm_why" maxlength="1000" placeholder="z. B. ${k === 'bewertung' || k === 'antwort' ? 'Beleidigt eine Person, Nutzungsbedingungen § 8.' : 'Zeigt eine fremde Person ohne Erlaubnis, Nutzungsbedingungen § 6.'}"></textarea>
+  <p class="tiny mut" style="margin-top:6px">${k === 'bewertung' ? 'Wer sie geschrieben hat,' : 'Die Person'} sieht diese Begründung und kann Einspruch einlegen.</p>
+  <p class="small sh-err" id="rm_err" role="alert"></p>
+  <div class="sfoot"><button class="btn go" data-act="rmok" data-k="${esc(k)}" data-v="${esc(ref)}" data-u="${esc(uid)}">Entfernen</button></div>`);
+}
 async function apiLoadSusps() {
   const { data } = await API.sb.from('account_blocks').select('*').order('created_at', { ascending: false }).limit(200);
   API.susps = data || []; await apiProfiles(API.susps.map(s => s.user_id));
@@ -7624,7 +7684,7 @@ async function apiSetUser(user, quick) {
   API.profileError = null;
   API.uid = user?.id || null; API.email = user?.email || API.email || ''; if (user && user.user_metadata) API.user = user;
   S.bookings = []; S.apps = {}; CHATS.length = 0; PAST.length = 0; MOD.length = 0; NOTES.length = 0; API.reviewed = new Set(); API.regs = new Map();
-  API.prof = API.priv = API.susp = null; API.admin = false; API.blocked = new Set(); API.susps = [];
+  API.prof = API.priv = API.susp = null; API.removed = []; API.admin = false; API.blocked = new Set(); API.susps = [];
   Object.assign(ME, { name: '', first: '', rating: 0, reviews: 0, jobs: 0, since: '', verified: false });
   COMPANY.name = '';
   if (!API.uid) { if (S.role !== 'worker' && S.role !== 'company') S.role = 'worker'; await apiLoadJobs(true); return; }
@@ -7654,7 +7714,7 @@ async function apiSetUser(user, quick) {
 async function apiLoadMine(show = () => {}) {
   const uid = API.uid, same = () => API.uid === uid;
   try {
-    for (const load of [() => apiLoadJobs(!API.loading), apiLoadBookings, apiLoadChats, () => API.admin && apiLoadReports()]) { await load(); if (!same()) return; show(); }
+    for (const load of [() => apiLoadJobs(!API.loading), apiLoadBookings, apiLoadChats, apiLoadRemoved, () => API.admin && apiLoadReports()]) { await load(); if (!same()) return; show(); }
   } catch (e) { console.warn('Daten laden:', e); if (same()) toast('Deine Daten konnten nicht geladen werden. Prüf dein Internet.', 'Neu laden', () => location.reload()); }
   finally { if (same() && API.loading) { API.loading = false; show(); } }
 }
@@ -7875,6 +7935,8 @@ async function apiLoadReports() {
   for (const r of data || []) MOD.push({ id: r.id, t: r.reason, why: 'Meldung vom ' + new Date(r.created_at).toLocaleString('de-DE'), who: r.job_id ? (jobById(r.job_id)?.title || 'Auftrag') : 'Person', risk: 'mittel', live: true, job: r.job_id, user: r.user_id || jobById(r.job_id)?.owner || null });
   const [pr, ap] = await Promise.all([API.sb.from('public_reports').select('*').eq('status', 'open').order('created_at', { ascending: false }).limit(200), API.sb.from('appeals').select('*').order('created_at', { ascending: false }).limit(200)]);
   API.pubReports = pr.data || []; API.appeals = ap.data || []; // Meldungen ohne Konto und Einsprüche (vertrag.sql)
+  const rc = API.appeals.filter(a => a.kind === 'inhalt').map(a => Number(a.ref)); // worum es im Einspruch geht
+  API.removedFor = new Map((rc.length ? (await API.sb.from('removed_content').select('id,kind,reason').in('id', rc)).data || [] : []).map(r => [String(r.id), r]));
   await apiProfiles([...MOD.map(m => m.user), ...API.appeals.map(a => a.user_id)]); await apiLoadSusps();
 }
 
@@ -8023,7 +8085,19 @@ function liveWire(ACT) {
     if (error) { if (err) err.textContent = dbErr(error); return; }
     const m = MOD.find(x => String(x.id) === a.dataset.report);
     if (m) { await API.sb.rpc('decide_report', { p_id: Number(m.id), p_public: false, p_status: 'done', p_decision: 'Wir haben das Konto gesperrt.' }); m.done = 'susp'; }
-    closeSheet(true); await apiLoadSusps(); await apiLoadJobs(true); toast('Konto gesperrt. Die Person sieht die Begründung in der App.'); render();
+    closeSheet(true); await apiLoadSusps(); await apiLoadJobs(true); toast('Konto gesperrt. Die Begründung geht auch per E-Mail raus.'); render();
+  };
+  ACT.agbmail = async () => {
+    const { data, error } = await API.sb.rpc('announce_terms', { p_ab: LEGAL_NEXT.ab, p_was: LEGAL_NEXT.was });
+    toast(error ? dbErr(error) : data ? `Ankündigung geht an ${data} ${data === 1 ? 'Konto' : 'Konten'}.` : 'Alle Konten haben die Ankündigung schon bekommen.');
+  };
+  // Einzelnen Inhalt entfernen, ohne das Konto zu sperren (R89)
+  ACT.rmopen = a => { if (API.admin) rmSheet(a.dataset.k, a.dataset.v, a.dataset.u); };
+  ACT.rmok = async a => {
+    const why = ($('#rm_why')?.value || '').trim(); if (why.length < 5) { $('#rm_err').textContent = 'Bitte begründe die Entscheidung kurz.'; return $('#rm_why').focus(); }
+    const { error } = await API.sb.rpc('remove_content', { p_kind: a.dataset.k, p_ref: a.dataset.v, p_reason: why });
+    if (error) { $('#rm_err').textContent = dbErr(error); return; }
+    PROF.delete(a.dataset.u); toast('Entfernt. Die Begründung geht auch per E-Mail raus.'); closeSheet(true); profileSheet(a.dataset.u);
   };
   ACT.unsusp = async a => {
     const { error } = await API.sb.rpc('admin_unsuspend', { p_user: a.dataset.user });
@@ -8042,9 +8116,10 @@ function liveWire(ACT) {
 function V_adminLive() {
   const open = JOBS.filter(j => !j.hidden && live(j)), people = open.reduce((n, j) => n + j.slots, 0);
   const card = m => `<div class="card"><div class="shead" style="margin-bottom:4px"><b>${esc(m.t)}</b><span class="tag w">offen</span></div><p class="tiny mut">${esc(m.why)} · ${esc(m.who)}</p>
-    ${m.done ? `<p class="small" style="margin-top:10px;font-weight:700">${ic('check')} erledigt</p>` : `<div class="row2" style="margin-top:10px">${m.job ? `<button class="btn ghost sm" data-act="job" data-id="${m.job}">Ansehen</button><button class="btn ghost sm" data-act="mod" data-id="${m.id}" data-v="block">Auftrag entfernen</button>` : ''}${m.user && m.user !== API.uid ? `<button class="btn ghost sm" data-act="suspadmin" data-user="${esc(m.user)}" data-report="${m.id}">Konto sperren</button>` : ''}<button class="btn ghost sm" data-act="mod" data-id="${m.id}" data-v="ok">Unbegründet</button><button class="btn go sm" data-act="mod" data-id="${m.id}" data-v="done">Erledigt</button></div>`}</div>`;
+    ${m.done ? `<p class="small" style="margin-top:10px;font-weight:700">${ic('check')} erledigt</p>` : `<div class="row2" style="margin-top:10px">${m.job ? `<button class="btn ghost sm" data-act="job" data-id="${m.job}">Ansehen</button><button class="btn ghost sm" data-act="mod" data-id="${m.id}" data-v="block">Auftrag entfernen</button>` : ''}${m.user && m.user !== API.uid ? `<button class="btn ghost sm" data-act="profile" data-u="${esc(m.user)}">Profil ansehen</button><button class="btn ghost sm" data-act="suspadmin" data-user="${esc(m.user)}" data-report="${m.id}">Konto sperren</button>` : ''}<button class="btn ghost sm" data-act="mod" data-id="${m.id}" data-v="ok">Unbegründet</button><button class="btn go sm" data-act="mod" data-id="${m.id}" data-v="done">Erledigt</button></div>`}</div>`;
   return `<div class="page">${pageHead('Betreiber')}
   <div class="kpis"><div class="kpi"><span>Offene Aufträge</span><b class="num">${open.length}</b><span>${people} Plätze</span></div><div class="kpi"><span>Offene Meldungen</span><b class="num">${MOD.filter(m => !m.done).length}</b><span>Antwort mit Begründung</span></div></div>
+  ${legalNextOn() ? `<div class="card" style="margin-top:16px"><b>Neue Nutzungsbedingungen ab ${legalNextDate()}</b><p class="small mut" style="margin:4px 0 10px">Müssen mindestens 15 Tage vorher per E-Mail angekündigt sein.</p><button class="btn ghost sm" data-act="agbmail">Per E-Mail ankündigen</button></div>` : ''}
   <div class="sec"><h2>Meldungen</h2><p class="small mut" style="margin:-4px 0 10px">Ein Mensch entscheidet. Bei einer Sperre sieht die Person Grund, Regel und Widerspruchsweg in der App. Jede Entscheidung braucht eine kurze Begründung; Meldende sehen sie in der App.</p>
   <div class="grid">${MOD.map(card).join('') || '<p class="small mut">Keine offenen Meldungen.</p>'}</div></div>
   ${vtAdminHtml()}
@@ -8071,7 +8146,7 @@ async function profLoad(uid, force) {
   const c = PROF.get(uid); if (c && !force && Date.now() - c.at < 60000) return c;
   const sel = c => API.sb.from('reviews').select(c).eq('target', uid).order('created_at', { ascending: false }).limit(100);
   let [rv, jc, p, st] = await Promise.all([
-    sel('id,stars,body,created_at,author,tags,reply'),
+    sel('id,stars,body,created_at,author,tags,reply,removed_at'),
     API.sb.from('jobs').select('id', { count: 'exact', head: true }).eq('owner', uid),
     API.sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
     API.sb.rpc('profile_stats', { p_user: uid })
@@ -8079,7 +8154,7 @@ async function profLoad(uid, force) {
   if (rv.error) rv = await sel('id,stars,body,created_at,author'); // Server ohne profil.sql
   if (p.data) API.profiles.set(uid, p.data);
   await apiProfiles((rv.data || []).map(r => r.author));
-  const out = { reviews: (rv.data || []).map(r => ({ id: r.id, stars: r.stars, body: r.body, tags: r.tags || [], reply: r.reply || '', at: Date.parse(r.created_at), uid: r.author, by: (API.profiles.get(r.author) || {}).display_name || 'Nutzer' })), jobs: jc.count || 0, stats: st && !st.error ? st.data : null, at: Date.now() };
+  const out = { reviews: (rv.data || []).filter(r => !r.removed_at).map(r => ({ id: r.id, stars: r.stars, body: r.body, tags: r.tags || [], reply: r.reply || '', at: Date.parse(r.created_at), uid: r.author, by: (API.profiles.get(r.author) || {}).display_name || 'Nutzer' })), jobs: jc.count || 0, stats: st && !st.error ? st.data : null, at: Date.now() };
   PROF.set(uid, out); return out;
 }
 // Einheitliche Daten für die Anzeige, egal ob echt (LIVE) oder Demo
@@ -8123,9 +8198,11 @@ const starsHtml = (n, cls = '') => `<span class="pf-stars ${cls}" aria-hidden="t
 function profBody(d, all) {
   const kindLbl = d.kind === 'company' ? 'Firma' : d.kind === 'org' ? 'Organisation' : 'Privat';
   const rv = d.reviews, shown = rv ? (all ? rv : rv.slice(0, PROF_SHOW)) : [], s = d.stats || {}, first = esc((d.pub || d.name || '').split(' ')[0] || 'die Person');
+  // Betreiber: einzelnen Inhalt entfernen (R89), nur in der Betreiber-Ansicht und nie am eigenen Profil
+  const mod = LIVE && API.admin && S.role === 'admin' && !d.me && d.uid, rm = (k, v, t) => mod ? `<button class="lnk pf-rm" data-act="rmopen" data-k="${k}" data-v="${esc(String(v))}" data-u="${esc(d.uid)}">${t}</button>` : '';
   const review = r => `<article class="pf-rv"><div class="pf-rvh">${whoAv(r.uid, r.by)}<span class="grow"><b>${whoName(r.uid, r.by)}</b><span class="tiny mut">${r.job ? esc(r.job) + ' · ' : ''}${dateShort(r.at)}</span></span><span aria-label="${r.stars} von 5 Sternen">${starsHtml(r.stars, 'sm')}</span></div>
     ${r.tags && r.tags.length ? `<div class="pf-tags">${r.tags.map(t => `<span class="tag">${esc(RV_LBL[t] || t)}</span>`).join('')}</div>` : ''}${r.body ? `<p class="small">${esc(r.body)}</p>` : ''}
-    ${r.reply ? `<p class="prof-reply small"><b>Antwort von ${first}:</b> ${esc(r.reply)}</p>` : d.me && (r.id || !LIVE) ? `<button class="lnk" data-act="rvreply" data-i="${esc(String(r.id ?? rv.indexOf(r)))}">Antworten</button>` : ''}</article>`;
+    ${r.reply ? `<p class="prof-reply small"><b>Antwort von ${first}:</b> ${esc(r.reply)}</p>` : d.me && (r.id || !LIVE) ? `<button class="lnk" data-act="rvreply" data-i="${esc(String(r.id ?? rv.indexOf(r)))}">Antworten</button>` : ''}${r.reply ? rm('antwort', r.id, 'Antwort entfernen') : ''}${rm('bewertung', r.id, 'Bewertung entfernen')}</article>`;
   // Drei Kacheln: was jemand über VerdienstDU wirklich gemacht hat. „pünktlich“ erst ab 3 Ankünften (wie das Abzeichen, R27)
   const tile = (v, l) => `<div class="pf-tile"><b class="num">${v}</b><span>${l}</span></div>`;
   const tiles = [tile(d.done || 0, d.done === 1 ? 'Einsatz' : 'Einsätze'),
@@ -8140,7 +8217,7 @@ function profBody(d, all) {
   const tagTop = Object.entries(s.tags || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
   return `<div class="pf${d.sheet ? ' pf-in-sheet' : ''}">
   <aside class="pf-card">
-    ${(ph => d.me && !d.sheet ? `<label class="pf-photo pf-pick" for="avFile" aria-label="${d.avatar ? 'Profilbild ändern' : 'Profilbild hinzufügen'}">${ph}<span class="av-cam">${ic('camera')}</span></label><input type="file" id="avFile" accept="image/*" hidden>${d.avatar ? '<button class="lnk pf-avdel" data-act="avdel">Foto entfernen</button>' : ''}` : `<div class="pf-photo"${d.avatar && d.uid ? ` role="button" tabindex="0" data-act="avview" data-u="${esc(d.uid)}" aria-label="Profilbild groß ansehen"` : ''}>${ph}${LIVE || d.verified ? `<span class="pf-ok" title="${LIVE ? 'E-Mail bestätigt' : 'Verifiziert'}" aria-label="${LIVE ? 'E-Mail bestätigt' : 'Verifiziert'}">${ic('check')}</span>` : ''}</div>`)(d.avatar ? `<img src="${d.avatar}" alt="Profilbild von ${first}">` : `<span class="pf-ini">${initials(String(d.name || '?'))}</span>`)}
+    ${(ph => d.me && !d.sheet ? `<label class="pf-photo pf-pick" for="avFile" aria-label="${d.avatar ? 'Profilbild ändern' : 'Profilbild hinzufügen'}">${ph}<span class="av-cam">${ic('camera')}</span></label><input type="file" id="avFile" accept="image/*" hidden>${d.avatar ? '<button class="lnk pf-avdel" data-act="avdel">Foto entfernen</button>' : ''}` : `<div class="pf-photo"${d.avatar && d.uid ? ` role="button" tabindex="0" data-act="avview" data-u="${esc(d.uid)}" aria-label="Profilbild groß ansehen"` : ''}>${ph}${LIVE || d.verified ? `<span class="pf-ok" title="${LIVE ? 'E-Mail bestätigt' : 'Verifiziert'}" aria-label="${LIVE ? 'E-Mail bestätigt' : 'Verifiziert'}">${ic('check')}</span>` : ''}</div>`)(d.avatar ? `<img src="${d.avatar}" alt="Profilbild von ${first}">` : `<span class="pf-ini">${initials(String(d.name || '?'))}</span>`)}${d.avatar ? rm('profilbild', d.uid, 'Bild entfernen') : ''}
     <h2 class="pf-name">${esc(d.me ? d.name : d.pub || d.name)}</h2>
     ${d.city ? `<p class="pf-city">${ic('pin')}${esc(d.city)}</p>` : ''}
     ${d.kind !== 'private' ? `<span class="tag">${kindLbl}${d.org ? ': ' + esc(d.org) : ''}</span>` : ''}
@@ -8148,7 +8225,7 @@ function profBody(d, all) {
     <div class="pf-tiles">${tiles}</div>
   </aside>
   <div class="pf-main">
-    ${(h => d.me && !d.sheet ? `<section class="pf-sec pf-ed" role="button" tabindex="0" data-act="profedit" aria-label="Über mich bearbeiten">${ic('chev')}${h}</section>` : `<section class="pf-sec">${h}</section>`)(`<h3>Über ${d.me ? 'mich' : first}</h3>${d.bio ? `<p>${esc(d.bio)}</p>` : ''}${facts || (d.bio ? '' : '<p class="small mut">Noch nichts eingetragen.</p>')}`)}
+    ${(h => d.me && !d.sheet ? `<section class="pf-sec pf-ed" role="button" tabindex="0" data-act="profedit" aria-label="Über mich bearbeiten">${ic('chev')}${h}</section>` : `<section class="pf-sec">${h}</section>`)(`<h3>Über ${d.me ? 'mich' : first}</h3>${d.bio ? `<p>${esc(d.bio)}</p>` : ''}${facts || (d.bio ? '' : '<p class="small mut">Noch nichts eingetragen.</p>')}${d.bio || d.gear || d.skills.length ? rm('profiltext', d.uid, 'Text entfernen') : ''}`)}
     ${profBadges(d.stats, d) ? `<section class="pf-sec"><h3>Aus Einsätzen</h3>${profBadges(d.stats, d)}</section>` : ''}
     ${rv && !rv.length && !d.count ? '' : `<section class="pf-sec" id="pf-rv"><div class="shead"><h3>Bewertungen</h3>${rv && rv.length > PROF_SHOW && !all ? `<button class="btn ghost sm" data-act="profall" data-u="${d.me ? '' : esc(d.uid || '')}">Alle ${rv.length} anzeigen</button>` : ''}</div>
       ${d.count ? `<div class="pf-sum">
@@ -8513,7 +8590,7 @@ function regReminders() {
     for (const x of appsFor(j).filter(a => a.st === 'ok' && a.attendance && a.attendance.step >= 3 && !a.attendance.prob)) {
       const st = regState(j, x, x.attendance); if (!st || st === 'done') continue;
       const late = Date.now() > regDue(j), has = st === 'todo';
-      out.push({ i: 'doc', t: `${has ? 'Bitte anmelden' : 'Anmeldung vorbereiten'}: ${x.n}`, s: has ? `Daten sind da. ${late ? (j.legal === 'haushalt' ? 'Das ist überfällig.' : `Frist war ${whenD(regDue(j))}.`) : regHint(j, x)}` : `${x.n.split(' ')[0]} schickt dir die Daten vor dem Einsatz.`, to: S.role === 'company' ? 'firma' : 'auftraege', must: has });
+      out.push({ i: 'doc', t: `${has ? 'Bitte anmelden' : 'Anmeldung vorbereiten'}: ${x.n}`, s: has ? `Daten sind da. ${late && j.legal === 'haushalt' ? 'Das ist überfällig.' : regHint(j, x)}` : `${x.n.split(' ')[0]} schickt dir die Daten vor dem Einsatz.`, to: S.role === 'company' ? 'firma' : 'auftraege', must: has });
     }
   }
   return out;
