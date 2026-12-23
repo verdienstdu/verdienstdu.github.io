@@ -1412,6 +1412,7 @@ body.wel-on .as-fab,body.wel-on #bkedge,body.wel-on .tabbar{visibility:hidden}
 .osm-attr a{text-decoration:none}
 .osm-attr a:hover,.osm-attr a:focus-visible{text-decoration:underline}
 @media (max-width:899px){.osm-attr{right:auto;left:max(8px,env(safe-area-inset-left))}}
+@media (max-width:359px){.osm-attr span{display:none}} /* R87: Pflichtangaben passen immer, „OpenFreeMap“ ist freiwillig */
 /* Landesgrenze in der Rückfallkarte gut sichtbar (Dunkel hell, Hell dunkelblau; wie GBORDER in mapgl.js) */
 :root{--mapBorderStrong:#F4F7FF}
 :root[data-theme=light]{--mapBorderStrong:#1B2A5B}
@@ -1876,7 +1877,7 @@ const ORTE_TXT = "Berlin|11|52.507|13.425|0.285|NhAdlershof;KgAltglienicke;ZcAlt
 const DEMO = true;
 const SB_CFG = {"url": "", "key": ""};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "23.12.2026 15:50";
+const BUILD_TIME = "23.12.2026 18:14";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -3209,8 +3210,8 @@ function glLimit() {
 const glFitGermany = anim => GL.map.fitBounds(DE_BOX, { padding: glPad(), duration: anim ? 520 : 0 });
 const glCenter = (lat, lon, k, anim) => GL.map.easeTo({ center: [lon, lat], zoom: clamp(zoomFromK(k, lat), 3, 18), padding: glPad(), duration: anim ? 480 : 0 });
 const glZoomBy = (sx, sy, f) => GL.map.easeTo({ zoom: GL.map.getZoom() + Math.log2(f), around: GL.map.unproject([sx, sy]), duration: 220 });
-// Kartendaten-Hinweis: OSM verlangt sichtbare Namensnennung
-const OSM_ATTR = `<div class="osm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a></div>`;
+// Kartendaten-Hinweis (R87): OpenStreetMap und OpenMapTiles verlangen eine sichtbare Namensnennung mit Link
+const OSM_ATTR = `<div class="osm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a><span> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a></span></div>`;
 function placeAttr() { const a = $('.osm-attr'), r = $('.railbox') || $('#rail'); if (a) a.style.bottom = r && innerWidth < 900 && S.view !== 'home' ? (r.offsetHeight + 4) + 'px' : ''; }
 
 // ---------- shared UI ----------
