@@ -1867,9 +1867,9 @@ label.f.sh-lab{display:flex;justify-content:space-between;gap:10px}
 /* ===== Glas (R97): kommt zuletzt. Weiche Farbflecken stehen fest hinter allem, Karten lassen sie durchscheinen.
    Echte Unschärfe (backdrop-filter) nur bei dem, was über Inhalt schwebt: Menü, Fenster, Karten-Knöpfe. Karten in Listen brauchen sie nicht, so bleibt das Scrollen flüssig. */
 :root{--himmel:radial-gradient(90% 46% at 6% -6%,#30498F 0,transparent 72%),radial-gradient(70% 40% at 104% 22%,#283F85 0,transparent 70%),radial-gradient(90% 44% at -10% 74%,#1D3F7A 0,transparent 72%),radial-gradient(80% 40% at 108% 104%,#33407F 0,transparent 72%);
---glas:linear-gradient(155deg,rgba(255,255,255,.115),rgba(255,255,255,.05) 60%);--glasLine:rgba(255,255,255,.17);--glasEdge:inset 0 1px 0 rgba(255,255,255,.2);--glasDrop:0 16px 34px -22px rgba(0,0,0,.75);--glasFest:rgba(17,27,62,.74);--glasFenster:rgba(14,23,55,.86);--glasLeiste:rgba(13,21,51,.96);--glasFeld:rgba(6,12,36,.42);--mut:#BECAE6;--ink2:#E3E8F4;--err:#FF91A8}
+--glas:linear-gradient(155deg,rgba(255,255,255,.115),rgba(255,255,255,.05) 60%);--glasLine:rgba(255,255,255,.17);--glasEdge:inset 0 1px 0 rgba(255,255,255,.2);--glasDrop:0 16px 34px -22px rgba(0,0,0,.75);--glasFest:rgba(17,27,62,.74);--glasFenster:rgba(14,23,55,.86);--glasLeiste:#0D1533;--glasFeld:rgba(6,12,36,.42);--mut:#BECAE6;--ink2:#E3E8F4;--err:#FF91A8}
 :root[data-theme=light]{--himmel:radial-gradient(90% 46% at 6% -6%,#A9CEF8 0,transparent 74%),radial-gradient(70% 40% at 104% 22%,#C3D3FA 0,transparent 72%),radial-gradient(90% 44% at -10% 74%,#BFE0F3 0,transparent 74%),radial-gradient(80% 40% at 108% 104%,#C6D4F7 0,transparent 74%);
---glas:linear-gradient(155deg,rgba(255,255,255,.86),rgba(255,255,255,.6) 60%);--glasLine:rgba(255,255,255,.95);--glasEdge:inset 0 1px 0 #fff;--glasDrop:0 16px 34px -20px rgba(30,60,100,.45);--glasFest:rgba(247,251,254,.74);--glasFenster:rgba(240,246,251,.95);--glasLeiste:rgba(236,242,249,.97);--glasFeld:rgba(255,255,255,.82);--mut:#465270}
+--glas:linear-gradient(155deg,rgba(255,255,255,.86),rgba(255,255,255,.6) 60%);--glasLine:rgba(255,255,255,.95);--glasEdge:inset 0 1px 0 #fff;--glasDrop:0 16px 34px -20px rgba(30,60,100,.45);--glasFest:rgba(247,251,254,.74);--glasFenster:rgba(240,246,251,.95);--glasLeiste:#ECF2F9;--glasFeld:rgba(255,255,255,.82);--mut:#465270}
 .page .card,.page .jc,.exl .jc,.page .kpi,.page .state,.page .choice,.page>.jb-rows,.page .sec>.jb-rows,.sheet .card,.wk-o,.cw{background:var(--glas);border-color:var(--glasLine);box-shadow:var(--glasEdge),var(--glasDrop)}
 :root[data-theme=light] .page .card,:root[data-theme=light] .page>.jb-rows,:root[data-theme=light] .page .sec>.jb-rows{border-color:var(--glasLine);box-shadow:var(--glasEdge),var(--glasDrop)}
 :root[data-theme=light] .cw{background:var(--glas)}
@@ -1895,10 +1895,11 @@ label.f.sh-lab{display:flex;justify-content:space-between;gap:10px}
 .scrim{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .sheet{background:var(--glasFenster);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);border-top:1px solid var(--glasLine)}
 .exl .lhead{background:var(--glasFest);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border-bottom-color:var(--glasLine)}
-/* Kopf und Knopfleiste in Fenstern fast deckend: Beim Scrollen scheint kein Text hinter dem Knopf durch */
-.sheet .sh,.sfoot{background:var(--glasLeiste);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+/* Kopf und Knopfleiste in Fenstern sind deckend, im selben Ton wie das Fenster: Beim Scrollen scheint kein Text durch */
+.sheet .sh,.sfoot{background:var(--glasLeiste)}
 .sheet:focus,.sheet:focus-visible{outline:none} /* das Fenster selbst bekommt beim Öffnen den Fokus, der Rahmen gehört nur an Knöpfe und Felder */
 .sheet .sh{margin-inline:-18px;padding-inline:18px}.sfoot{margin-inline:-18px;padding-inline:18px}
+.sheet .sfoot{bottom:-1px} /* sonst bleibt unten ein Pixel frei, dort blitzt Text durch */
 /* ===== Tab-Leiste (R99): Kapsel aus klarem Glas, darin eine Linse, die zum aktiven Bereich gleitet (leiste.js). Bewusst klarer als die übrigen Flächen,
    der Rand fängt Licht: oben hell, unten rechts gold. Die Unschärfe dunkelt im Dunkeln ab und hellt im Hellen auf, so bleibt die Schrift über jedem Inhalt lesbar. */
 :root{--tbGlas:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 46%,rgba(255,255,255,.09)),rgba(17,28,70,.62);--tbFilter:blur(18px) saturate(2) brightness(.46);
@@ -1955,7 +1956,7 @@ const ER_LISTE = {"regeln": [{"id": "schwarz", "typ": "rot", "name": "Schwarzarb
 const DEMO = false;
 const SB_CFG = {"url": "https://lxmynsgqtgumxhrqrkbc.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bXluc2dxdGd1bXhocnFya2JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODc5OTgsImV4cCI6MjExMTU2Mzk5OH0.RlK7doiZ1Vqkg2MuBRnhuqGJnIP8VSagLviQCIfYOLk"};
 const LIVE = !!SB_CFG.url;
-const BUILD_TIME = "26.12.2026 01:43";
+const BUILD_TIME = "26.12.2026 02:08";
 // ---------- core helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
